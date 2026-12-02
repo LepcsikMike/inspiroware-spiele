@@ -2145,6 +2145,75 @@ var Net = (function () {
   return { host: host, join: join, send: send, leave: leave, on: on, off: off, link: link, share: share, joinParam: joinParam,
     get role() { return role; }, get code() { return code; }, get count() { return conns.length; }, get rtt() { return conns[0] && conns[0].rtt || 0; }, conns: function () { return conns.slice(); } };
 })();
+
+// Online-Freischaltung: Wer ein Online-Spiel eröffnet, braucht einmal einen kostenlosen Code.
+// Beitreten per Einladungscode oder Link, allein spielen und zu zweit an einem Gerät bleiben frei.
+var OnlineGate = (function () {
+  var API = 'https://igecofpxbnskbpwpmuxd.supabase.co/functions/v1/game-access', K_OK = 'inspiroware-online-ok', K_CODE = 'inspiroware-online-code';
+  var TX = {
+    de: { title: 'Online-Spiel freischalten', text: 'Allein oder zu zweit an einem Gerät spielst du ohne Code. Um ein Online-Spiel zu eröffnen, brauchst du einmal einen kostenlosen Code. Wer über deinen Einladungscode oder Link beitritt, braucht keinen.', label: 'Dein Code (6 Zeichen)', unlock: 'Freischalten', mail: 'Code per E-Mail holen', cancel: 'Abbrechen', ok: 'Freigeschaltet. Viel Spaß!', bad: 'Dieser Code passt nicht. Bitte prüfe ihn.', short: 'Der Code hat 6 Zeichen.', limited: 'Zu viele Versuche. Bitte warte ein paar Minuten und versuche es dann noch einmal.', err: 'Keine Verbindung. Bitte prüfe dein Internet und versuche es noch einmal.', busy: 'Wird geprüft …', open: 'Öffne diese Seite im Browser:' },
+    en: { title: 'Unlock online play', text: 'Playing alone or with two players on one device needs no code. To host an online game, you need a free code once. Anyone joining with your invite code or link does not need one.', label: 'Your code (6 characters)', unlock: 'Unlock', mail: 'Get code by email', cancel: 'Cancel', ok: 'Unlocked. Have fun!', bad: 'This code does not work. Please check it.', short: 'The code has 6 characters.', limited: 'Too many attempts. Please wait a few minutes and try again.', err: 'No connection. Please check your internet and try again.', busy: 'Checking …', open: 'Open this page in your browser:' },
+    es: { title: 'Desbloquear el juego online', text: 'Para jugar solo o entre dos en un mismo dispositivo no necesitas código. Para crear una partida online necesitas una vez un código gratuito. Quien se une con tu código de invitación o enlace no lo necesita.', label: 'Tu código (6 caracteres)', unlock: 'Desbloquear', mail: 'Recibir código por correo', cancel: 'Cancelar', ok: 'Desbloqueado. ¡Que te diviertas!', bad: 'Este código no funciona. Compruébalo, por favor.', short: 'El código tiene 6 caracteres.', limited: 'Demasiados intentos. Espera unos minutos y vuelve a intentarlo.', err: 'Sin conexión. Comprueba tu internet y vuelve a intentarlo.', busy: 'Comprobando …', open: 'Abre esta página en tu navegador:' },
+    fr: { title: 'Débloquer le jeu en ligne', text: 'Jouer seul ou à deux sur un même appareil ne demande aucun code. Pour créer une partie en ligne, il te faut une seule fois un code gratuit. Celui qui rejoint avec ton code d’invitation ou ton lien n’en a pas besoin.', label: 'Ton code (6 caractères)', unlock: 'Débloquer', mail: 'Recevoir le code par e-mail', cancel: 'Annuler', ok: 'Débloqué. Amuse-toi bien !', bad: 'Ce code ne fonctionne pas. Vérifie-le, s’il te plaît.', short: 'Le code a 6 caractères.', limited: 'Trop d’essais. Attends quelques minutes puis réessaie.', err: 'Pas de connexion. Vérifie ton internet et réessaie.', busy: 'Vérification …', open: 'Ouvre cette page dans ton navigateur :' }
+  };
+  function lang() { var l = String(document.documentElement.lang || 'en').slice(0, 2).toLowerCase(); return TX[l] ? l : 'en'; }
+  function ok() { try { return localStorage.getItem(K_OK) === '1'; } catch (e) { return false; } }
+  function page(game) { var l = lang(); return 'https://spiele.inspiroware.com/' + (l === 'de' ? 'de/' : l === 'es' ? 'es/' : '') + 'freischalten/?game=' + encodeURIComponent(game); }
+  // Desktop-Apps: Mac über die native Brücke, Windows öffnet window.open im normalen Browser, im Browser ein neuer Tab
+  function openExt(url) {
+    try { if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.openExternal) { window.webkit.messageHandlers.openExternal.postMessage(url); return true; } } catch (e) { }
+    if (window.webkit && window.webkit.messageHandlers) return false;   // ältere Mac-App ohne Brücke: Adresse zeigen
+    try { var w = window.open(url, '_blank', 'noopener'); return w !== null || /Electron/.test(navigator.userAgent); } catch (e) { return false; }
+  }
+  var css = '#igate{position:fixed;inset:0;z-index:99999;background:rgba(4,8,14,.72);display:flex;align-items:center;justify-content:center;padding:16px;font-family:inherit}' +
+    '#igate .gb{background:#121a26;color:#eef3f8;border:1px solid rgba(255,255,255,.12);border-radius:16px;max-width:440px;width:100%;padding:22px 22px 18px;box-shadow:0 20px 60px rgba(0,0,0,.5)}' +
+    '#igate h3{margin:0 0 10px;font-size:21px}#igate p{margin:0 0 14px;line-height:1.45;font-size:15px;opacity:.9}' +
+    '#igate label{display:block;font-size:13px;opacity:.75;margin-bottom:6px}' +
+    '#igate input{width:100%;box-sizing:border-box;font:inherit;font-size:24px;font-weight:800;letter-spacing:6px;text-transform:uppercase;text-align:center;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:#0a1018;color:#fff;margin-bottom:12px}' +
+    '#igate .gr{display:flex;flex-wrap:wrap;gap:8px}#igate button{font:inherit;font-size:15px;font-weight:700;padding:11px 14px;border-radius:10px;border:0;cursor:pointer;flex:1 1 auto}' +
+    '#igate .g1{background:#d9f24b;color:#10140a}#igate .g2{background:#2a3a52;color:#fff}#igate .g3{background:transparent;color:#cfd8e3;flex:0 0 100%;padding:8px}' +
+    '#igate .gm{min-height:20px;font-size:14px;margin:10px 0 0}#igate .gm.w{color:#ffb4a2}#igate .gm.g{color:#c8f0a0}#igate .gu{font-size:13px;word-break:break-all;user-select:all;color:#d9f24b}';
+  function verify(code) {
+    return fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'verify', code: code }) }).then(function (r) { return r.json(); });
+  }
+  // need(spiel, weiter): ist das Gerät freigeschaltet, geht es sofort weiter, sonst kommt der Dialog
+  function need(game, cb) {
+    if (ok()) { cb(); return; }
+    var t = TX[lang()], old = document.getElementById('igate'); if (old) old.remove();
+    if (!document.getElementById('igateCss')) { var s = document.createElement('style'); s.id = 'igateCss'; s.textContent = css; document.head.appendChild(s); }
+    var d = document.createElement('div'); d.id = 'igate';
+    d.innerHTML = '<div class="gb" role="dialog" aria-modal="true" aria-labelledby="igT"><h3 id="igT"></h3><p></p><label for="igC"></label><input id="igC" maxlength="6" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" placeholder="ABC123">' +
+      '<div class="gr"><button class="g1" id="igU"></button><button class="g2" id="igM"></button><button class="g3" id="igX"></button></div><div class="gm" id="igS" role="status" aria-live="polite"></div></div>';
+    d.querySelector('h3').textContent = t.title; d.querySelector('p').textContent = t.text; d.querySelector('label').textContent = t.label;
+    d.querySelector('#igU').textContent = t.unlock; d.querySelector('#igM').textContent = t.mail; d.querySelector('#igX').textContent = t.cancel;
+    document.body.appendChild(d);
+    var inp = d.querySelector('#igC'), msg = d.querySelector('#igS'), bU = d.querySelector('#igU'), done = false;
+    function say(txt, good) { msg.textContent = txt; msg.className = 'gm ' + (good ? 'g' : 'w'); }
+    function close() { if (done) return; done = true; window.removeEventListener('focus', recheck); window.removeEventListener('storage', recheck); d.remove(); }
+    function go() { close(); setTimeout(cb, 0); }
+    function recheck() { if (!done && ok()) { say(t.ok, true); setTimeout(go, 600); } }   // im Browser im anderen Tab freigeschaltet
+    window.addEventListener('focus', recheck); window.addEventListener('storage', recheck);
+    d.addEventListener('keydown', function (e) { e.stopPropagation(); if (e.key === 'Escape') close(); if (e.key === 'Enter') bU.click(); });
+    d.addEventListener('keyup', function (e) { e.stopPropagation(); });
+    d.querySelector('#igX').onclick = close;
+    d.querySelector('#igM').onclick = function () {
+      var url = page(game);
+      if (!openExt(url)) { msg.className = 'gm'; msg.innerHTML = ''; var a = document.createElement('div'); a.textContent = t.open; var u = document.createElement('div'); u.className = 'gu'; u.textContent = url; msg.appendChild(a); msg.appendChild(u); }
+    };
+    bU.onclick = function () {
+      var code = inp.value.replace(/[^a-z0-9]/gi, '').toUpperCase(); inp.value = code;
+      if (code.length !== 6) { say(t.short, false); return; }
+      bU.disabled = true; say(t.busy, true);
+      verify(code).then(function (j) {
+        bU.disabled = false;
+        if (j && j.ok) { try { localStorage.setItem(K_CODE, code); localStorage.setItem(K_OK, '1'); } catch (e) { } say(t.ok, true); setTimeout(go, 700); }
+        else say(j && j.limited ? t.limited : t.bad, false);
+      }).catch(function () { bU.disabled = false; say(t.err, false); });
+    };
+    setTimeout(function () { try { inp.focus(); } catch (e) { } }, 50);
+  }
+  return { need: need, ok: ok, page: page };
+})();
 </script>
 <script>// Inselbaron 3D: die Inselwelt. Teil 1: Bühne, Inselform, Gelände, Meer, Himmel, Licht
 var World = (function () {
@@ -3966,6 +4035,7 @@ var World = (function () {
     if (code) join(code);
   }
   function host() {
+    if (!OnlineGate.ok()) { OnlineGate.need('inselbaron', host); return; }   // Eröffnen braucht einmal einen Code
     wire(); st.seats = []; st.me = 'h'; st.inGame = false; st.ais = 1;
     open('<h2>' + T('Raum wird erstellt') + ' …</h2>');
     Net.host('inselbaron', function () { lobby(); }, MAX - 1);

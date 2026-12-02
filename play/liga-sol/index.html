@@ -303,7 +303,7 @@
 <script>// Liga Sol 3D: Spiel-Engine, Teil 1 (Physik, Spieler, Computer-Gegner). Ohne Grafik, damit sie testbar bleibt.
 var Fb = (function () {
   'use strict';
-  const GKP = { rf: 0.85, ko: 0.2, fk: 0.5, dx: 1.12, air: 1, nd: 1.0, one: 1, mid: 1, add: 0.2, sr: 1.1, dd: 0.95, r0: 0.95, rk: 0.1, t0: 0.15, tk: 0.28, v0: 5.0, vk: 3.2, f0: 1.9, fm: 0.7 };   // Torwart: Reichweite, Reaktion, Hechttempo, Fehlgriffe
+  const GKP = { rf: 0.64, ko: 0.2, fk: 0.5, dx: 1.12, air: 1, nd: 1.0, one: 1, mid: 1, add: 0.2, sr: 1.1, dd: 0.95, r0: 0.95, rk: 0.1, t0: 0.15, tk: 0.28, v0: 5.0, vk: 3.2, f0: 1.9, fm: 0.7, ra: 0.5, rt: 0.2, e: 0.3, pd: 0.14 };   // Torwart: Reichweite, Reaktion, Hechttempo, Fehlgriffe
   const PL = 52.5, PW = 34, GW = 3.66, GH = 2.44, BOXD = 16.5, BOXW = 20.16, SIXD = 5.5, PSPOT = 11, BR = 0.11, GRAV = 9.81, DT = 1 / 60;
   const D4 = [['DF', .2, -.72], ['DF', .17, -.25], ['DF', .17, .25], ['DF', .2, .72]];
   const FORM = {
@@ -493,9 +493,10 @@ var Fb = (function () {
   M.gkTouch = function (p, rel) {
     const b = this.ball, d = this.teams[p.t].dir, sl = this.shotLive, shot = !!(sl && sl.team !== p.t);
     if (shot && !sl.counted) { sl.counted = true; this.teams[1 - p.t].stats.target++; }
-    if (rel < 9 + 8 * p.gk || Math.random() < 0.1 + 0.25 * p.gk) { this.give(p); p.hands = true; p.holdT = 1.2 + Math.random() * 0.8; if (shot) this.ev('save'); return; }
+    const sk = this.gkSkill(p), stretch = p.dive > 0 ? clamp(Math.abs(b.z - p.z) / 1.8, 0, 1) : 0, hi = b.y > 1.95 ? 0.22 : b.y < 0.22 ? 0.1 : 0;
+    if (rel < 9 + 8 * p.gk || Math.random() < clamp((1.2 - rel / (17 + 10 * p.gk) - stretch * 0.4 - hi) * sk.c, 0.06, 0.95)) { this.give(p); p.hands = true; p.holdT = 1.2 + Math.random() * 0.8; if (shot) this.ev('save'); return; }
     const sp = hyp(b.vx, b.vz) * rnd(0.3, 0.5), side = (b.z - p.z) >= 0 ? 1 : -1;
-    const over = b.y > 1.9 && Math.random() < 0.7, wide = !over && Math.abs(b.z) > 1.4 && Math.random() < 0.8;
+    const over = b.y > 1.9 && Math.random() < 0.7, wide = !over && Math.random() < (Math.abs(b.z) > 1.4 ? 0.85 : 0.35 + 0.35 * p.gk);
     if (over) { b.vx = -0.25 * d * sp; b.vz = (b.z - p.z >= 0 ? 1 : -1) * sp * 0.3; b.vy = 7; b.curve = 0; b.last = p; b.noTouch = p; b.noTouchT = 0.5; this.passTarget = null; this.ev('save', { parry: true }); return; }   // hoher Ball: über die Latte gelenkt
     b.vx = (wide ? -0.3 : rnd(0.3, 0.9)) * d * sp; b.vz = (wide ? (b.z > 0 ? 1 : -1) : side) * sp * rnd(0.6, 1); b.vy = rnd(2, 5.5);
     if (wide) { const tl = Math.max(0.05, (PL - Math.abs(b.x)) / Math.max(1, Math.abs(b.vx))), nz = (GW + 1.2 - Math.abs(b.z)) / tl; if (Math.abs(b.vz) < nz) b.vz = (b.z > 0 ? 1 : -1) * nz; } b.curve = 0; b.last = p; b.noTouch = p; b.noTouchT = 0.5; this.passTarget = null;
@@ -766,40 +767,70 @@ var Fb = (function () {
       if (!p.sprint) p.sprint = hyp(p.tx - p.x, p.tz - p.z) > 9;
     }
   };
+  M.gkSkill = function (p) {   // Torwart gegen einen menschlichen Spieler: Reaktion, Hechttempo und Schätzfehler hängen von der Schwierigkeit ab
+    if (!this.isH(p.t) && this.isH(1 - p.t)) return [{ r: 1.22, v: 0.94, e: 0.5, c: 0.85, s: 0.7 }, { r: 1, v: 1, e: GKP.e, c: 1, s: 1 }, { r: 0.93, v: 1.03, e: 0.2, c: 1.1, s: 1.2 }][this.diff];
+    return { r: 1, v: 1, e: GKP.e, c: 1, s: 1 };
+  };
   M.gkAI = function (p, T, dt) {
     const b = this.ball, d = T.dir, gx = -d * PL;
     if (p.dive > 0 || p.ctrl || p.wait > 0) return;
     if (b.owner === p) { p.tx = p.x; p.tz = p.z; p.holdT -= dt; if (p.holdT <= 0) this.distribute(p, T, 'pass'); return; }
     p.sprint = false;
+    const sk = this.gkSkill(p);
     let sv = null; const pr = this.pred, line = gx + d * 0.7;
-    if (!b.owner && b.vx * -d > 2.5 && pr.length) {
-      let px = b.x, py = b.y, pz = b.z;
-      for (let i = 0; i < 24; i++) { const q = pr[i]; if ((q.x - line) * d <= 0) { const f = (px - line) / ((px - q.x) || 1e-6); sv = { z: pz + (q.z - pz) * f, y: py + (q.y - py) * f, t: q.t - 0.1 + 0.1 * f }; break; } px = q.x; py = q.y; pz = q.z; }
-      if (sv && (Math.abs(sv.z) > GW + 1.3 || sv.y > GH + 0.9)) sv = null;
+    if (!b.owner && b.vx * -d > 2.5 && pr.length) {   // Schuss: wo kreuzt der Ball die Linie (Ziel aufs Tor?) und wo die Ebene des Torwarts (dort muss er hin)
+      const plane = (p.x - line) * d > 0 ? p.x : line;
+      let px = b.x, py = b.y, pz = b.z, gl = null;
+      for (let i = 0; i < 40 && i < pr.length; i++) {
+        const q = pr[i];
+        if (!sv && (q.x - plane) * d <= 0) { const f = (px - plane) / ((px - q.x) || 1e-6); sv = { z: pz + (q.z - pz) * f, y: py + (q.y - py) * f, t: Math.max(0.03, q.t - 0.1 + 0.1 * f) }; }
+        if ((q.x - gx) * d <= 0) { const f = (px - gx) / ((px - q.x) || 1e-6); gl = { z: pz + (q.z - pz) * f, y: py + (q.y - py) * f }; break; }
+        px = q.x; py = q.y; pz = q.z;
+      }
+      if (sv && gl && (Math.abs(gl.z) > GW + 0.9 || gl.y > GH + 0.6)) sv = null;   // geht vorbei: er lässt ihn passieren
+      if (sv && !gl && (Math.abs(sv.z) > GW + 1.3 || sv.y > GH + 0.9)) sv = null;
     }
     if (sv) {
+      if (p.saveT === 0) p.gErr = gauss() * sk.e;   // Fehleinschätzung der Schussrichtung, je nach Stärke und Schwierigkeit
       p.saveT += dt;
-      if (p.saveT >= (GKP.t0 + GKP.tk * (1 - p.gk)) * clamp(sv.t / 0.5, GKP.rf, 1)) {   // aus kurzer Distanz reagiert er reflexartig
-        const dz = sv.z - p.z, need = Math.abs(dz), tt = Math.max(0.05, sv.t); let v = Math.min(GKP.v0 + GKP.vk * p.gk, need / tt + GKP.add);
+      const zt = sv.z + p.gErr * clamp(sv.t / 0.35, 0.25, 1);
+      if (p.saveT >= (GKP.t0 + GKP.tk * (1 - p.gk)) * sk.r * clamp(sv.t / 0.5, GKP.rf, 1)) {   // aus kurzer Distanz reagiert er reflexartig
+        const dz = zt - p.z, need = Math.abs(dz), tt = Math.max(0.05, sv.t); let v = Math.min((GKP.v0 + GKP.vk * p.gk) * sk.v, need / tt + GKP.add);
         if (Math.random() < clamp((need - GKP.f0) / 3 + (sv.y > 1.9 ? 0.12 : 0) - (p.gk - 0.7) * 0.8, 0, GKP.fm)) v *= GKP.fk;   // nur weit in den Winkel kommt er manchmal nicht ganz hin
-        if (need > GKP.nd) { p.dive = Math.min(GKP.dd, tt + 0.3); p.diveDir = dz > 0 ? 1 : -1; p.vz = p.diveDir * v; p.vx = clamp((line - p.x) / (tt + 0.2), -3.6, 3.6); p.diveY = clamp(sv.y, 0.3, 2.2); p.diveHigh = sv.y > 1.3; }
-        else { p.tx = line; p.tz = sv.z; p.sprint = true; if (Math.abs(p.x - line) > 2.2) p.slowT = 0.15; }   // rückwärts zur Linie ist der Torwart langsam: Chance für Heber
-      } else { p.tx = p.x; p.tz = p.z; }
+        if (need > GKP.nd || (sv.y > 2 && need > 0.5)) { p.dive = Math.min(GKP.dd, tt + 0.3); p.diveDir = dz > 0 ? 1 : -1; p.vz = p.diveDir * v; p.vx = clamp(((sv.y < 0.5 ? line : p.x) - p.x) / (tt + 0.2), -3.6, 3.6); p.diveY = clamp(sv.y, 0.3, 2.2); p.diveHigh = sv.y > 1.3; p.dRamp = true; p.diveT = 0; }
+        else { p.tz = zt; p.tx = (p.x - line) * d > 2.2 ? p.x : line; p.sprint = true; if (Math.abs(p.x - line) > 2.2) p.slowT = 0.15; }   // nah am Körper: seitlich hinstellen statt springen
+      } else { p.tx = p.x; p.tz = p.z; }   // Grundstellung, bis er reagiert
       return;
     }
     p.saveT = 0;
     let ot = 9; for (const q of this.teams[1 - T.idx].players) if (!q.off) ot = Math.min(ot, q.tb);
     const air = GKP.air && b.y > 1.4 && Math.abs(p.iz) < 10 && p.ix * d < -PL + 13;   // hohe Flanke in den Strafraum: der Torwart darf mit den Händen und geht entschlossen hin
-    if (!b.owner && b.x * d < -PL + 20 && Math.abs(b.z) < 22 && p.tb < ot + (air ? 0.25 : -0.1) && p.tb < (air ? 2.2 : 1.7)) { p.tx = p.ix; p.tz = p.iz; p.sprint = true; return; }
-    if (b.owner && b.owner.t !== T.idx && !b.owner.hands) {   // Stürmer allein vor dem Tor: herauslaufen und den Winkel verkürzen
+    if (!b.owner && b.x * d < -PL + 20 && Math.abs(b.z) < 22 && p.tb < ot + (air ? 0.25 : -0.1) && p.tb < (air ? 2.2 : 1.7)) { p.tx = p.ix; p.tz = p.iz; p.sprint = true; p.gsx = p.x; p.gsz = p.z; return; }
+    if (b.owner && b.owner.t !== T.idx && !b.owner.hands) {   // Stürmer allein vor dem Tor: herauslaufen, den Winkel verkürzen, im letzten Moment vor die Füße werfen
       const o = b.owner, od = hyp(o.x - gx, o.z); let free = true;
       for (const m of T.players) { if (m === p || m.off) continue; const sd = segDist(m.x, m.z, o.x, o.z, gx, 0); if (sd[0] < 1.5 && sd[1] > 0.05 && sd[1] < 0.95) { free = false; break; } }
-      if (GKP.one && free && od < 15 && Math.abs(o.z) < 14) { const k = od < 5 ? 0.8 : clamp(GKP.ko - (od - 5) * 0.035, 0.15, GKP.ko); p.tx = gx + (o.x - gx) * k; p.tz = o.z * k; p.sprint = od < 9; return; }
+      if (GKP.one && free && od < 16 && Math.abs(o.z) < 14 && (o.vx * d < 0.5 || od < 9)) {
+        const bd = hyp(b.x - p.x, b.z - p.z);
+        if (bd < 1.9 && this.ownBox(T, p.x, p.z) && Math.random() < 3 * sk.s * dt) {   // vor die Füße werfen
+          const side = (b.z - p.z) >= 0 ? 1 : -1; p.dive = 0.55; p.diveDir = side; p.diveY = 0.3; p.diveHigh = false; p.vx = clamp((b.x - p.x) * 3, -4, 4); p.vz = clamp((b.z - p.z) * 3, -4, 4);
+          if (Math.random() < clamp(0.42 + 0.3 * p.gk - o.dri * 0.25, 0.15, 0.75) * sk.c) { const sl = this.shotLive; this.give(p); p.hands = true; p.holdT = 1.4; this.ev('save', { smother: true }); if (sl) this.shotLive = null; }
+          else { o.burst = Math.max(o.burst || 0, 0.4); }
+          return;
+        }
+        const k = od < 5 ? 0.85 : clamp(GKP.ko + 0.1 - (od - 5) * 0.03, 0.18, GKP.ko + 0.1);
+        p.tx = gx + (o.x + o.vx * 0.2 - gx) * k; p.tz = (o.z + o.vz * 0.2) * k; p.sprint = od < 11; p.gsx = p.x; p.gsz = p.z; return;
+      }
     }
-    const dx = b.x - gx, dz = b.z, dist = hyp(dx, dz) || 1;
-    let r = clamp(dist * 0.11, 0.9, 4.5);
-    if (b.owner && b.owner.t !== T.idx && dist < 20) r = clamp(dist * 0.32, 1.2, 6.5);
-    p.tx = gx + dx / dist * r; p.tz = clamp(dz / dist * r, -GW - 1, GW + 1);
+    // Grundstellung: auf der Linie zwischen Ball und Tormitte, je näher der Ball desto weiter vor dem Tor, geglättet für ruhige Bewegungen
+    const o = b.owner && b.owner.t !== T.idx ? b.owner : null;
+    let bx = b.x, bz = b.z; if (o) { bx += o.vx * 0.3; bz += o.vz * 0.3; } else if (!b.owner) { bx += b.vx * 0.15; bz += b.vz * 0.15; }
+    const dx = bx - gx, dz = bz, dist = hyp(dx, dz) || 1;
+    let r = dist > 40 ? clamp(dist * 0.1, 1, 5) : clamp(0.9 + dist * 0.07, 0.9, 3.2);
+    if (o && dist < 22) r = clamp(GKP.pd * dist, 1, 3.6);
+    const tx = gx + dx / dist * r, tz = clamp(dz / dist * r, -GW + 0.25, GW - 0.25);
+    if (p.gsx === undefined || hyp(p.gsx - p.x, p.gsz - p.z) > 12) { p.gsx = p.x; p.gsz = p.z; }
+    const kk = 1 - Math.exp(-dt * (o ? 7 : 4.5)); p.gsx += (tx - p.gsx) * kk; p.gsz += (tz - p.gsz) * kk;
+    p.tx = p.gsx; p.tz = p.gsz;
   };
   M.distribute = function (p, T, kind) {
     const d = T.dir, O = this.teams[1 - T.idx]; let best = null, bs = -1e9;
@@ -890,7 +921,7 @@ var Fb = (function () {
       if (p.off) continue;
       if (p.kickT > 0) p.kickT -= dt; if (p.tackleCd > 0) p.tackleCd -= dt;
       if (frozen) { p.vx = p.vz = 0; continue; }
-      if (p.dive > 0) { p.dive -= dt; p.x += p.vx * dt; p.z += p.vz * dt; if (p.dive <= 0) { p.stun = 0.5; p.getup = 0.5; p.vx = p.vz = 0; p.diveY = 0; } continue; }
+      if (p.dive > 0) { p.dive -= dt; let rk = 1; if (p.dRamp) { p.diveT = (p.diveT || 0) + dt; rk = Math.min(1, GKP.ra + (1 - GKP.ra) * p.diveT / GKP.rt); } p.x += p.vx * dt * rk; p.z += p.vz * dt * rk; if (p.dive <= 0) { p.stun = 0.5; p.getup = 0.5; p.vx = p.vz = 0; p.diveY = 0; p.dRamp = false; p.diveT = 0; } continue; }   // Absprung: der Hecht braucht einen Moment, bis er volles Tempo hat
       if (p.slide > 0) {   // Grätsche: rutscht in fester Richtung aus, danach kurz am Boden
         p.slide -= dt; p.slideT += dt; const v = p.slideV * (1 - Math.pow(Math.min(1, p.slideT / 0.75), 1.5));
         p.vx = p.sux * v; p.vz = p.suz * v; p.x = clamp(p.x + p.vx * dt, -PL - 3, PL + 3); p.z = clamp(p.z + p.vz * dt, -PW - 3, PW + 3);
@@ -913,7 +944,7 @@ var Fb = (function () {
       const ax = wx - p.vx, az = wz - p.vz, a = hyp(ax, az);
       if (a > am) { p.vx += ax / a * am; p.vz += az / a * am; } else { p.vx = wx; p.vz = wz; }
       p.x = clamp(p.x + p.vx * dt, -PL - 3, PL + 3); p.z = clamp(p.z + p.vz * dt, -PW - 3, PW + 3);
-      const sp = hyp(p.vx, p.vz), want = sp > 0.7 ? Math.atan2(p.vz, p.vx) : Math.atan2(b.z - p.z, b.x - p.x);
+      const sp = hyp(p.vx, p.vz), want = (sp > 0.7 && !(p.role === 'GK' && b.owner !== p && sp < 6.2)) ? Math.atan2(p.vz, p.vx) : Math.atan2(b.z - p.z, b.x - p.x);
       if (tr) { if (tr.k === 'drag' && tr.t > tr.dur * 0.45) p.face = turn(p.face, Math.atan2(tr.uz, tr.ux), 14 * dt); }   // im Trick bleibt die Blickrichtung, nur der Zieher dreht um
       else p.face = turn(p.face, want, (sp > 0.7 ? 11 : 5) * dt);
     }
@@ -3420,6 +3451,75 @@ var Net = (function () {
   return { host: host, join: join, send: send, leave: leave, on: on, off: off, link: link, share: share, joinParam: joinParam,
     get role() { return role; }, get code() { return code; }, get count() { return conns.length; }, get rtt() { return conns[0] && conns[0].rtt || 0; }, conns: function () { return conns.slice(); } };
 })();
+
+// Online-Freischaltung: Wer ein Online-Spiel eröffnet, braucht einmal einen kostenlosen Code.
+// Beitreten per Einladungscode oder Link, allein spielen und zu zweit an einem Gerät bleiben frei.
+var OnlineGate = (function () {
+  var API = 'https://igecofpxbnskbpwpmuxd.supabase.co/functions/v1/game-access', K_OK = 'inspiroware-online-ok', K_CODE = 'inspiroware-online-code';
+  var TX = {
+    de: { title: 'Online-Spiel freischalten', text: 'Allein oder zu zweit an einem Gerät spielst du ohne Code. Um ein Online-Spiel zu eröffnen, brauchst du einmal einen kostenlosen Code. Wer über deinen Einladungscode oder Link beitritt, braucht keinen.', label: 'Dein Code (6 Zeichen)', unlock: 'Freischalten', mail: 'Code per E-Mail holen', cancel: 'Abbrechen', ok: 'Freigeschaltet. Viel Spaß!', bad: 'Dieser Code passt nicht. Bitte prüfe ihn.', short: 'Der Code hat 6 Zeichen.', limited: 'Zu viele Versuche. Bitte warte ein paar Minuten und versuche es dann noch einmal.', err: 'Keine Verbindung. Bitte prüfe dein Internet und versuche es noch einmal.', busy: 'Wird geprüft …', open: 'Öffne diese Seite im Browser:' },
+    en: { title: 'Unlock online play', text: 'Playing alone or with two players on one device needs no code. To host an online game, you need a free code once. Anyone joining with your invite code or link does not need one.', label: 'Your code (6 characters)', unlock: 'Unlock', mail: 'Get code by email', cancel: 'Cancel', ok: 'Unlocked. Have fun!', bad: 'This code does not work. Please check it.', short: 'The code has 6 characters.', limited: 'Too many attempts. Please wait a few minutes and try again.', err: 'No connection. Please check your internet and try again.', busy: 'Checking …', open: 'Open this page in your browser:' },
+    es: { title: 'Desbloquear el juego online', text: 'Para jugar solo o entre dos en un mismo dispositivo no necesitas código. Para crear una partida online necesitas una vez un código gratuito. Quien se une con tu código de invitación o enlace no lo necesita.', label: 'Tu código (6 caracteres)', unlock: 'Desbloquear', mail: 'Recibir código por correo', cancel: 'Cancelar', ok: 'Desbloqueado. ¡Que te diviertas!', bad: 'Este código no funciona. Compruébalo, por favor.', short: 'El código tiene 6 caracteres.', limited: 'Demasiados intentos. Espera unos minutos y vuelve a intentarlo.', err: 'Sin conexión. Comprueba tu internet y vuelve a intentarlo.', busy: 'Comprobando …', open: 'Abre esta página en tu navegador:' },
+    fr: { title: 'Débloquer le jeu en ligne', text: 'Jouer seul ou à deux sur un même appareil ne demande aucun code. Pour créer une partie en ligne, il te faut une seule fois un code gratuit. Celui qui rejoint avec ton code d’invitation ou ton lien n’en a pas besoin.', label: 'Ton code (6 caractères)', unlock: 'Débloquer', mail: 'Recevoir le code par e-mail', cancel: 'Annuler', ok: 'Débloqué. Amuse-toi bien !', bad: 'Ce code ne fonctionne pas. Vérifie-le, s’il te plaît.', short: 'Le code a 6 caractères.', limited: 'Trop d’essais. Attends quelques minutes puis réessaie.', err: 'Pas de connexion. Vérifie ton internet et réessaie.', busy: 'Vérification …', open: 'Ouvre cette page dans ton navigateur :' }
+  };
+  function lang() { var l = String(document.documentElement.lang || 'en').slice(0, 2).toLowerCase(); return TX[l] ? l : 'en'; }
+  function ok() { try { return localStorage.getItem(K_OK) === '1'; } catch (e) { return false; } }
+  function page(game) { var l = lang(); return 'https://spiele.inspiroware.com/' + (l === 'de' ? 'de/' : l === 'es' ? 'es/' : '') + 'freischalten/?game=' + encodeURIComponent(game); }
+  // Desktop-Apps: Mac über die native Brücke, Windows öffnet window.open im normalen Browser, im Browser ein neuer Tab
+  function openExt(url) {
+    try { if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.openExternal) { window.webkit.messageHandlers.openExternal.postMessage(url); return true; } } catch (e) { }
+    if (window.webkit && window.webkit.messageHandlers) return false;   // ältere Mac-App ohne Brücke: Adresse zeigen
+    try { var w = window.open(url, '_blank', 'noopener'); return w !== null || /Electron/.test(navigator.userAgent); } catch (e) { return false; }
+  }
+  var css = '#igate{position:fixed;inset:0;z-index:99999;background:rgba(4,8,14,.72);display:flex;align-items:center;justify-content:center;padding:16px;font-family:inherit}' +
+    '#igate .gb{background:#121a26;color:#eef3f8;border:1px solid rgba(255,255,255,.12);border-radius:16px;max-width:440px;width:100%;padding:22px 22px 18px;box-shadow:0 20px 60px rgba(0,0,0,.5)}' +
+    '#igate h3{margin:0 0 10px;font-size:21px}#igate p{margin:0 0 14px;line-height:1.45;font-size:15px;opacity:.9}' +
+    '#igate label{display:block;font-size:13px;opacity:.75;margin-bottom:6px}' +
+    '#igate input{width:100%;box-sizing:border-box;font:inherit;font-size:24px;font-weight:800;letter-spacing:6px;text-transform:uppercase;text-align:center;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:#0a1018;color:#fff;margin-bottom:12px}' +
+    '#igate .gr{display:flex;flex-wrap:wrap;gap:8px}#igate button{font:inherit;font-size:15px;font-weight:700;padding:11px 14px;border-radius:10px;border:0;cursor:pointer;flex:1 1 auto}' +
+    '#igate .g1{background:#d9f24b;color:#10140a}#igate .g2{background:#2a3a52;color:#fff}#igate .g3{background:transparent;color:#cfd8e3;flex:0 0 100%;padding:8px}' +
+    '#igate .gm{min-height:20px;font-size:14px;margin:10px 0 0}#igate .gm.w{color:#ffb4a2}#igate .gm.g{color:#c8f0a0}#igate .gu{font-size:13px;word-break:break-all;user-select:all;color:#d9f24b}';
+  function verify(code) {
+    return fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'verify', code: code }) }).then(function (r) { return r.json(); });
+  }
+  // need(spiel, weiter): ist das Gerät freigeschaltet, geht es sofort weiter, sonst kommt der Dialog
+  function need(game, cb) {
+    if (ok()) { cb(); return; }
+    var t = TX[lang()], old = document.getElementById('igate'); if (old) old.remove();
+    if (!document.getElementById('igateCss')) { var s = document.createElement('style'); s.id = 'igateCss'; s.textContent = css; document.head.appendChild(s); }
+    var d = document.createElement('div'); d.id = 'igate';
+    d.innerHTML = '<div class="gb" role="dialog" aria-modal="true" aria-labelledby="igT"><h3 id="igT"></h3><p></p><label for="igC"></label><input id="igC" maxlength="6" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" placeholder="ABC123">' +
+      '<div class="gr"><button class="g1" id="igU"></button><button class="g2" id="igM"></button><button class="g3" id="igX"></button></div><div class="gm" id="igS" role="status" aria-live="polite"></div></div>';
+    d.querySelector('h3').textContent = t.title; d.querySelector('p').textContent = t.text; d.querySelector('label').textContent = t.label;
+    d.querySelector('#igU').textContent = t.unlock; d.querySelector('#igM').textContent = t.mail; d.querySelector('#igX').textContent = t.cancel;
+    document.body.appendChild(d);
+    var inp = d.querySelector('#igC'), msg = d.querySelector('#igS'), bU = d.querySelector('#igU'), done = false;
+    function say(txt, good) { msg.textContent = txt; msg.className = 'gm ' + (good ? 'g' : 'w'); }
+    function close() { if (done) return; done = true; window.removeEventListener('focus', recheck); window.removeEventListener('storage', recheck); d.remove(); }
+    function go() { close(); setTimeout(cb, 0); }
+    function recheck() { if (!done && ok()) { say(t.ok, true); setTimeout(go, 600); } }   // im Browser im anderen Tab freigeschaltet
+    window.addEventListener('focus', recheck); window.addEventListener('storage', recheck);
+    d.addEventListener('keydown', function (e) { e.stopPropagation(); if (e.key === 'Escape') close(); if (e.key === 'Enter') bU.click(); });
+    d.addEventListener('keyup', function (e) { e.stopPropagation(); });
+    d.querySelector('#igX').onclick = close;
+    d.querySelector('#igM').onclick = function () {
+      var url = page(game);
+      if (!openExt(url)) { msg.className = 'gm'; msg.innerHTML = ''; var a = document.createElement('div'); a.textContent = t.open; var u = document.createElement('div'); u.className = 'gu'; u.textContent = url; msg.appendChild(a); msg.appendChild(u); }
+    };
+    bU.onclick = function () {
+      var code = inp.value.replace(/[^a-z0-9]/gi, '').toUpperCase(); inp.value = code;
+      if (code.length !== 6) { say(t.short, false); return; }
+      bU.disabled = true; say(t.busy, true);
+      verify(code).then(function (j) {
+        bU.disabled = false;
+        if (j && j.ok) { try { localStorage.setItem(K_CODE, code); localStorage.setItem(K_OK, '1'); } catch (e) { } say(t.ok, true); setTimeout(go, 700); }
+        else say(j && j.limited ? t.limited : t.bad, false);
+      }).catch(function () { bU.disabled = false; say(t.err, false); });
+    };
+    setTimeout(function () { try { inp.focus(); } catch (e) { } }, 50);
+  }
+  return { need: need, ok: ok, page: page };
+})();
 </script>
 <script>// Liga Sol 3D: Menüs, Anzeige, Eingabe, Ton, Spielablauf
 (function () {
@@ -3812,6 +3912,7 @@ var Net = (function () {
   }
   function toast(t) { banner(t, '', 2.4); }
   function hostGame() {
+    if (!OnlineGate.ok()) { OnlineGate.need('liga-sol', hostGame); return; }   // Eröffnen braucht einmal einen Code
     wireNet(); on.role = 'host';
     onMsg('<h2>' + T('Raum wird erstellt') + ' …</h2>');
     Net.host('ligasol', function (code) {
