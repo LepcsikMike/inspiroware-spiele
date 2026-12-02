@@ -3505,7 +3505,7 @@ var Net = (function () {
   });
   window.addEventListener('keyup', function (e) { const k = MAP[e.code]; if (k) keys[k] = false; });
   window.addEventListener('blur', function () { for (const k in keys) keys[k] = false; });
-  function readInput() { const i = match.input; i.x = (keys.r ? 1 : 0) - (keys.l ? 1 : 0); i.z = (keys.d ? 1 : 0) - (keys.u ? 1 : 0); i.sprint = !!keys.sprint; i.shoot = !!keys.shoot; i.curve = (keys.cr ? 1 : 0) - (keys.cl ? 1 : 0); }
+  function readInput() { const i = match.input; i.x = (keys.r ? 1 : 0) - (keys.l ? 1 : 0); i.z = (keys.d ? 1 : 0) - (keys.u ? 1 : 0); if (typeof tv !== 'undefined' && tv.on && (tv.x || tv.z)) { i.x = tv.x; i.z = tv.z; } i.sprint = !!keys.sprint; i.shoot = !!keys.shoot; i.curve = (keys.cr ? 1 : 0) - (keys.cl ? 1 : 0); }
   function togglePause() { if (kind === 'online' && on.role === 'guest') { $('pause').classList.toggle('hidden'); return; } paused = !paused; if (kind === 'online') Net.send({ t: 'pause', on: paused }); Snd.hold(paused); $('pause').classList.toggle('hidden', !paused); for (const k in keys) keys[k] = false; }
 
   // ---------- Anzeige ----------
