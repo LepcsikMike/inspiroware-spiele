@@ -2,6 +2,7 @@ Inspiroware Spiele, third party notices
 
 three.js (https://threejs.org): MIT License, Copyright 2010 to 2023 three.js authors
 Microsoft Rocketbox Avatar Library (https://github.com/microsoft/Microsoft-Rocketbox): MIT License, Copyright (c) 2020 Microsoft
+PeerJS (https://peerjs.com): MIT License, Copyright (c) 2015 Michelle Bu and Eric Zhang
 ElevenLabs (https://elevenlabs.io): see website
 
 MIT License
