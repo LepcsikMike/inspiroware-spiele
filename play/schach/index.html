@@ -859,6 +859,62 @@ var OnlineGate = (function () {
   }
   return { need: need, ok: ok, page: page };
 })();
+
+
+// Vollbild an und aus, gleich in allen Spielen. Wo der Browser es nicht erlaubt (iPhone), erklärt ein Fenster den Weg über den Home-Bildschirm.
+var Vollbild = (function () {
+  var TX = {
+    de: { on: 'Vollbild', off: 'Vollbild aus', title: 'Vollbild am iPhone', text: 'Safari erlaubt Vollbild für Webseiten am iPhone leider nicht. So geht es trotzdem:', s1: 'Tippe auf das Teilen-Symbol.', s2: 'Wähle "Zum Home-Bildschirm".', s3: 'Starte das Spiel über das neue Symbol. Dann läuft es ganz ohne Leiste.', ok: 'Alles klar' },
+    en: { on: 'Full screen', off: 'Exit full screen', title: 'Full screen on iPhone', text: 'Safari does not allow full screen for websites on iPhone. Here is how it works anyway:', s1: 'Tap the share icon.', s2: 'Choose "Add to Home Screen".', s3: 'Start the game from the new icon. It then runs without any browser bar.', ok: 'Got it' },
+    es: { on: 'Pantalla completa', off: 'Salir de pantalla completa', title: 'Pantalla completa en iPhone', text: 'Safari no permite pantalla completa para páginas web en el iPhone. Así funciona igualmente:', s1: 'Toca el icono de compartir.', s2: 'Elige "Añadir a pantalla de inicio".', s3: 'Abre el juego desde el nuevo icono. Así se ve sin barra del navegador.', ok: 'Entendido' },
+    fr: { on: 'Plein écran', off: 'Quitter le plein écran', title: 'Plein écran sur iPhone', text: 'Safari ne permet pas le plein écran pour les sites web sur iPhone. Voici comment faire quand même :', s1: 'Touche l’icône de partage.', s2: 'Choisis "Sur l’écran d’accueil".', s3: 'Lance le jeu depuis la nouvelle icône. Il s’ouvre alors sans barre du navigateur.', ok: 'Compris' }
+  };
+  function t() { var l = String(document.documentElement.lang || 'en').slice(0, 2).toLowerCase(); return TX[l] || TX.en; }
+  var d = document, el = d.documentElement;
+  function isOn() { return !!(d.fullscreenElement || d.webkitFullscreenElement); }
+  function can() { return !!((el.requestFullscreen || el.webkitRequestFullscreen) && (d.fullscreenEnabled || d.webkitFullscreenEnabled)); }
+  var standalone = window.navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches);
+  var macApp = !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.openExternal);   // Mac-App hat Vollbild im Menü
+  var btn = null;
+  function paint() { if (!btn) return; var on = isOn(); btn.classList.toggle('on', on); btn.innerHTML = on ? '<svg viewBox="0 0 24 24" width="20" height="20"><path d="M9 3v6H3M15 3v6h6M9 21v-6H3M15 21v-6h6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>' : '<svg viewBox="0 0 24 24" width="20" height="20"><path d="M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'; btn.title = on ? t().off : t().on; btn.setAttribute('aria-label', btn.title); }
+  function help() {
+    var x = t(), o = d.getElementById('vbHelp'); if (o) o.remove();
+    o = d.createElement('div'); o.id = 'vbHelp';
+    o.innerHTML = '<div class="vb"><h3></h3><p></p><ol><li></li><li></li><li></li></ol><button type="button"></button></div>';
+    o.querySelector('h3').textContent = x.title; o.querySelector('p').textContent = x.text;
+    var li = o.querySelectorAll('li'); li[0].textContent = x.s1; li[1].textContent = x.s2; li[2].textContent = x.s3;
+    var b = o.querySelector('button'); b.textContent = x.ok; b.onclick = function () { o.remove(); };
+    o.addEventListener('pointerdown', function (e) { e.stopPropagation(); }); o.addEventListener('click', function (e) { if (e.target === o) o.remove(); });
+    d.body.appendChild(o);
+  }
+  function toggle() {
+    if (isOn()) { try { (d.exitFullscreen || d.webkitExitFullscreen).call(d); } catch (e) { } return; }
+    if (!can()) { help(); return; }
+    try {
+      var p = (el.requestFullscreen || el.webkitRequestFullscreen).call(el, { navigationUI: 'hide' });
+      if (p && p.then) p.then(function () { try { screen.orientation.lock('landscape').catch(function () { }); } catch (e) { } }).catch(help);
+    } catch (e) { help(); }
+  }
+  function init() {
+    if (standalone || macApp || btn) return;
+    var s = d.createElement('style');
+    s.textContent = '#vbBtn{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));z-index:9000;width:40px;height:40px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;background:rgba(10,14,22,.6);color:#fff;border:1px solid rgba(255,255,255,.25);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}' +
+      '#vbBtn.on{background:rgba(200,240,74,.35);border-color:#c8f04a}' +
+      '#vbHelp{position:fixed;inset:0;z-index:99998;background:rgba(4,8,14,.72);display:flex;align-items:center;justify-content:center;padding:16px;font-family:inherit}' +
+      '#vbHelp .vb{background:#121a26;color:#eef3f8;border:1px solid rgba(255,255,255,.12);border-radius:16px;max-width:420px;width:100%;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.5);max-height:calc(100vh - 32px);overflow:auto}' +
+      '#vbHelp h3{margin:0 0 8px;font-size:20px}#vbHelp p{margin:0 0 8px;font-size:15px;line-height:1.45;opacity:.9}#vbHelp ol{margin:0 0 14px;padding-left:22px;font-size:15px;line-height:1.6}' +
+      '#vbHelp button{font:inherit;font-weight:800;font-size:15px;width:100%;padding:11px;border:0;border-radius:10px;background:#d9f24b;color:#10140a;cursor:pointer}';
+    d.head.appendChild(s);
+    btn = d.createElement('button'); btn.id = 'vbBtn'; btn.type = 'button';
+    btn.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+    btn.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); toggle(); });
+    d.body.appendChild(btn); paint();
+    d.addEventListener('fullscreenchange', paint); d.addEventListener('webkitfullscreenchange', paint);
+    new MutationObserver(paint).observe(el, { attributes: true, attributeFilter: ['lang'] });
+  }
+  if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', init); else setTimeout(init, 0);
+  return { toggle: toggle, isOn: isOn, button: function () { return btn; } };
+})();
 </script>
 <script id="engine-src">// Schach-Engine: Regeln, Zuggenerierung, Bewertung, Suche
 var Chess = (function () {
