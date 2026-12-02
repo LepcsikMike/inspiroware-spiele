@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Online-Spiel freischalten | Inspiroware Spiele</title>
+<meta name="description" content="Alle Spiele kannst du sofort kostenlos spielen. Für das Online-Spiel mit Freunden brauchst du einen kostenlosen Code. Den schicken wir dir per E-Mail.">
+<link rel="canonical" href="https://spiele.inspiroware.com/de/freischalten/">
+<link rel="alternate" hreflang="en" href="https://spiele.inspiroware.com/freischalten/">
+<link rel="alternate" hreflang="de" href="https://spiele.inspiroware.com/de/freischalten/">
+<link rel="alternate" hreflang="es" href="https://spiele.inspiroware.com/es/freischalten/">
+<link rel="alternate" hreflang="x-default" href="https://spiele.inspiroware.com/freischalten/">
+<meta name="theme-color" content="#0a0d14">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Inspiroware Spiele">
+<meta property="og:title" content="Online-Spiel freischalten | Inspiroware Spiele">
+<meta property="og:description" content="Alle Spiele kannst du sofort kostenlos spielen. Für das Online-Spiel mit Freunden brauchst du einen kostenlosen Code. Den schicken wir dir per E-Mail.">
+<meta property="og:url" content="https://spiele.inspiroware.com/de/freischalten/">
+<meta property="og:image" content="https://spiele.inspiroware.com/img/inselbaron-og.jpg">
+<meta property="og:locale" content="de_DE">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/assets/site.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Online-Spiel freischalten", "publisher": {"@type": "Organization", "name": "Inspiroware OÜ", "url": "https://www.inspiroware.com/", "email": "hi@inspiroware.com"}}</script>
+</head>
+<body><header class="top"><div class="wrap bar">
+<a class="brand" href="/de/"><i>▶</i>Inspiroware Spiele</a>
+<nav class="main"><a href="/de/#spiele">Spiele</a><a href="/de/#eltern">Für Eltern</a><a href="https://www.inspiroware.com/de">Inspiroware</a></nav>
+<div class="langs"><a href="/freischalten/" hreflang="en" class="">EN</a><a href="/de/freischalten/" hreflang="de" class="on">DE</a><a href="/es/freischalten/" hreflang="es" class="">ES</a></div>
+</div></header>
+<main><section class="ghero"><div class="wrap" style="max-width:720px">
+<a class="crumb" href="/de/">← Alle Spiele</a>
+<h1 style="font-size:clamp(32px,5vw,46px)">Online-Spiel freischalten</h1>
+<p class="lead">Alle Spiele kannst du sofort kostenlos spielen. Für das Online-Spiel mit Freunden brauchst du einen kostenlosen Code. Den schicken wir dir per E-Mail.</p>
+<div class="panel" style="margin-bottom:18px">
+<h2 style="font-size:22px;margin:0 0 14px">1. Code anfordern</h2>
+<form id="f1" class="form" novalidate>
+<label for="em">E-Mail-Adresse</label>
+<input id="em" type="email" autocomplete="email" inputmode="email" required>
+<label class="chk"><input id="age" type="checkbox" required> <span>Ich bin mindestens 16 Jahre alt oder ich bin ein Elternteil und gebe meine eigene E-Mail-Adresse ein.</span></label>
+<label class="chk"><input id="news" type="checkbox"> <span>Ja, sagt mir Bescheid, wenn neue Spiele erscheinen (höchstens einmal im Monat, jederzeit abmeldbar).</span></label>
+<button class="btn" id="b1" type="submit">✉ Code schicken</button>
+<p id="m1" class="note" role="status" aria-live="polite"></p>
+</form></div>
+<div class="panel">
+<h2 style="font-size:22px;margin:0 0 14px">2. Code eingeben</h2>
+<form id="f2" class="form" novalidate>
+<label for="code">Code</label>
+<input id="code" type="text" autocomplete="one-time-code" autocapitalize="characters" maxlength="6" style="text-transform:uppercase;letter-spacing:6px;font-size:22px;font-weight:800;max-width:220px">
+<button class="btn" id="b2" type="submit">Freischalten</button>
+<p id="m2" class="note" role="status" aria-live="polite"></p>
+<a class="btn acc" id="backBtn" style="--acc:#d9f24b" hidden></a>
+</form></div>
+<p class="small muted" style="margin-top:18px">Wir speichern deine E-Mail und den Code nur, um dir den Code und, wenn du zustimmst, Neuigkeiten zu neuen Spielen zu schicken. Löschen jederzeit: schreib an hi@inspiroware.com. <a href="/de/info/">Lizenzen und Datenschutz</a></p>
+</div></section></main>
+<script>(function(){
+var API="https://igecofpxbnskbpwpmuxd.supabase.co/functions/v1/game-access", M={"sent": "Erledigt. Schau bitte in dein Postfach (auch im Spam-Ordner). Die E-Mail kommt von noreply@inspiroware.com.", "ok": "Das Online-Spiel ist auf diesem Gerät freigeschaltet. Viel Spaß!", "bad": "Dieser Code passt nicht. Bitte prüfe ihn.", "limited": "Zu viele Versuche. Bitte warte kurz.", "err": "Etwas hat nicht geklappt. Bitte versuch es später noch einmal.", "need": "Bitte gib eine gültige E-Mail ein und setze den ersten Haken.", "back": "Zurück zum Spiel"}, LANG="de";
+function $(i){return document.getElementById(i)}
+function say(id,txt,good){var e=$(id);e.textContent=txt;e.className='note '+(good?'good':'warn');}
+var q=new URLSearchParams(location.search), game=(q.get('game')||'').replace(/[^a-z-]/g,'');
+function done(code){try{localStorage.setItem('inspiroware-online-code',code);localStorage.setItem('inspiroware-online-ok','1');}catch(e){}
+  say('m2',M.ok,true); if(game){var a=$('backBtn');a.href='/play/'+game+'/';a.textContent='\u25b6 '+M.back;a.hidden=false;}}
+async function post(body){var r=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});return r.json();}
+$('f1').addEventListener('submit',async function(e){e.preventDefault();var em=$('em').value.trim();
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)||!$('age').checked){say('m1',M.need,false);return;}
+  $('b1').disabled=true;try{var j=await post({action:'request',email:em,lang:LANG,news:$('news').checked,game:game||undefined});
+  say('m1',j.ok?M.sent:M.err,!!j.ok); if(j.ok)$('code').focus();}catch(x){say('m1',M.err,false);}$('b1').disabled=false;});
+async function verify(code){code=(code||'').trim().toUpperCase();if(!code)return;$('b2').disabled=true;
+  try{var j=await post({action:'verify',code:code});if(j.ok)done(code);else say('m2',j.limited?M.limited:M.bad,false);}catch(x){say('m2',M.err,false);}$('b2').disabled=false;}
+$('f2').addEventListener('submit',function(e){e.preventDefault();verify($('code').value);});
+var qc=q.get('code'); if(qc){$('code').value=qc.toUpperCase();verify(qc);}
+else{try{if(localStorage.getItem('inspiroware-online-ok')==='1')done(localStorage.getItem('inspiroware-online-code')||'');}catch(e){}}
+})();</script>
+<footer><div class="wrap cols">
+<span>© 2026 Mit Sorgfalt gemacht von Inspiroware OÜ, Tallinn · Las Palmas de Gran Canaria</span>
+<a href="/de/info/">Lizenzen und Datenschutz</a>
+<a href="https://www.inspiroware.com/de/privacy">Datenschutzerklärung</a>
+<a href="https://www.inspiroware.com/de/terms">AGB</a>
+<a href="mailto:hi@inspiroware.com">hi@inspiroware.com</a>
+<a href="https://www.inspiroware.com/de">inspiroware.com</a>
+</div></footer>
+</body></html>
