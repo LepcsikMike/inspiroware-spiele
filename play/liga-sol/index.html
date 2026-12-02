@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Liga Sol 3D"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Liga Sol 3D</title>
 <style>
   :root { --bg: rgba(10,15,26,.88); --line: rgba(255,255,255,.12); --txt: #f2f4f8; --mut: #9aa6ba; --acc: #d7f24a; --accTxt: #17200a; }
@@ -86,6 +86,9 @@
   .tb { width: 62px; height: 62px; border-radius: 50%; padding: 0; font-size: 12px !important; letter-spacing: 0; overflow: hidden; font-weight: 800; background: rgba(10,14,22,.55); border: 2px solid rgba(255,255,255,.3); color: #fff; }
   .tb.s { height: 44px; border-radius: 22px; font-size: 11px; } .tb.big { background: rgba(200,240,74,.35); border-color: #c8f04a; } .tb.sp { grid-column: 1 / span 3; width: auto; height: 40px; border-radius: 20px; }
   .tb.on { background: rgba(255,255,255,.45); }
+  #tbtns .tb { padding: 0; text-align: center; white-space: nowrap; }   /* button.big darf hier nicht greifen, sonst wird Schuss abgeschnitten */
+  #tFull { position: absolute; top: 10px; right: 58px; width: 40px; height: 40px; border-radius: 50%; padding: 0; font-size: 18px; line-height: 1; background: rgba(10,14,22,.6); }
+  body.standalone #tFull { display: none; }
   #tPause { position: absolute; top: 10px; right: 10px; width: 40px; height: 40px; border-radius: 50%; padding: 0; font-weight: 800; background: rgba(10,14,22,.6); }
   body.touch #hint, body.touch #radar, body.touch #esc { display: none !important; }
   body.touch #who { bottom: auto; top: 62px; left: 10px; min-width: 0; padding: 6px 10px; font-size: 12px; }
@@ -277,6 +280,7 @@
     <button data-k="through" class="tb">Steil</button><button data-k="pass" class="tb">Pass</button><button data-k="shoot" class="tb big">Schuss</button>
     <button data-k="sprint" class="tb sp">Sprint</button>
   </div>
+  <button id="tFull" aria-label="Vollbild">⛶</button>
   <button id="tPause">II</button>
 </div>
 <div id="netBadge" class="hidden"></div>
@@ -3147,6 +3151,8 @@ var I18N = {
   'Shift': ['Shift', 'Shift', 'Maj'],
   // Tastenhilfen im Spiel
   'Pfeile links und rechts: bewegen · Leertaste: hechten (mit Pfeil nach oben: hoch)': ['Arrows left and right: move · Space: dive (with arrow up: high)', 'Flechas izquierda y derecha: moverte · Espacio: lanzarte (con flecha arriba: alto)', 'Flèches gauche et droite : se déplacer · Espace : plonger (avec flèche haut : en hauteur)'],
+  'Vollbild': ['Full screen', 'Pantalla completa', 'Plein écran'],
+  'Tippe auf das Teilen-Symbol und dann auf "Zum Home-Bildschirm". Von dort startet das Spiel ohne Leiste.': ['Tap the share icon, then "Add to Home Screen". Started from there, the game runs without the browser bar.', 'Toca el icono de compartir y luego "Añadir a pantalla de inicio". Desde allí el juego se abre sin la barra del navegador.', 'Touche l’icône de partage, puis "Sur l’écran d’accueil". Lancé depuis là, le jeu s’ouvre sans la barre du navigateur.'],
   'Richtung mit den Pfeilen wählen · X: Pass · C: hoher Ball · Leertaste: Schuss': ['Choose direction with the arrows · X: pass · C: lofted ball · Space: shot', 'Elige la dirección con las flechas · X: pase · C: balón alto · Espacio: disparo', 'Choisis la direction avec les flèches · X : passe · C : ballon en hauteur · Espace : tir'],
   'Pfeile: laufen · Shift: sprinten · X: Pass · V: Steilpass · Leertaste halten: Schuss · F: Trick oder Grätsche': ['Arrows: run · Shift: sprint · X: pass · V: through ball · Hold Space: shot · F: trick or slide', 'Flechas: correr · Shift: esprintar · X: pase · V: pase al hueco · Mantén Espacio: disparo · F: regate o entrada', 'Flèches : courir · Maj : sprinter · X : passe · V : passe en profondeur · Maintiens Espace : tir · F : geste technique ou tacle'],
   'F: Übersteiger · F ohne Pfeil: Roulette · F + Pfeil zur Seite: Körpertäuschung · F + Pfeil zurück: Zieher · R: Lupfer': ['F: step-over · F without arrow: roulette · F + arrow sideways: body feint · F + arrow back: drag back · R: flick', 'F: bicicleta · F sin flecha: ruleta · F + flecha lateral: finta de cuerpo · F + flecha atrás: pisada atrás · R: sombrero', 'F : passement de jambes · F sans flèche : roulette · F + flèche sur le côté : feinte de corps · F + flèche arrière : râteau · R : sombrero'],
@@ -3813,6 +3819,17 @@ var OnlineGate = (function () {
       b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up);
     });
     $('tPause').onclick = function () { if (match && $('report').classList.contains('hidden')) togglePause(); };
+    // Vollbild: Android und iPad direkt, am iPhone geht es nur über den Home-Bildschirm
+    const standalone = (window.navigator.standalone === true) || (window.matchMedia && matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches);
+    if (standalone) document.body.classList.add('standalone');
+    $('tFull').onclick = function () {
+      const d = document, el = d.documentElement, fsOn = d.fullscreenElement || d.webkitFullscreenElement;
+      if (fsOn) { (d.exitFullscreen || d.webkitExitFullscreen).call(d); return; }
+      const req = el.requestFullscreen || el.webkitRequestFullscreen;
+      if (req && (d.fullscreenEnabled || d.webkitFullscreenEnabled)) {
+        try { const p = req.call(el, { navigationUI: 'hide' }); if (p && p.then) p.then(function () { try { screen.orientation.lock('landscape').catch(function () { }); } catch (x) { } }).catch(function () { banner(T('Vollbild'), T('Tippe auf das Teilen-Symbol und dann auf "Zum Home-Bildschirm". Von dort startet das Spiel ohne Leiste.'), 6); }); } catch (x) { }
+      } else banner(T('Vollbild'), T('Tippe auf das Teilen-Symbol und dann auf "Zum Home-Bildschirm". Von dort startet das Spiel ohne Leiste.'), 6);
+    };
   })();
   function touchVis() { $('touch').classList.toggle('hidden', !(touchDev && match && !paused && !repOn && $('report').classList.contains('hidden'))); }
 
