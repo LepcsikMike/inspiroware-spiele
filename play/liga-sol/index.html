@@ -2054,6 +2054,7 @@ var View = (function () {
   // Figurenraum: +X links, +Y oben, +Z vorn, Maße in Zentimetern. Eine Gruppe um die Figur bringt sie auf Meter und dreht sie nach +x, die Blickrichtung der Spiellogik.
   const NB = 23, PART = [0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2];   // 0 Rumpf und Kopf, 1 Arme, 2 Beine
   const RB = { av: [], clips: {}, ok: false, noise: null };
+  const RIM = { value: new THREE.Vector3(0, 0, 0) };   // 9 Randlicht an der Silhouette, nachts stärker
   const SKIN = [[0.6, 0.29, 0.18], [0.47, 0.21, 0.12], [0.27, 0.11, 0.055], [0.115, 0.047, 0.026]];
   const HAIR = [[0.012, 0.009, 0.007], [0.045, 0.022, 0.011], [0.16, 0.075, 0.025], [0.5, 0.33, 0.1], [0.022, 0.022, 0.024]];
   const HAIR2 = [[0.62, 0.45, 0.2], [0.3, 0.09, 0.03], [0.32, 0.31, 0.3], [0.09, 0.05, 0.03], [0.78, 0.66, 0.42]];   // blond, rot, grau, dunkelbraun, hellblond
@@ -2125,10 +2126,10 @@ var View = (function () {
   // ---------- Trikot, Haut und Haare: die Farben setzt das Material, die Figur liefert Form, Falten und Gesicht ----------
   function lin(hex) { const c = rgb8(hex), f = function (v) { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return new THREE.Vector3(f(c[0]), f(c[1]), f(c[2])); }
   function hexOf(c) { return String(c).charAt(0) === '#' ? c : '#' + new THREE.Color(c).getHexString(); }
-  const BODY_V = 'varying vec3 vBind; varying vec3 vBindN;';
+  const BODY_V = 'varying vec3 vBind; varying vec3 vBindN; uniform vec2 uWind;';
   const BODY_F = [
     'varying vec3 vBind; varying vec3 vBindN; uniform sampler2D uMaskA; uniform sampler2D uMaskB; uniform sampler2D uPrint; uniform sampler2D uNoise;',
-    'uniform vec3 uC1; uniform vec3 uC2; uniform vec3 uShorts; uniform vec3 uSocks; uniform vec3 uSockTop; uniform vec3 uNum; uniform vec3 uCrest; uniform vec3 uSkin; uniform vec3 uGlove; uniform vec3 uBoot; uniform vec4 uOpt; uniform vec3 uFx; uniform vec3 uOut;'
+    'uniform vec3 uC1; uniform vec3 uC2; uniform vec3 uShorts; uniform vec3 uSocks; uniform vec3 uSockTop; uniform vec3 uNum; uniform vec3 uCrest; uniform vec3 uSkin; uniform vec3 uGlove; uniform vec3 uBoot; uniform vec4 uOpt; uniform vec3 uFx; uniform vec3 uOut; uniform vec4 uDirt; uniform vec4 uGear; uniform vec3 uRim; uniform vec3 uBootS; uniform vec3 uCap;'
   ].join('\n');
   // uOpt: Muster (0 einfarbig, 1 Streifen, 2 Ringe), Torwart, Feld hinter der Nummer, Schuhfarbe an. uFx: Schmutz, Nässe
   const BODY_MAP = [
@@ -2137,6 +2138,8 @@ var View = (function () {
     'vec3 kc = diffuseColor.rgb; float kl = dot(kc, vec3(0.3, 0.59, 0.11));',
     'kc = mix(kc, kc * uSkin, max(mB.r, max(mB.g, mB.b)));',
     'float boot = (1.0 - cloth) * (1.0 - max(mB.r, max(mB.g, mB.b))) * step(vBind.y, 14.0); kc = mix(kc, uBoot * (0.25 + kl * 1.6), boot * uOpt.w);',
+    'float sole = boot * (1.0 - smoothstep(1.2, 2.6, vBind.y)); float bst = boot * smoothstep(0.45, 0.75, abs(vBindN.x)) * step(0.5, fract(vBind.z * 0.16 - vBind.y * 0.3)) * smoothstep(3.5, 5.0, vBind.y) * (1.0 - smoothstep(9.5, 11.0, vBind.y)) * step(-2.0, vBind.z);',
+    'kc = mix(kc, uBootS, bst * 0.9); kc = mix(kc, vec3(0.62, 0.62, 0.6), sole * 0.85);',
     'float torso = 1.0 - smoothstep(17.0, 19.5, abs(vBind.x)); float pat = 0.0;',
     'if (uOpt.x > 0.5 && uOpt.x < 1.5) { float t = vBind.x / 5.2 + 3.5; pat = smoothstep(-0.12, 0.12, sin(3.14159 * t)) * torso; }',
     'else if (uOpt.x > 1.5) { float t = (vBind.y - 96.0) / 9.0; pat = smoothstep(-0.12, 0.12, -sin(3.14159 * t)); }',
@@ -2158,13 +2161,24 @@ var View = (function () {
     'kc = mix(kc, shirt, mA.r); kc = mix(kc, sh, mA.g); kc = mix(kc, sock, mA.b);',
     'kc = mix(kc, uC1 * 0.94, mB.b * uOpt.y); kc = mix(kc, uGlove * (0.8 + 0.3 * texture2D(uNoise, vUv * 30.0).r), mB.g * uOpt.y);',
     'float dn = texture2D(uNoise, vUv * 3.0).g * 0.65 + texture2D(uNoise, vUv * 11.0).r * 0.35;',
-    'float dirt = uFx.x * smoothstep(0.62 - 0.3 * uFx.x, 0.78, dn + 0.25 * (1.0 - smoothstep(20.0, 135.0, vBind.y))); kc = mix(kc, vec3(0.105, 0.085, 0.035), dirt * 0.8);',
+    // Binde und Tape: Lage entlang Oberarm und Unterarm in der Grundhaltung
+    'vec3 pa = vec3(abs(vBind.x), vBind.y, vBind.z); vec3 ua = vec3(21.0, 143.0, -3.0), ue = vec3(42.0, 123.0, -2.0), uw = vec3(59.0, 105.0, 8.0);',
+    'float ta = dot(pa - ua, ue - ua) / dot(ue - ua, ue - ua), da = length(pa - ua - (ue - ua) * ta); float band = uGear.x * step(0.0, vBind.x) * smoothstep(0.42, 0.46, ta) * (1.0 - smoothstep(0.6, 0.64, ta)) * step(da, 7.5);',
+    'kc = mix(kc, uCap, band);',
+    'float tw = dot(pa - ue, uw - ue) / dot(uw - ue, uw - ue), dw = length(pa - ue - (uw - ue) * tw); kc = mix(kc, vec3(0.86, 0.86, 0.84), uGear.y * smoothstep(0.8, 0.83, tw) * (1.0 - smoothstep(0.95, 0.98, tw)) * step(dw, 5.5) * (1.0 - cloth));',
+    'float dirt = uFx.x * smoothstep(0.62 - 0.3 * uFx.x, 0.78, dn + 0.25 * (1.0 - smoothstep(20.0, 135.0, vBind.y)));',
+    'float legs = 1.0 - smoothstep(70.0, 100.0, vBind.y), knee = smoothstep(30.0, 42.0, vBind.y) * (1.0 - smoothstep(58.0, 72.0, vBind.y)) * smoothstep(0.1, 0.5, vBindN.z), frt = smoothstep(0.2, 0.6, vBindN.z) * step(42.0, vBind.y) * (1.0 - smoothstep(130.0, 145.0, vBind.y));',
+    'float sdL = smoothstep(0.25, 0.65, vBindN.x) * (1.0 - smoothstep(115.0, 140.0, vBind.y)), sdR = smoothstep(0.25, 0.65, -vBindN.x) * (1.0 - smoothstep(115.0, 140.0, vBind.y));',
+    'float rd = max(max(uDirt.x * legs * 0.8, uDirt.y * max(knee, frt * 0.7)), max(uDirt.z * sdL, uDirt.w * sdR)); dirt = max(dirt, rd * smoothstep(0.42, 0.66, dn + 0.18));',
+    'kc = mix(kc, vec3(0.105, 0.085, 0.035), dirt * 0.8);',
     'kc *= 1.0 - 0.28 * uFx.y * cloth;',   // nasser Stoff wird dunkler
     'diffuseColor.rgb = kc;'
   ].join('\n');
   const BODY_ROUGH = '#include <roughnessmap_fragment>\nroughnessFactor = mix(0.6 - 0.28 * uFx.z, 0.9, cloth) * (1.0 - 0.5 * uFx.y);';
-  const HEAD_F = 'uniform sampler2D uHeadM; uniform vec3 uSkin; uniform vec4 uHair; uniform float uSw;';
-  const HEAD_MAP = '#include <map_fragment>\nvec3 hm = texture2D(uHeadM, vUv).rgb; vec3 hc = diffuseColor.rgb; hc = mix(hc, hc * uSkin, hm.r); hc = mix(hc, uHair.rgb * clamp(dot(hc, vec3(0.3, 0.59, 0.11)) / uHair.a, 0.15, 3.5), hm.g); diffuseColor.rgb = hc;';
+  const HEAD_F = 'uniform sampler2D uHeadM; uniform vec3 uSkin; uniform vec4 uHair; uniform float uSw; uniform vec2 uGaze; uniform vec3 uRim;';
+  // Haut: warmes Streulicht und etwas Durchscheinen am Rand. Silhouette: Randlicht. sk ist der Anteil Haut
+  function SKIN_LIGHT(sk) { return 'float skM = ' + sk + '; float ndv = clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0); reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(1.0, 0.42, 0.3) * (0.1 + 0.35 * pow(1.0 - ndv, 2.0)) * skM; reflectedLight.indirectDiffuse += uRim * pow(1.0 - ndv, 3.0);'; }
+  const HEAD_MAP = '#include <map_fragment>\nvec3 hm = texture2D(uHeadM, vUv).rgb; vec3 hc = diffuseColor.rgb; hc = mix(hc, hc * uSkin, hm.r); hc = mix(hc, uHair.rgb * clamp(dot(hc, vec3(0.3, 0.59, 0.11)) / uHair.a, 0.15, 3.5), hm.g);\nvec2 eC = vec2(0.2656, 0.068); float eyeM = (1.0 - smoothstep(0.05, 0.062, distance(vUv, eC))) * (1.0 - hm.r) * (1.0 - hm.g); if (eyeM > 0.0) { vec4 e2 = texture2D(map, clamp(vUv - uGaze * vec2(0.016, 0.0), eC - 0.06, eC + 0.06)); hc = mix(hc, e2.rgb, eyeM); }\nfloat eyeG = eyeM * (1.0 - smoothstep(0.004, 0.0075, distance(vUv, eC + vec2(0.011, 0.012) - uGaze * vec2(0.016, 0.0))));\ndiffuseColor.rgb = hc;';
   function printTex(kit, p) {
     // obere Hälfte: Rücken mit Name und Nummer. Untere Hälfte: Brust mit Wappen, kleiner Nummer und Schriftzug. Rot wird zur Schriftfarbe, Grün zur Wappenfarbe
     const cv = document.createElement('canvas'); cv.width = 256; cv.height = 512; const g = cv.getContext('2d');
@@ -2182,23 +2196,24 @@ var View = (function () {
     const c1 = hexOf(kit.c1), c2 = hexOf(kit.c2), num = lum(c1) > 0.55 ? '#14161a' : '#ffffff', print = printTex(kit, p);
     const crest = cdist(c2, c1) > 0.3 ? c2 : num, outl = cdist(c2, num) > 0.35 && cdist(c2, c1) > 0.3 ? c2 : (lum(num) > 0.5 ? shade(c1, 0.55) : shade(c1, 1.5)), sockTop = cdist(hexOf(kit.socks), c2) > 0.25 ? c2 : shade(hexOf(kit.socks), 0.72), boots = ['', '#f2f2f2', '#d8ff3e', '#ff7a1a', '#22c4e8', '', '#e63946', '#16181d'], bc = boots[look.boot];
     const U = { uMaskA: { value: av.tex.maskA }, uMaskB: { value: av.tex.maskB }, uPrint: { value: print }, uNoise: { value: RB.noise }, uC1: { value: lin(c1) }, uC2: { value: lin(c2) }, uShorts: { value: lin(hexOf(kit.shorts)) }, uSocks: { value: lin(hexOf(kit.socks)) }, uSockTop: { value: lin(sockTop) },
-      uNum: { value: lin(num) }, uCrest: { value: lin(crest) }, uSkin: { value: skin }, uGlove: { value: lin('#eceae4') }, uBoot: { value: lin(bc || '#ffffff') }, uOpt: { value: new THREE.Vector4(kit.pat === 'stripes' ? 1 : kit.pat === 'hoops' ? 2 : 0, gk ? 1 : 0, kit.pat && kit.pat !== 'uni' ? 1 : 0, bc ? 1 : 0) }, uFx: { value: new THREE.Vector3(0, 0, 0) }, uOut: { value: lin(outl) } };
+      uNum: { value: lin(num) }, uCrest: { value: lin(crest) }, uSkin: { value: skin }, uGlove: { value: lin('#eceae4') }, uBoot: { value: lin(bc || '#ffffff') }, uOpt: { value: new THREE.Vector4(kit.pat === 'stripes' ? 1 : kit.pat === 'hoops' ? 2 : 0, gk ? 1 : 0, kit.pat && kit.pat !== 'uni' ? 1 : 0, bc ? 1 : 0) }, uFx: { value: new THREE.Vector3(0, 0, 0) }, uOut: { value: lin(outl) }, uDirt: { value: new THREE.Vector4(0, 0, 0, 0) }, uWind: { value: new THREE.Vector2(0, 0) }, uRim: RIM, uBootS: { value: lin(bc && lum(bc) > 0.55 ? '#15171c' : '#f2f2f2') },
+      uGear: { value: new THREE.Vector4(p.cap ? 1 : 0, look.tape ? 1 : 0, 0, 0) }, uCap: { value: lin(cdist(c1, '#f2b705') < 0.5 || cdist(c2, '#f2b705') < 0.3 ? '#1b2a6b' : '#f2b705') } };
     const body = new THREE.MeshStandardMaterial({ map: av.tex.body, normalMap: av.tex.bodyN, roughness: 0.8, metalness: 0 });
     body.onBeforeCompile = function (sh) {
       for (const k in U) sh.uniforms[k] = U[k];
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + BODY_V).replace('#include <begin_vertex>', '#include <begin_vertex>\nvBind = position; vBindN = normal;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + BODY_F).replace('#include <map_fragment>', BODY_MAP).replace('#include <roughnessmap_fragment>', BODY_ROUGH);
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + BODY_V).replace('#include <begin_vertex>', '#include <begin_vertex>\nvBind = position; vBindN = normal;\nfloat flt = uWind.y * smoothstep(92.0, 108.0, position.y) * (1.0 - smoothstep(126.0, 138.0, position.y)) * (1.0 - smoothstep(15.0, 21.0, abs(position.x)));\ntransformed += objectNormal * flt * (0.6 * sin(uWind.x * 13.0 + position.y * 0.35 + position.x * 0.21) + 0.3 * sin(uWind.x * 23.0 + position.x * 0.5 - position.y * 0.2));');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + BODY_F).replace('#include <map_fragment>', BODY_MAP).replace('#include <roughnessmap_fragment>', BODY_ROUGH).replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n' + SKIN_LIGHT('max(mB.r, max(mB.g, mB.b)) * (1.0 - cloth) * (1.0 - uOpt.y * mB.g)'));
     };
     body.customProgramCacheKey = function () { return 'rbBody'; };
-    const HU = { uHeadM: { value: av.tex.headM }, uSkin: { value: skin }, uHair: { value: new THREE.Vector4(hc[0], hc[1], hc[2], Math.max(0.004, av.hairLum)) }, uSw: { value: 0 } };
+    const HU = { uHeadM: { value: av.tex.headM }, uSkin: { value: skin }, uHair: { value: new THREE.Vector4(hc[0], hc[1], hc[2], Math.max(0.004, av.hairLum)) }, uSw: { value: 0 }, uGaze: { value: new THREE.Vector2(0, 0) }, uRim: RIM };
     const head = new THREE.MeshStandardMaterial({ map: av.tex.head, normalMap: av.tex.headN, roughness: 0.62, metalness: 0 });
-    head.onBeforeCompile = function (sh) { for (const k in HU) sh.uniforms[k] = HU[k]; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + HEAD_F).replace('#include <map_fragment>', HEAD_MAP).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor *= 1.0 - 0.45 * uSw * (1.0 - hm.g);'); };
+    head.onBeforeCompile = function (sh) { for (const k in HU) sh.uniforms[k] = HU[k]; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + HEAD_F).replace('#include <map_fragment>', HEAD_MAP).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor *= 1.0 - 0.45 * uSw * (1.0 - hm.g); roughnessFactor = mix(roughnessFactor, 0.08, eyeM);').replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n' + SKIN_LIGHT('hm.r') + ' reflectedLight.directSpecular += vec3(2.5) * eyeG;'); };
     head.customProgramCacheKey = function () { return 'rbHead'; };
     const mats = [body, head];
-    if (av.hairGroup) { const hk = 1 / Math.max(0.004, av.hairLum); mats.push(new THREE.MeshStandardMaterial({ map: av.tex.hair, color: new THREE.Color().setRGB(Math.min(60, hc[0] * hk), Math.min(60, hc[1] * hk), Math.min(60, hc[2] * hk)), alphaTest: 0.35, side: THREE.DoubleSide, roughness: 0.7, metalness: 0 })); }
+    if (av.hairGroup) { const hk = 1 / Math.max(0.004, av.hairLum); const hm = new THREE.MeshPhysicalMaterial({ map: av.tex.hair, color: new THREE.Color().setRGB(Math.min(60, hc[0] * hk), Math.min(60, hc[1] * hk), Math.min(60, hc[2] * hk)), alphaTest: 0.35, side: THREE.DoubleSide, roughness: 0.55, metalness: 0, sheen: 0.7, sheenRoughness: 0.35, sheenColor: new THREE.Color().setRGB(0.5 + hc[0], 0.45 + hc[1], 0.4 + hc[2]) }); hm.alphaToCoverage = true; mats.push(hm); }
     return { mats: mats, U: U, HU: HU, print: print };
   }
-  function lookOf(p) { const h = hash((p.name || 'x') + '|' + (p.num || 0)), h2 = hash('v' + (p.name || 'x')); return { av: h % RB.av.length, tall: 0.945 + ((h >>> 8) % 100) / 100 * 0.12, wide: 0.94 + ((h >>> 16) % 100) / 100 * 0.11, boot: (h >>> 5) % 8, tone: 0.9 + (h2 % 100) / 100 * 0.2, hair2: (p.skin || 0) < 2 && (h2 >>> 7) % 6 === 0 ? (h2 >>> 11) % 5 : -1 }; }
+  function lookOf(p) { const h = hash((p.name || 'x') + '|' + (p.num || 0)), h2 = hash('v' + (p.name || 'x')); return { av: h % RB.av.length, tall: 0.945 + ((h >>> 8) % 100) / 100 * 0.12, wide: 0.94 + ((h >>> 16) % 100) / 100 * 0.11, boot: (h >>> 5) % 8, tone: 0.9 + (h2 % 100) / 100 * 0.2, hair2: (p.skin || 0) < 2 && (h2 >>> 7) % 6 === 0 ? (h2 >>> 11) % 5 : -1, tape: (h2 >>> 14) % 4 === 0, left: (h2 >>> 17) % 5 === 0 }; }
 
   // ---------- Figur aufbauen ----------
   const CH = ['hipY', 'hipP', 'hipR', 'hipT', 'spP', 'chP', 'chT', 'hdY', 'hdP', 'aLz', 'aLx', 'fLz', 'aRz', 'aRx', 'fRz', 'tLz', 'tLx', 'sLz', 'ftL', 'tRz', 'tRx', 'sRz', 'ftR'];
@@ -2215,7 +2230,7 @@ var View = (function () {
     const cur = {}, tgt = {}; CH.forEach(function (k) { cur[k] = 0; tgt[k] = 0; });
     const h = hash(p.name || 'a');
     return { root: root, mesh: mesh, bones: bones, av: av, cur: cur, tgt: tgt, seed: (h % 1000) / 1000, spin: 0, p: p, km: km, gk: !!gk,
-      gp: (h % 100) / 100, spd: 0, back: 1, idle: RB.clips[IDLES[h % (gk ? 2 : IDLES.length)]], it: (h % 400) / 100, wB: 0, wA: 0, wL: 0, ov: null, ovW: 0, ovT: 0, ovKey: '', dirt: 0 };
+      gp: (h % 100) / 100, left: !!look.left, spd: 0, back: 1, idle: RB.clips[IDLES[h % (gk ? 2 : IDLES.length)]], it: (h % 400) / 100, wB: 0, wA: 0, wL: 0, ov: null, ovW: 0, ovT: 0, ovKey: '', dirt: 0 };
   }
   function disposeFig(f) { if (f.root.parent) f.root.parent.remove(f.root); f.km.print.dispose(); f.km.mats.forEach(function (m) { m.dispose(); }); f.mesh.skeleton.dispose(); }
 
@@ -2235,12 +2250,31 @@ var View = (function () {
     else if (sp <= J.speed) { a = W; b = J; u = (sp - W.speed) / (J.speed - W.speed); }
     else if (sp <= S.speed) { a = J; b = S; u = (sp - J.speed) / (S.speed - J.speed); }
     else { a = S; rate = Math.min(1.4, sp / S.speed); }
-    const cyc = b ? a.dur + (b.dur - a.dur) * u : a.dur; f.gp += f.back * dt * rate / cyc; f.gp -= Math.floor(f.gp);
+    const sa = a.speed * a.dur, stride = b ? sa + (b.speed * b.dur - sa) * u : (a === S ? sa * Math.min(1.15, Math.max(1, sp / S.speed)) : sa), cyc = b ? a.dur + (b.dur - a.dur) * u : a.dur;
+    f.gp += f.back * dt * (sp > W.speed * 0.6 ? sp / Math.max(0.4, stride) : rate / cyc); f.gp -= Math.floor(f.gp);
     let ta = f.gp + a.phase; ta -= Math.floor(ta); sample(a, ta * a.dur, QB, RB2);
     if (b) { let tb = f.gp + b.phase; tb -= Math.floor(tb); sample(b, tb * b.dur, QO, RO); mixPose(QB, RB2, QO, RO, u); }
     mixPose(QM, RM, QB, RB2, wg);
   }
   const VARIETY = ['idle_stretch_arms_01', 'idle_shake_leg_01', 'idle_look_around_01'];
+  // 11 Füße am Boden: nach dem Posieren die Figur so anheben oder absenken, dass Fußsohle und Zehen den Rasen berühren
+  const _fv = new THREE.Vector3(), FOOT = [17, 21], TOE = [18, 22];
+  function footClamp(f, s, dt, on) {
+    const inner = f.mesh.parent; let tgt = 0;
+    if (on) {
+      f.root.updateMatrixWorld(true); let mn = 9;
+      for (let i = 0; i < 2; i++) { _fv.setFromMatrixPosition(f.bones[FOOT[i]].matrixWorld); mn = Math.min(mn, _fv.y - 0.085); _fv.setFromMatrixPosition(f.bones[TOE[i]].matrixWorld); mn = Math.min(mn, _fv.y - 0.01); }
+      const sp = Math.hypot(s.vx, s.vz), g0 = f.gy || 0;
+      if (mn < -0.004) tgt = g0 - mn; else if (mn > 0.008) tgt = g0 - mn; else tgt = g0;   // nur so weit heben, wie der tiefste Fuß im Boden steckt, sonst zurück
+      tgt = clamp(tgt, sp < 0.5 ? -0.06 : 0, 0.12);
+    }
+    f.gy = (f.gy || 0) + (tgt - (f.gy || 0)) * Math.min(1, dt * 14); inner.position.y = f.gy;
+  }
+  // Linksfuß: Schussbewegung spiegeln
+  function mirrorKick(T) {
+    const sw = function (a, b, neg) { const t = T[a]; T[a] = neg ? -T[b] : T[b]; T[b] = neg ? -t : t; };
+    sw('tLz', 'tRz'); sw('sLz', 'sRz'); sw('ftL', 'ftR'); sw('aLz', 'aRz'); sw('fLz', 'fRz'); sw('aLx', 'aRx', true); sw('tLx', 'tRx', true); T.chT = -T.chT; T.hipT = -T.hipT; T.hipR = -T.hipR;
+  }
   const ease = t => t * t * (3 - 2 * t);
   // s: Zustand des Spielers (live oder aus der Aufzeichnung), env: Umgebung des Bildes
   function pose(f, s, dt, env) {
@@ -2302,12 +2336,24 @@ var View = (function () {
         const sw = Math.sin(Math.min(1, u * 1.25) * Math.PI * 0.85 + 0.25);
         T.tRz = (-0.25 + 1.3 * sw) * amp; T.sRz = -(1 - sw) * 1.1 * amp - 0.05; T.ftR = -0.4; T.tLz = -0.2; T.sLz = -0.35;
         T.aLz = 0.5 * amp; T.aLx = 0.85 * amp; T.aRz = -0.7 * amp; T.aRx = -0.3; T.hipP = -0.06 + 0.12 * sw * amp; T.chT = -0.3 * sw * amp; T.hipY = -0.03 + 0.05 * sw * amp;
+        if (K === 'pass' || K === 'kickoff') { T.tRx = -0.5 * sw; T.ftR = 0.15; T.sRz *= 0.7; }   // Innenseite
+        else if (K === 'chip') { T.hipP += 0.12; T.ftR = -0.75; T.sRz -= 0.2; }   // unter den Ball
+        else if (big) { T.spP -= 0.16 * sw; T.ftR = -0.7; T.hdP += 0.12; }   // Spann, Knie über dem Ball
+        if (s.kickT > (f.lkt || 0) + 0.01 || f.kfoot === undefined) { const bl = -(env.bx - s.x) * Math.sin(s.face) + (env.bz - s.z) * Math.cos(s.face); f.kfoot = bl < -0.18 ? 1 : bl > 0.18 ? 0 : (f.left ? 1 : 0); }
+        if (f.kfoot) mirrorKick(T);
       }
     }
     if (s.headT > 0) { const u = 1 - s.headT / 0.45, j = Math.sin(clamp(u, 0, 1) * Math.PI), sn2 = clamp((u - 0.3) / 0.3, 0, 1); T.hipY = 0.42 * j; T.spP = 0.25 - 0.6 * sn2; T.hdP = 0.2 - 0.5 * sn2; T.aLx = 0.6; T.aRx = -0.6; T.aLz = 0.3; T.aRz = 0.3; T.sLz = -0.7 * j; T.sRz = -0.7 * j; rate = 26; wB = wA = wL = 1; }
     if (s.cele) {
       if (env.scorer === s.i2) {
-        if (sp > 2.2) { T.aLx = 1.35; T.aRx = -1.35; T.aLz = 0; T.aRz = 0; T.fLz = 0.05; T.fRz = 0.05; T.hipR += 0.2 * Math.sin(env.time * 3); wA = 1; wB = Math.max(wB, 0.35); }
+        const cv = Math.floor(f.seed * 4 + (env.goalN || 0)) % 4;
+        if (sp > 2.2) {
+          if (cv === 1) { T.aRz = 2.75; T.fRz = 1.7; T.aRx = -0.2; T.aLz = 0.6 + 0.5 * Math.max(0, Math.sin(env.time * 7)); T.fLz = 1.4; wA = 1; }   // Faust
+          else { T.aLx = 1.35; T.aRx = -1.35; T.aLz = 0; T.aRz = 0; T.fLz = 0.05; T.fRz = 0.05; T.hipR += 0.2 * Math.sin(env.time * 3); wA = 1; wB = Math.max(wB, 0.35); }   // Flugzeug
+        }
+        else if (cv === 1) { const j = Math.abs(Math.sin(env.time * 4.5)); T.hipY = 0.28 * j; T.sLz = -0.6 * j; T.sRz = -0.6 * j; T.aRz = 2.9; T.fRz = 1.5; T.aLz = 2.9; T.fLz = 1.5; T.hdP = -0.3; wB = wA = wL = 1; }   // Sprünge mit Fäusten
+        else if (cv === 2) { T.aLz = 2.65; T.aRz = 2.65; T.fLz = 0.05; T.fRz = 0.05; T.aLx = 0.15; T.aRx = -0.15; T.hdP = -0.45; T.spP = 0.15; wB = wA = 1; }   // zum Himmel zeigen
+        else if (cv === 3) { T.hipY = -0.55; T.tLz = 0.25; T.tRz = 0.25; T.sLz = -1.85; T.sRz = -1.85; T.hipP = 0.3; T.aLz = 0.3; T.aRz = 0.3; T.aLx = 1.45; T.aRx = -1.45; T.hdP = -0.2; T.ftL = -0.9; T.ftR = -0.9; wB = wA = wL = 1; }   // Knierutscher, Arme weit
         else { T.hipY = -0.55; T.tLz = 0.25; T.tRz = 0.25; T.sLz = -1.85; T.sRz = -1.85; T.hipP = 0.25; T.aLz = 2.6; T.aRz = 2.6; T.aLx = 0.5; T.aRx = -0.5; T.hdP = 0.3; T.ftL = -0.9; T.ftR = -0.9; wB = wA = wL = 1; }
       } else want = 'cheer_0' + (1 + Math.floor(f.seed * 4.999));
     }
@@ -2331,6 +2377,43 @@ var View = (function () {
       if (s.diveDir) { T.hipR = dir * (1.15 + 0.25 * clamp((s.diveY || 0.7) / 1.8, 0, 1)); T.hipY = hy; T.aLz = 2.9; T.aRz = 2.9; T.aLx = 0.15; T.aRx = -0.15; T.fLz = 0.12; T.fRz = 0.12; T.tLz = -0.15; T.tRz = -0.15; T.sLz = dir > 0 ? -0.6 : -0.2; T.sRz = dir > 0 ? -0.2 : -0.6; T.hipP = 0; T.spP = 0; T.hipT = 0; T.chT = 0; T.hdP = 0.1; }
       else { T.aLz = s.diveHigh ? 2.8 : 0.9; T.aRz = s.diveHigh ? 2.8 : 0.9; T.hipY = s.diveHigh ? 0.28 : -0.22; T.sLz = s.diveHigh ? -0.2 : -0.7; T.sRz = s.diveHigh ? -0.2 : -0.7; T.tLz = s.diveHigh ? 0 : 0.5; T.tRz = s.diveHigh ? 0 : 0.5; }
     }
+    // ---------- zusätzliche Bewegungen ----------
+    const free = !(s.dive > 0 || s.slide > 0 || s.fall > 0 || s.stun > 0 || s.getup > 0 || tr || s.kickT > 0 || s.headT > 0 || s.sit || s.npc || s.hands || s.wall || s.cele);
+    let dF = s.face - (f.lf === undefined ? s.face : f.lf); while (dF > Math.PI) dF -= 2 * Math.PI; while (dF < -Math.PI) dF += 2 * Math.PI; f.lf = s.face;
+    const wt = dt > 0 ? Math.abs(dF) / dt : 0, acc = dt > 0 && f.lsp !== undefined ? (sp - f.lsp) / dt : 0; f.lsp = sp; f.acc = (f.acc || 0) + (acc - (f.acc || 0)) * Math.min(1, dt * 10);
+    // 12 Drehen auf der Stelle mit kleinen Schritten
+    if (free && sp < 1.3 && wt > 1.4) { f.tp = (f.tp || 0) + dt * Math.min(14, wt * 2.2); const st = Math.sin(f.tp), k2 = Math.min(1, (wt - 1.4) / 2); T.tLz = 0.3 * Math.max(0, st); T.sLz = -0.55 * Math.max(0, st); T.tRz = 0.3 * Math.max(0, -st); T.sRz = -0.55 * Math.max(0, -st); T.ftL = 0.2 * Math.max(0, st); T.ftR = 0.2 * Math.max(0, -st); wL = Math.max(wL, 0.75 * k2); }
+    // 13 Seitwärts laufen: Schritte über Kreuz, Hüfte dreht mit, Blick bleibt beim Ball
+    const lat = sp > 0.9 ? (-s.vx * Math.sin(s.face) + s.vz * Math.cos(s.face)) / sp : 0;
+    if (free && Math.abs(lat) > 0.55 && sp < 6.5) { const k2 = clamp((Math.abs(lat) - 0.55) / 0.3, 0, 1); T.tLz *= 0.45; T.tRz *= 0.45; T.tLx = 0.32 * lat * sn; T.tRx = 0.32 * lat * sn; T.hipT += 0.3 * lat; T.chT -= 0.3 * lat; T.aLx = 0.25; T.aRx = -0.25; wL = Math.max(wL, 0.8 * k2); wB = Math.max(wB, 0.5 * k2); }
+    // 14 Ballannahme mit Fuß, Oberschenkel oder Brust, je nach Höhe des Balls
+    if (f.ctl && f.ctl.t < 0.38 && !s.npc) {
+      f.ctl.t += dt; const u = clamp(f.ctl.t / 0.38, 0, 1), j = Math.sin(u * Math.PI), h = f.ctl.h; rate = Math.max(rate, 26);
+      if (h < 0.45) { T.tRz = 0.38 * j; T.sRz = -0.3 * j; T.ftR = 0.4 * j; T.aLx = 0.3; wL = Math.max(wL, 0.8 * j); }
+      else if (h < 1.15) { T.tRz = 1.3 * j; T.sRz = -1.55 * j; T.ftR = -0.2 * j; T.hipP += 0.08 * j; T.aLx = 0.45; T.aRx = -0.45; wL = Math.max(wL, j); wA = Math.max(wA, 0.6 * j); }
+      else { T.spP = 0.28 * j; T.chP = 0.12 * j; T.hipP += 0.1 * j; T.aLx = 0.65; T.aRx = -0.65; T.aLz = 0.45; T.aRz = 0.45; T.hdP = 0.3 * j; wB = Math.max(wB, j); wA = Math.max(wA, j); }
+    }
+    // 16 Abbremsen: Oberkörper zurück, Knie gebeugt. Antritt: kräftiger Armeinsatz
+    if (free && sp > 1.5 && f.acc < -6) { const k2 = clamp((-f.acc - 6) / 8, 0, 1); T.hipP += 0.26 * k2; T.spP += 0.1 * k2; T.sLz -= 0.3 * k2; T.sRz -= 0.3 * k2; T.tLz += 0.15 * k2; T.tRz += 0.15 * k2; wB = Math.max(wB, 0.55 * k2); wL = Math.max(wL, 0.4 * k2); }
+    else if (free && f.acc > 4 && sp < 6.5) { const k2 = clamp((f.acc - 4) / 6, 0, 1); T.aLz *= 1.5; T.aRz *= 1.5; T.hipP -= 0.12 * k2; T.spP -= 0.08 * k2; wA = Math.max(wA, 0.5 * k2); wB = Math.max(wB, 0.35 * k2); }
+    // 17 Zweikampf: Arm zum Abschirmen, leicht gegen den Gegner lehnen
+    const nr = f.near;
+    if (nr && nr.d < 1.3 && (s.has || nr.has) && sp > 0.4 && !s.npc && !(s.dive > 0 || s.slide > 0 || s.fall > 0)) { const side = (-nr.dx * Math.sin(s.face) + nr.dz * Math.cos(s.face)) > 0 ? 1 : -1, k2 = clamp((1.3 - nr.d) / 0.6, 0, 1); if (side < 0) { T.aLx = 0.85; T.aLz = 0.35; T.fLz = 0.55; } else { T.aRx = -0.85; T.aRz = 0.35; T.fRz = 0.55; } T.hipR += 0.09 * side * k2; T.chT += 0.15 * side * k2; wA = Math.max(wA, 0.85 * k2); wB = Math.max(wB, 0.35 * k2); }
+    // 18 Kopfballduell: Arme zur Seite, höher springen
+    if (s.headT > 0 && nr && nr.d < 1.8) { T.aLz = 1.5; T.aRz = 1.5; T.aLx = 0.7; T.aRx = -0.7; T.fLz = 0.4; T.fRz = 0.4; T.hipY += 0.08; }
+    // 19 Erschöpfung: hängende Schultern, in ruhigen Momenten Hände auf die Knie
+    const tired = clamp((0.5 - (s.energy === undefined ? 1 : s.energy)) / 0.35, 0, 1);
+    if (tired > 0 && free) { T.spP -= 0.14 * tired; T.hdP += 0.12 * tired; T.aLz *= 1 - 0.35 * tired; T.aRz *= 1 - 0.35 * tired; wB = Math.max(wB, 0.35 * tired); }
+    if (tired > 0.3 && free && env.calm && sp < 0.3 && f.seed < 0.6) { T.hipP = -0.72; T.spP = -0.3; T.hdP = 0.45; T.tLz = 0.35; T.tRz = 0.35; T.sLz = -0.55; T.sRz = -0.55; T.hipY = -0.12; T.aLz = 0.6; T.aRz = 0.6; T.fLz = 0.25; T.fRz = 0.25; T.aLx = 0.15; T.aRx = -0.15; wB = wA = wL = 1; rate = 8; }
+    // 20 und 8: Enttäuschung beim Gegner: Hände auf den Kopf, Kopfschütteln oder in die Hocke
+    if (env.scoreT >= 0 && s.t >= 0 && s.t !== env.scoreT && sp < 0.6 && f.seed <= 0.5 && !s.npc && !f.gk) {
+      if (f.seed < 0.3) { T.aLz = 2.7; T.aRz = 2.7; T.fLz = 2.25; T.fRz = 2.25; T.aLx = 0.55; T.aRx = -0.55; T.hdP = -0.25; T.hdY = 0.45 * Math.sin(env.time * 5.5) * Math.max(0, Math.sin(env.time * 0.7)); }
+      else { T.hipY = -0.42; T.tLz = 1.2; T.tRz = 1.2; T.sLz = -1.6; T.sRz = -1.6; T.hipP = -0.3; T.spP = -0.2; T.hdP = 0.55; T.aLz = 0.7; T.aRz = 0.7; T.fLz = 0.6; T.fRz = 0.6; }
+      wB = wA = wL = 1; rate = 10; want = '';
+    }
+    // 4 Blick: die Augen schauen dorthin, wohin der Kopf nicht mehr dreht
+    if (f.km.HU.uGaze) f.km.HU.uGaze.value.x += (clamp(clamp(-da, -1.6, 1.6) * clamp((dBall - 0.7) / 3.5, 0, 1) * 0.8 - f.cur.hdY, -1, 1) - f.km.HU.uGaze.value.x) * Math.min(1, dt * 8);
+    f.lkt = s.kickT;
     // weich in die neue Haltung übergehen
     const c = f.cur, k = env.snap ? 1 : Math.min(1, dt * rate);
     for (let i = 0; i < CH.length; i++) { const n = CH[i]; c[n] += (T[n] - c[n]) * k; }
@@ -2420,6 +2503,7 @@ var View = (function () {
     amb.glow = T.glow; glows.forEach(function (g) { g.visible = T.glow > 0; }); amb.bloom = T.bloom; amb.flash = T.flash;
     amb.expo = dust && AMB.time === 'day' ? DUST.expo : R && R.expo ? R.expo : T.expo; if (post.on) post.mFinal.uniforms.expo.value = amb.expo; else renderer.toneMappingExposure = amb.expo * 0.8;
     const G = GRADE[dust ? 'calima' : rain ? 'rain' : AMB.time] || GRADE.night; if (post.on) { post.mFinal.uniforms.gS.value.fromArray(G[0]); post.mFinal.uniforms.gH.value.fromArray(G[1]); }
+    RIM.value.set(...(AMB.time === 'night' ? [0.16, 0.18, 0.24] : AMB.time === 'dusk' ? [0.12, 0.09, 0.07] : [0.03, 0.03, 0.03]));
     const fc = scene.fog.color; amb.pitchU.uSkyR.value.set(fc.r, fc.g, fc.b).multiplyScalar(AMB.time === 'night' ? 0.6 : 0.85);
     amb.ledK = AMB.time === 'day' ? 1.6 : AMB.time === 'dusk' ? 1.5 : 1.3; if (fx.dust) { fx.dust.visible = dust; fx.dust.material.uniforms.k.value = AMB.time === 'night' ? 0.6 : 1.2; }
     amb.pitchU.uWet.value = rain ? 1 : 0; fx.rain.visible = rain; fx.rain.material.uniforms.k.value = AMB.time === 'day' ? 0.55 : 1.1;
@@ -2499,7 +2583,11 @@ var View = (function () {
   const _v2 = new THREE.Vector2();
   // Spuren eines Spielers in diesem Bild: Rasen fliegt bei Grätschen und harten Schüssen, das Trikot wird schmutzig, bei Regen spritzt Wasser
   function playerFx(f, s, dt) {
-    const sp = Math.hypot(s.vx, s.vz), wet = AMB.rain, fxn = Math.cos(s.face), fzn = Math.sin(s.face);
+    const sp = Math.hypot(s.vx, s.vz), wet = AMB.rain, fxn = Math.cos(s.face), fzn = Math.sin(s.face), D = f.km.U.uDirt.value, gr = dt * (wet ? 0.55 : 0.3);
+    // 10 Schmutz an der Stelle, mit der der Spieler auf dem Rasen war: Beine und Hüfte beim Grätschen, Knie und Brust beim Sturz, Körperseite beim Hechten
+    if (s.slide > 0 && sp > 1) { D.x = Math.min(1, D.x + gr); if (f.seed > 0.5) D.z = Math.min(1, D.z + gr * 0.8); else D.w = Math.min(1, D.w + gr * 0.8); }
+    if (s.fall > 0 && s.fallT < 0.6) D.y = Math.min(1, D.y + gr);
+    if (s.dive > 0 && s.diveDir) { const side = s.diveDir * Math.cos(s.face); if (side > 0) D.w = Math.min(1, D.w + gr * 0.9); else D.z = Math.min(1, D.z + gr * 0.9); }
     if (s.slide > 0 && sp > 1) { if (Math.random() < dt * 110) burst(2, s.x + fxn * 0.7, s.z + fzn * 0.7, s.vx / sp, s.vz / sp, 2.6, wet && Math.random() < 0.5 ? 2 : Math.random() < 0.3 ? 1 : 0); f.dirt = Math.min(1, f.dirt + dt * (wet ? 0.5 : 0.28)); }
     if (s.fall > 0 && s.fallT < 0.5) f.dirt = Math.min(1, f.dirt + dt * (wet ? 0.3 : 0.14));
     if (s.dive > 0 && s.diveDir && !s.diveHigh) f.dirt = Math.min(1, f.dirt + dt * (wet ? 0.3 : 0.12));
@@ -2805,7 +2893,7 @@ var View = (function () {
   }
 
   // ---------- Zustand pro Bild: live aus dem Spiel oder aus der Aufzeichnung (Zeitlupe) ----------
-  const NUMF = ['x', 'z', 'vx', 'vz', 'face', 'kickT', 'kickP', 'dive', 'diveDir', 'stun', 'slide', 'slideT', 'fall', 'fallT', 'getup', 'headT', 'fooled', 'diveY'];
+  const NUMF = ['x', 'z', 'vx', 'vz', 'face', 'kickT', 'kickP', 'dive', 'diveDir', 'stun', 'slide', 'slideT', 'fall', 'fallT', 'getup', 'headT', 'fooled', 'diveY', 'energy'];
   const REC_N = 430;
   let rec = null, live = null, mixF = null, rp = null;
   function newFrame(n) { const pl = []; for (let i = 0; i < n; i++) pl.push({ trick: null, tr: { k: '', t: 0, dur: 1, side: 1 } }); const ac = []; for (let i = 0; i < 3; i++) ac.push({ x: 0, z: 0, vx: 0, vz: 0, face: 0, card: '', flagUp: false }); return { pl: pl, ac: ac, ball: { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0 }, thrower: -1, scorer: -1, poss: 0, charge: 0, ctrl: -1 }; }
@@ -2916,6 +3004,7 @@ var View = (function () {
     cam.snap = true; cam.hold = 0; cam.wasAim = false; rec = null; live = null; shot = null; lastRs = null; lastState = m ? m.state : '';
     if (!m) { disposeActs(); if (bench) bench.visible = false; return; }
     const K = kitsFor(m);
+    for (const T of m.teams) { let best = null, bv = -1; for (const p of T.players) { p.cap = false; if (p.role === 'GK') continue; const v = (p.sho || 0) + (p.pas || 0) + (p.def || 0) + (p.dri || 0); if (v > bv) { bv = v; best = p; } } if (best) best.cap = true; }
     for (const p of m.all) { const g = p.role === 'GK', f = figure(g ? K.gk[p.t] : K.out[p.t], p, g); scene.add(f.root); figs.push(f); }
     crowdSet(K.out[0], K.out[1], m.drill ? 0.22 : 0.96); setFlagColors(hexOf(K.out[0].c1), hexOf(K.out[0].c2), hexOf(K.out[1].c1), hexOf(K.out[1].c2));
     buildActors(m, K); const wet = AMB.rain ? 1 : 0; figs.forEach(function (f) { f.km.U.uFx.value.y = wet; });
@@ -2934,7 +3023,7 @@ var View = (function () {
 
   // ---------- Bild pro Frame ----------
   const _m = new THREE.Object3D(), _q = new THREE.Quaternion(), _ax = new THREE.Vector3();
-  let lastNow = 0, cheerAmt = 0, cheerWho = 0, crowdTens = 0;
+  let lastNow = 0, cheerAmt = 0, cheerWho = 0, crowdTens = 0, prevBY = 0.11;
   // Bildrate messen. Für die automatische Qualität zählt die echte Rechenzeit pro Bild (alle paar Bilder mit gl.finish gemessen),
   // nicht der Abstand zwischen zwei Bildern: Den drosselt macOS im Stromsparmodus oder im Hintergrund auf 30 Bilder pro Sekunde.
   let frameNo = 0, t0 = 0, probe = false;
@@ -2966,11 +3055,25 @@ var View = (function () {
         else { const i0 = Math.floor(rp.pos); mixFrames(rec.fr[i0 % REC_N], rec.fr[(i0 + 1) % REC_N], rp.pos - i0, mixF); st = mixF; }
       }
       if (!st) { capture(match, live); st = live; }
-      const b = st.ball, env = { time: time, bx: b.x, bz: b.z, poss: st.poss, charge: st.charge, thrower: st.thrower, scorer: st.scorer, scoreT: st.scorer >= 0 ? st.pl[st.scorer].t : -1, calm: !rp && match.state !== 'play', snap: false };
+      const b = st.ball, env = { time: time, bx: b.x, bz: b.z, poss: st.poss, charge: st.charge, thrower: st.thrower, scorer: st.scorer, scoreT: st.scorer >= 0 ? st.pl[st.scorer].t : -1, calm: !rp && match.state !== 'play', snap: false, goalN: match.teams[0].score + match.teams[1].score };
+      // nächster Gegner je Spieler (für Zweikampf und Kopfballduell)
+      for (let i = 0; i < figs.length; i++) {
+        const s = st.pl[i], f = figs[i]; if (s.off) continue; let bd = 99, bj = -1;
+        for (let j = 0; j < figs.length; j++) { const q = st.pl[j]; if (q.off || q.t === s.t) continue; const d = Math.hypot(q.x - s.x, q.z - s.z); if (d < bd) { bd = d; bj = j; } }
+        const n = f.near || (f.near = { dx: 0, dz: 0, d: 99, has: false }); if (bj >= 0) { const q = st.pl[bj]; n.dx = q.x - s.x; n.dz = q.z - s.z; n.d = bd; n.has = !!q.has; } else n.d = 99;
+        if (s.has && !f.phas && !s.hands && !s.kickT) f.ctl = { t: 0, h: prevBY }; f.phas = s.has;
+      }
+      const cpx = camera.position.x, cpz = camera.position.z;
       for (let i = 0; i < figs.length; i++) {
         const f = figs[i], s = st.pl[i]; f.root.visible = !s.off; if (s.off) continue;
-        pose(f, s, sdt, env); f.root.position.set(s.x, 0, s.z); if (sdt > 0) playerFx(f, s, sdt);
+        // 2 Detailstufen: weit entfernte Spieler abseits des Balls werden nur jedes zweite Bild neu bewegt
+        const far = Math.hypot(s.x - cpx, s.z - cpz) > 52 && Math.hypot(s.x - b.x, s.z - b.z) > 14 && !rp;
+        f.ldt = (f.ldt || 0) + sdt; const doPose = !far || ((frameNo + i) & 1) === 0;
+        if (doPose) { pose(f, s, f.ldt, env); f.ldt = 0; }
+        f.root.position.set(s.x, 0, s.z); if (sdt > 0) playerFx(f, s, sdt);
         bodyLean(f, s, sdt, !!rp);
+        f.km.U.uWind.value.set(time, clamp((Math.hypot(s.vx, s.vz) - 2) / 7, 0, 1));
+        if (doPose) footClamp(f, s, Math.max(sdt, 1 / 60), !(s.dive > 0 || s.slide > 0 || s.fall > 0 || s.headT > 0 || s.stun > 0 || s.getup > 0));
         const lying = s.slide > 0 || s.fall > 0 || s.dive > 0 || (s.stun > 0 && !(s.getup > 0)), hy = 0.95 + f.hipY, k = clamp(1.25 - hy * 0.45, 0.5, 1.15);
         if (lying) { const dv = s.dive > 0 && s.diveDir, ang = dv ? Math.PI / 2 * Math.sign(s.diveDir) : s.face, off = s.slide > 0 ? -0.45 : 0.55; _m.position.set(s.x + Math.cos(ang) * off, 0.012, s.z + Math.sin(ang) * off); _m.rotation.set(0, -ang, 0); _m.scale.set(2.1, 1, 0.9); }
         else { _m.position.set(s.x, 0.012, s.z); _m.rotation.set(0, 0, 0); _m.scale.set(k, 1, k); }
@@ -2995,7 +3098,7 @@ var View = (function () {
       const bk = clamp(0.5 - by * 0.07, 0.16, 0.5); _m.position.set(bx, 0.013, bz); _m.scale.set(bk, 1, bk); _m.updateMatrix(); blobs.setMatrixAt(nb++, _m.matrix);
       const bv = Math.hypot(b.vx, b.vy, b.vz), gw = st.thrower >= 0 ? 0 : clamp((bv - 15) / 10, 0, 1);
       for (let i = 0; i < ghosts.length; i++) { const g = ghosts[i]; g.visible = gw > 0.01; if (!g.visible) continue; const o = 0.009 * (i + 1); g.position.set(bx - b.vx * o, by - b.vy * o, bz - b.vz * o); g.material.opacity = (0.24 - i * 0.055) * gw; }
-      updateNets(dt, b);
+      updateNets(dt, b); prevBY = b.y;
       if (AMB.rain && sdt > 0 && b.y < 0.25) { const bs = Math.hypot(b.vx, b.vz); if (bs > 7 && Math.random() < sdt * 40) burst(1, b.x, b.z, -b.vx / bs, -b.vz / bs, 1.6, 2); }
       if (!rp) {
         const p = match.ctrl, rs = match.rs;
