@@ -46,7 +46,7 @@
   @media (max-width: 700px) { .kr { grid-template-columns: 24px 1fr 62px 34px 30px 36px; gap: 6px; font-size: 12.5px; } .kr > :nth-child(4), .kr > :nth-child(7), .kr span i { display: none; } }
   .kr.sel, .sr.sel { background: rgba(226,245,90,.18); outline: 1px solid var(--acc); }
   .mkList { max-height: 56vh; overflow-y: auto; } .mr { display: grid; grid-template-columns: 1fr 52px 96px 44px 52px 96px; gap: 8px; align-items: center; padding: 6px 8px; border-radius: 9px; cursor: pointer; font-size: 13.5px; font-variant-numeric: tabular-nums; } .mr:hover { background: rgba(255,255,255,.07); } .mr.h { color: var(--mut); font-size: 11px; text-transform: uppercase; cursor: default; position: sticky; top: 0; background: var(--bg); } .mr b { text-align: right; } .mr i { font-style: normal; color: var(--mut); font-size: 12px; } .mr.dim, .sr.dim { opacity: .45; }
-  .cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; } .sr { display: grid; grid-template-columns: 30px 1fr 84px 60px; gap: 8px; align-items: center; padding: 6px 8px; border-radius: 9px; cursor: pointer; font-size: 13.5px; } .sr:hover { background: rgba(255,255,255,.07); } .sr i { font-style: normal; color: var(--mut); font-size: 11.5px; } .en { display: block; height: 6px; border-radius: 3px; background: rgba(255,255,255,.12); overflow: hidden; } .en span { display: block; height: 100%; background: var(--acc); }
+  .cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; } .sr .ov { text-align: right; font-variant-numeric: tabular-nums; } .sr { display: grid; grid-template-columns: 30px 1fr 84px 30px 60px; gap: 8px; align-items: center; padding: 6px 8px; border-radius: 9px; cursor: pointer; font-size: 13.5px; } .sr:hover { background: rgba(255,255,255,.07); } .sr i { font-style: normal; color: var(--mut); font-size: 11.5px; } .en { display: block; height: 6px; border-radius: 3px; background: rgba(255,255,255,.12); overflow: hidden; } .en span { display: block; height: 100%; background: var(--acc); }
   @media (max-width: 700px) { .mr { grid-template-columns: 1fr 44px 40px 40px 80px; } .mr > :nth-child(3), .mr span i { display: none; } .cols2 { grid-template-columns: 1fr; } }
   .sq .inf { width: 26px; padding: 3px 0; font-size: 12px; } .sq { grid-template-columns: 46px 1fr 84px 34px 26px; }
   .vs { display: flex; align-items: center; gap: 12px; font-size: 17px; } .vs i { color: var(--mut); font-style: normal; font-size: 13px; }
@@ -180,7 +180,7 @@
     <div class="head" id="hubHead"></div>
     <div class="cols">
       <div><div id="hubNext"></div><div id="hubLast" style="margin-top:18px"></div>
-        <div class="row" style="margin-top:20px"><button id="hKader">Kader und Training</button><button id="hEdit">Mannschaft bearbeiten</button><button id="hBack">Hauptmenü</button></div></div>
+        <div class="row" style="margin-top:20px"><button id="hMarket" class="primary">Transfermarkt</button><button id="hKader">Kader und Training</button><button id="hEdit">Mannschaft bearbeiten</button><button id="hBack">Hauptmenü</button></div></div>
       <div><div class="lbl" style="margin-top:0">Tabelle</div><div id="hubTable"></div></div>
     </div>
   </div>
@@ -1600,7 +1600,7 @@ if (typeof module !== 'undefined') module.exports = Fb;
   function fill(p, s, bst) {
     const g = k => s[k] === undefined ? undefined : c01(s[k] * bst);
     p.head = g('head') || c01((p.role === 'FW' ? 0.68 : 0.6) * bst); p.phy = g('phy') || c01(0.66 * bst); p.ctl = g('ctl') || c01((p.dri + p.pas) / 2); p.rea = g('rea') || (p.role === 'GK' ? p.gk : c01(0.6 * bst));
-    p.foot = s.foot || 'R'; p.wf = s.wf === undefined ? 0.45 : s.wf; p.traits = (s.traits || []).slice(); p.tac = s.tac || ''; p.age = s.age || 25; p.form = s.form || 1;
+    p.ovr = s.ovr || 0.7; p.foot = s.foot || 'R'; p.wf = s.wf === undefined ? 0.45 : s.wf; p.traits = (s.traits || []).slice(); p.tac = s.tac || ''; p.age = s.age || 25; p.form = s.form || 1;
     p.conf = 0; p.ast = 0; p.tk = 0; p.sv = 0; p.pc = 0; p.rt = 0; p.shots = 0; p.act = ''; p.actT = 0; p.actD = 0; p.kf = p.foot === 'L' ? 1 : 0; p.fdir = 0; p.subIn = false;
     p.base = {}; for (const k of BASEK) p.base[k] = p[k]; p.base.head = p.head; p.base.ctl = p.ctl; p.base.rea = p.rea;
     p.stam = has(p, 'ausdauer') ? 0.72 : clamp(1.15 - (p.phy - 0.6) * 0.8, 0.85, 1.2);
@@ -1864,7 +1864,7 @@ if (typeof module !== 'undefined') module.exports = Fb;
       T.subQ.shift(); const p = T.players[q.i], bi = T.bench.findIndex(b => b.name === q.name);
       if (!p || p.off || bi < 0 || T.subs >= 3) continue;
       if (p === this.rs.taker) { T.subQ.unshift(q); continue; }   // wer gerade ausführt, geht beim nächsten ruhenden Ball
-      this.subOut = { p: p, T: T, bi: bi, t: 0 }; T.subs++; if (this.rs) this.rs.wait = Math.max(this.rs.wait, this.rs.t + 1.5); return;
+      this.subOut = { p: p, T: T, bi: bi, t: 0 }; T.subs++; if (this.rs) this.rs.wait = Math.max(this.rs.wait, this.rs.t + 1.5); this.ev('subprep', { team: T.idx }); return;
     }
     const min = this.minute(); if (min < 55 || min > 87) return;
     this.subT -= dt; if (this.subT > 0) return; this.subT = 1;
@@ -1875,7 +1875,7 @@ if (typeof module !== 'undefined') module.exports = Fb;
       let w = null; for (const p of T.players) { if (p.off || p.role === 'GK' || p.ctrl || p === this.rs.taker || p.subIn) continue; if (!w || p.energy < w.energy) w = p; }
       if (!w || w.energy > 0.62) continue;
       const grp = w.role, bi = T.bench.findIndex(b => b.role === grp) >= 0 ? T.bench.findIndex(b => b.role === grp) : 0;
-      this.subOut = { p: w, T: T, bi: bi, t: 0 }; T.subs++;
+      this.subOut = { p: w, T: T, bi: bi, t: 0 }; T.subs++; this.ev('subprep', { team: T.idx });
       if (this.rs) this.rs.wait = Math.max(this.rs.wait, this.rs.t + 1.5);
       return;
     }
@@ -2030,7 +2030,7 @@ var Liga = (function () {
     ['DF', 'MF', 'FW'].forEach(function (role, i) {
       const used = {}; team.squad.forEach(p => { used[p.name] = 1; }); let name; do { name = FIRST[Math.floor(r() * FIRST.length)] + ' ' + LAST[Math.floor(r() * LAST.length)]; } while (used[name]);
       const ovr = o + (r() - 0.5) * 0.08, a = attrs(role, ovr, hash(name + 'b' + i));
-      out.push(enrich(Object.assign({ name: name, num: [14, 16, 19][i], skin: Math.floor(r() * 4), hair: Math.floor(r() * 5), role: role }, a), role, 0, ovr, hash(name)));
+      out.push(enrich(Object.assign({ name: name, num: [14, 16, 19][i], skin: Math.floor(r() * 4), hair: Math.floor(r() * 5), role: role, ovr: Math.round(ovr * 100) / 100 }, a), role, 0, ovr, hash(name)));
     });
     return out;
   }
@@ -3089,6 +3089,10 @@ var View = (function () {
     f.lkt = s.kickT;
     // weich in die neue Haltung übergehen
     const c = f.cur, k = env.snap ? 1 : Math.min(1, dt * rate);
+    if (f.gk && !env.snap && dt > 0) {   // Torwart: Feder statt reiner Annäherung, so schwingen Arme und Körper leicht nach wie bei echter Bewegung
+      const V = f.vel || (f.vel = {}), w = rate * 0.85, dz = 0.72, h = Math.min(dt, 1 / 30);
+      for (let i = 0; i < CH.length; i++) { const n = CH[i]; const v = (V[n] || 0) + (w * w * (T[n] - c[n]) - 2 * dz * w * (V[n] || 0)) * h; V[n] = v; c[n] += v * h; }
+    } else
     for (let i = 0; i < CH.length; i++) { const n = CH[i]; c[n] += (T[n] - c[n]) * k; }
     f.spin = spin;
     const kw = env.snap ? 1 : Math.min(1, dt * 18); f.wB += (wB - f.wB) * kw; f.wA += (wA - f.wA) * kw; f.wL += (wL - f.wL) * kw;
@@ -3499,7 +3503,7 @@ var View = (function () {
   }
   // ---------- Fahnen: an der Stange geschwenkt, Stoff flattert, Farben der Vereine ----------
   function addFlag(a, a2, arc, fr) {
-    const F = CD.fl, tx = a2[0] - a[0], tz = a2[2] - a[2], tl = Math.hypot(tx, tz) || 1, b0 = F.base.length / 3, seed = fr() * 100, away = (arc * CW.aisles >= CW.away[0] && arc * CW.aisles <= CW.away[1]) ? 1 : 0, pat = Math.floor(fr() * 3), big = 1.0 + fr() * 0.5;
+    const F = CD.fl, tx = a2[0] - a[0], tz = a2[2] - a[2], tl = Math.hypot(tx, tz) || 1, b0 = F.base.length / 3, seed = fr() * 100, away = (arc * CW.aisles >= CW.away[0] && arc * CW.aisles <= CW.away[1]) ? 1 : 0, pat = Math.floor(fr() * 3), big = 1.6 + fr() * 0.7;
     const NX = 6, NY = 3;
     for (let j = 0; j <= NY; j++) for (let i = 0; i <= NX; i++) { F.base.push(a[0], a[1] + 1.0, a[2]); F.tan.push(tx / tl, 0, tz / tl); F.loc.push(i / NX, j / NY, 0, big); F.seed.push(seed, away, pat, 0); }
     for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) { const q = b0 + j * (NX + 1) + i; F.idx.push(q, q + 1, q + NX + 1, q + 1, q + NX + 2, q + NX + 1); }
@@ -3514,7 +3518,7 @@ var View = (function () {
     '  float sd = aSeed.x, big = aLoc.w, w = 1.3 + fract(sd * 0.37) * 0.9, amp = 0.25 + 0.55 * uF.x;',
     '  float th = sin(uF.y * w + sd) * amp, vel = cos(uF.y * w + sd);',                                       // Stange schwingt hin und her
     '  vec3 up = vec3(0.0, 1.0, 0.0), d = up * cos(th) + aTan * sin(th), side = aTan * cos(th) - up * sin(th), n = normalize(cross(aTan, up));',
-    '  float L = 2.5 * big, fw = 1.35 * big, fh = 0.85 * big; vec3 p;',
+    '  float L = 2.3 + 0.9 * big, fw = 1.35 * big, fh = 0.85 * big; vec3 p;',
     '  if (aLoc.z > 0.5) p = aBase + d * (aLoc.y * L) + side * aLoc.x;',
     '  else { float trail = -clamp(vel * 2.5, -1.0, 1.0); float u = aLoc.x, v = aLoc.y;',                    // der Stoff hängt der Bewegung hinterher
     '    float rip = sin(u * 6.0 - uF.y * (7.0 + 3.0 * uF.x) + sd) * (0.1 + 0.12 * uF.x) * u;',
@@ -3727,7 +3731,7 @@ var View = (function () {
     if (!match || !figs[i] || !match._K) return;
     const p = match.all[i], g = p.role === 'GK', old = figs[i], K = match._K, f = figure(g ? K.gk[p.t] : K.out[p.t], p, g);
     f.km.U.uFx.value.y = AMB.rain ? 1 : 0; scene.add(f.root); disposeFig(old); figs[i] = f;
-    const a = acts.find(x => x.role === 'sub' && x.team === p.t && x.f.root.visible); if (a) a.f.root.visible = false;
+    const a = acts.find(x => x.role === 'sub' && x.team === p.t && x.walk && x.f.root.visible) || acts.find(x => x.role === 'sub' && x.team === p.t && x.f.root.visible); if (a) { a.f.root.visible = false; a.walk = null; }
   }
   function kitsFor(m) {
     const k0 = Object.assign({ short: m.teams[0].short }, m.teams[0].spec.kit), k1 = Object.assign({ short: m.teams[1].short }, m.teams[1].spec.kit);
@@ -3821,6 +3825,15 @@ var View = (function () {
       // Schiedsrichter und Linienrichter (in der Zeitlupe aus der Aufzeichnung), Trainer und Bank
       for (let i = 0; i < acts.length; i++) {
         const a = acts[i], f = a.f, s = a.s;
+        if (a.role === 'sub' && a.walk && f.root.visible) {   // Einwechslung: aufstehen, zur Mittellinie gehen, dort mit erhobenem Arm warten
+          const w = a.walk, dx = w.tx - s.x, dz = w.tz - s.z, dd = Math.hypot(dx, dz);
+          if (w.wait > 0) w.wait -= sdt;
+          else if (dd > 0.15) { const v = Math.min(2.9, dd / Math.max(sdt, 1e-3)); s.vx = dx / dd * v; s.vz = dz / dd * v; s.x += s.vx * sdt; s.z += s.vz * sdt; s.face = Math.atan2(dz, dx); s.act = ''; }
+          else { s.vx = s.vz = 0; s.face = Math.PI / 2; s.act = 'five'; s.actT = 0.4; s.actD = 1.6; }
+          s.sit = w.wait > 0 ? Math.max(0, w.wait / 0.6) * 0.8 : 0;
+          pose(f, s, sdt, env); f.root.position.set(s.x, 0, s.z); f.root.rotation.y = -s.face;
+          _m.position.set(s.x, 0.012, s.z); _m.scale.set(0.95, 1, 0.95); _m.updateMatrix(); blobs.setMatrixAt(nb++, _m.matrix); continue;
+        }
         if (a.role === 'sub' || a.role === 'photo') { if (!a.posed) { a.posed = true; pose(f, s, 0.016, { time: 0, bx: 0, bz: 0, poss: -1, charge: 0, thrower: -1, scorer: -1, scoreT: -1, calm: false, snap: true }); f.root.position.set(s.x, 0, s.z); f.root.rotation.y = -s.face; } continue; }
         let x = s.x, z = s.z, face = s.face;
         if (i < 3) { const o = st.ac[i], v = a.vs || (a.vs = npcState(0, 0, 0, -1)); v.x = o.x; v.z = o.z; v.vx = o.vx; v.vz = o.vz; v.face = o.face; v.card = o.card; v.flagUp = o.flagUp; pose(f, v, sdt, env); x = o.x; z = o.z; face = o.face; if (f.cardMesh) f.item.visible = !!o.card; }
@@ -3855,6 +3868,10 @@ var View = (function () {
       if (!rp && sdt > 0) { if (match.state === 'play') amb.playT += sdt; if (++wear.n % 20 === 0) wearUpload(); const sw = Math.round(Math.min(1, amb.playT / 300) * 0.85 * 50) / 50; if (sw !== amb.sweat) { amb.sweat = sw; figs.forEach(function (f) { f.km.U.uFx.value.z = sw; f.km.HU.uSw.value = sw; }); } }
       sunStep(dt);
     } else { ball.visible = false; ghosts.forEach(function (g) { g.visible = false; }); updateNets(dt, null); cheerAmt = 0; crowdTens = 0; }
+    if (match && st) for (let t = 0; t < 2; t++) {   // ein Ersatzspieler steht auf, sobald ein Spieler zum Wechsel vom Platz geht
+      const going = st.pl.some(q => q.t === t && q.act === 'subout' && !q.off);
+      if (going && !acts.some(a => a.role === 'sub' && a.team === t && a.walk)) { const a = acts.find(x => x.role === 'sub' && x.team === t && x.f.root.visible); if (a) a.walk = { tx: (t === 0 ? -1 : 1) * 1.3, tz: -(PW + 1.7), wait: 0.6 }; }
+    }
     let groan = false, gWho = 0;   // vergebene Chance: die Fans des Schützen raunen
     if (match && !match.drill && !rp) for (const p of match.all) if (p.act === 'miss' && p.actT > 0 && p.actT < 0.05) { groan = true; gWho = p.t === 0 ? 1 : 2; }
     crowdStep(dt, cheerAmt, cheerWho, crowdTens, groan, gWho);
@@ -4233,6 +4250,7 @@ var I18N = {
   "Sprint": ["Sprint", "Sprint", "Sprint"],
   // Spieler, Fähigkeiten, Kader, Training, Wechsel
   // Transfermarkt und Auswechseln
+  'Die Zahl ist die Gesamtstärke, der Balken die Ausdauer.': ['The number is the overall rating, the bar is stamina.', 'El número es la media, la barra es la resistencia.', 'Le chiffre est la note globale, la barre l’endurance.'],
   '{0} Mio. €': ['€{0}m', '{0} M€', '{0} M€'],
   '{0} Tsd. €': ['€{0}k', '{0} mil €', '{0} k€'],
   'Budget: {0}': ['Budget: {0}', 'Presupuesto: {0}', 'Budget : {0}'],
@@ -4829,7 +4847,7 @@ var Vollbild = (function () {
     const sn = m.teams[0].stats.shots + m.teams[1].stats.shots; if (sn !== shotN) { if (sn > shotN) shotT = nowT; shotN = sn; }
     for (const e of m.events) {
       if (e.k === 'kick') { if (!e.throwin) Snd.kick(e.v); }
-      else if (e.k === 'sub') { const p = m.teams[e.team] && m.teams[e.team].players[e.i]; if (p) { if (p.name !== e.in) { p.name = e.in; p.num = e.num; p.skin = e.skin; p.hair = e.hair; } View.swapPlayer(m.all.indexOf(p)); } pop(F('Wechsel: {0} kommt für {1}', e.in, e.out)); popT = 2.6; Snd.crowd('applause', 0.35, 0); }
+      else if (e.k === 'sub') { const p = m.teams[e.team] && m.teams[e.team].players[e.i], TT = m.teams[e.team]; if (p) { if (p.name !== e.in) { const bi = TT.bench ? TT.bench.findIndex(b => b.name === e.in) : -1, nb = bi >= 0 ? TT.bench.splice(bi, 1)[0] : null; p.name = e.in; p.num = e.num; p.skin = e.skin; p.hair = e.hair; if (nb) p.ovr = nb.ovr; TT.subs = (TT.subs || 0) + 1; if (TT.subQ) TT.subQ = TT.subQ.filter(q => q.name !== e.in); } View.swapPlayer(m.all.indexOf(p)); } pop(F('Wechsel: {0} kommt für {1}', e.in, e.out)); popT = 2.6; Snd.crowd('applause', 0.35, 0); }
       else if (e.k === 'goal') {
         Snd.fx('net', 0.8); shotT = -9;
         if (e.drill) { if (m.drill.kind !== 'keeper') Snd.crowd('applause', 0.9, 0.4); }
@@ -4976,7 +4994,7 @@ var Vollbild = (function () {
       $('hSim').onclick = function () { Liga.playDay(save, null); Liga.afterMatch(save, null); persist(); openHub(); };
     } else $('hNew').onclick = function () { Liga.seasonEnd(save); save.season = Liga.newSeason(s.n + 1, save.settings.full); persist(); openHub(); };
   }
-  $('hEdit').onclick = openEditor; $('hBack').onclick = openMenu; $('hKader').onclick = function () { openKader(); };
+  $('hEdit').onclick = openEditor; $('hBack').onclick = openMenu; $('hKader').onclick = function () { openKader(); }; $('hMarket').onclick = function () { openMarket(); };
   // ---------- Kader, Spielerkarte, Training ----------
   const ATTR = [['spd', 'Tempo'], ['sho', 'Schuss'], ['pas', 'Passen'], ['dri', 'Dribbling'], ['def', 'Abwehr'], ['head', 'Kopfball'], ['phy', 'Zweikampf'], ['ctl', 'Ballannahme'], ['rea', 'Reaktion']];
   const TRAIT_TXT = { kopfball: 'gewinnt hohe Bälle, gefährlich nach Flanken', freistoss: 'präziser bei Freistößen, Ecken und Elfmetern', elfer: 'ahnt beim Elfmeter öfter die richtige Ecke', ausdauer: 'wird langsamer müde', joker: 'nach der Einwechslung besonders stark', fernschuss: 'trifft auch aus großer Entfernung', techniker: 'sicherer am Ball und bei Tricks', abraeumer: 'stark im Zweikampf', spielmacher: 'genauere Pässe, wird oft gesucht', torjaeger: 'eiskalt im Strafraum' };
@@ -5112,13 +5130,14 @@ var Vollbild = (function () {
   $('pResume').onclick = togglePause;
   // ---------- Auswechseln von Hand ----------
   let subSel = { i: -1, b: -1 };
-  function canSub() { return match && !match.drill && match.human >= 0 && kind !== 'online' && match.teams[match.human].bench && match.teams[match.human].bench.length; }
+  function canSub() { return match && !match.drill && match.human >= 0 && match.teams[match.human].bench && match.teams[match.human].bench.length; }
+  const ovr = x => Math.round((x.ovr || 0.7) * 100);
   function openSubs() {
     if (!canSub()) return; const T0 = match.teams[match.human], left = 3 - T0.subs - T0.subQ.length;
     const pl = T0.players.map((p, i) => ({ p: p, i: i })).filter(x => !x.p.off);
     $('subBody').innerHTML = '<h2>' + T('Auswechseln') + '</h2><p class="small">' + F('Noch {0} Wechsel. Der Wechsel passiert beim nächsten ruhenden Ball.', Math.max(0, left)) + '</p>' +
-      '<div class="cols2"><div><div class="lbl">' + T('Auf dem Platz') + '</div>' + pl.map(x => '<div class="sr' + (subSel.i === x.i ? ' sel' : '') + (T0.subQ.some(q => q.i === x.i) ? ' dim' : '') + '" data-i="' + x.i + '"><b>' + esc(x.p.num) + '</b><span>' + esc(x.p.name) + '</span><span class="role r' + x.p.role + '">' + T(Liga.ROLE_DE[x.p.role]) + '</span><span class="en"><span style="width:' + Math.round(x.p.energy * 100) + '%"></span></span></div>').join('') + '</div>' +
-      '<div><div class="lbl">' + T('Bank') + '</div>' + T0.bench.map((b, j) => '<div class="sr' + (subSel.b === j ? ' sel' : '') + (T0.subQ.some(q => q.bi === j) ? ' dim' : '') + '" data-b="' + j + '"><b>' + esc(b.num) + '</b><span>' + esc(b.name) + '</span><span class="role r' + b.role + '">' + T(Liga.ROLE_DE[b.role]) + '</span><i>' + (b.traits || []).map(y => T(Liga.TRAITS[y])).join(', ') + '</i></div>').join('') + '</div></div>' +
+      '<p class="small">' + T('Die Zahl ist die Gesamtstärke, der Balken die Ausdauer.') + '</p><div class="cols2"><div><div class="lbl">' + T('Auf dem Platz') + '</div>' + pl.map(x => '<div class="sr' + (subSel.i === x.i ? ' sel' : '') + (T0.subQ.some(q => q.i === x.i) ? ' dim' : '') + '" data-i="' + x.i + '"><b>' + esc(x.p.num) + '</b><span>' + esc(x.p.name) + '</span><span class="role r' + x.p.role + '">' + T(Liga.ROLE_DE[x.p.role]) + '</span><b class="ov">' + ovr(x.p) + '</b><span class="en"><span style="width:' + Math.round(x.p.energy * 100) + '%"></span></span></div>').join('') + '</div>' +
+      '<div><div class="lbl">' + T('Bank') + '</div>' + T0.bench.map((b, j) => '<div class="sr' + (subSel.b === j ? ' sel' : '') + (T0.subQ.some(q => q.bi === j) ? ' dim' : '') + '" data-b="' + j + '"><b>' + esc(b.num) + '</b><span>' + esc(b.name) + '</span><span class="role r' + b.role + '">' + T(Liga.ROLE_DE[b.role]) + '</span><b class="ov">' + ovr(b) + '</b><i>' + (b.traits || []).map(y => T(Liga.TRAITS[y])).join(', ') + '</i></div>').join('') + '</div></div>' +
       (T0.subQ.length ? '<p class="small">' + T('Geplant:') + ' ' + T0.subQ.map(q => esc(q.name) + ' ' + T('für') + ' ' + esc(T0.players[q.i].name)).join(', ') + '</p>' : '') +
       '<label class="small" style="display:block;margin-top:10px"><input type="checkbox" id="subAuto"' + (T0.autoSub ? ' checked' : '') + '> ' + T('Der Trainer wechselt automatisch, wenn Spieler müde sind') + '</label>' +
       '<div class="row" style="margin-top:14px"><button id="subGo" class="primary"' + (subSel.i < 0 || subSel.b < 0 || left <= 0 ? ' disabled' : '') + '>' + T('Wechsel bestätigen') + '</button>' + (T0.subQ.length ? '<button id="subUndo">' + T('Geplante Wechsel löschen') + '</button>' : '') + '<button id="subBack">' + T('Zurück') + '</button></div>';
@@ -5126,8 +5145,11 @@ var Vollbild = (function () {
     $('subBody').querySelectorAll('.sr[data-i]').forEach(r => { r.onclick = function () { subSel.i = +r.dataset.i; openSubs(); }; });
     $('subBody').querySelectorAll('.sr[data-b]').forEach(r => { r.onclick = function () { subSel.b = +r.dataset.b; openSubs(); }; });
     $('subAuto').onchange = function () { T0.autoSub = this.checked; };
-    $('subGo').onclick = function () { if (match.requestSub(match.human, subSel.i, subSel.b)) { subSel = { i: -1, b: -1 }; } openSubs(); };
-    if ($('subUndo')) $('subUndo').onclick = function () { match.cancelSubs(match.human); openSubs(); };
+    $('subGo').onclick = function () {
+      if (kind === 'online' && on.role === 'guest') { const b = T0.bench[subSel.b]; if (b && T0.subs + T0.subQ.length < 3) { Net.send({ t: 'sub', i: subSel.i, name: b.name }); T0.subQ.push({ i: subSel.i, bi: subSel.b, name: b.name }); } subSel = { i: -1, b: -1 }; return openSubs(); }   // Gast: der Gastgeber führt den Wechsel aus
+      if (match.requestSub(match.human, subSel.i, subSel.b)) { subSel = { i: -1, b: -1 }; } openSubs();
+    };
+    if ($('subUndo')) $('subUndo').onclick = function () { if (kind === 'online' && on.role === 'guest') Net.send({ t: 'subx' }); match.cancelSubs(match.human); openSubs(); };
     $('subBack').onclick = function () { $('subs').classList.add('hidden'); $('pause').classList.remove('hidden'); };
   }
   $('pSubs').onclick = function () { subSel = { i: -1, b: -1 }; openSubs(); };
@@ -5239,6 +5261,8 @@ var Vollbild = (function () {
       if (!d || !d.t) return;
       if (d.t === 's') { if (on.role === 'guest' && match && kind === 'online') { on.buf.push(d); if (on.buf.length > 12) on.buf.shift(); } return; }
       if (d.t === 'in') { if (on.role === 'host') hostInput(d); return; }
+      if (d.t === 'sub' && on.role === 'host' && match) { const T1 = match.teams[1], bi = T1.bench.findIndex(b => b.name === d.name); if (bi >= 0) match.requestSub(1, d.i | 0, bi); return; }
+      if (d.t === 'subx' && on.role === 'host' && match) { match.cancelSubs(1); return; }
       if (d.t === 'hello' && on.role === 'host') { on.opp = String(d.name || T('Gegner')).slice(0, 16); startHost(d.spec); return; }
       if (d.t === 'start' && on.role === 'guest') { startGuest(d); return; }
       if (d.t === 'pause') { on.oppPaused = d.on; if (d.on) banner(T('Pause'), F('{0} hat pausiert', on.opp), 99); else { $('banner').classList.remove('on'); bannerT = 0; } return; }
