@@ -2,7 +2,7 @@ Inspiroware Spiele, third party notices
 
 three.js (https://threejs.org): MIT License, Copyright 2010 to 2023 three.js authors
 Microsoft Rocketbox Avatar Library (https://github.com/microsoft/Microsoft-Rocketbox): MIT License, Copyright (c) 2020 Microsoft
-Adobe Mixamo (https://www.mixamo.com): motion capture animations used in Liga Sol 3D under the Adobe Mixamo terms; the animation source files are not distributed
+Adobe Mixamo (https://www.mixamo.com): motion capture animations used in Liga Sol 3D and Inselbaron 3D under the Adobe Mixamo terms; the animation source files are not distributed
 PeerJS (https://peerjs.com): MIT License, Copyright (c) 2015 Michelle Bu and Eric Zhang
 ElevenLabs (https://elevenlabs.io): see website
 
