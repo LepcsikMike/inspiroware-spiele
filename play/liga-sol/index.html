@@ -48,6 +48,14 @@
   .mkList { max-height: 56vh; overflow-y: auto; } .mr { display: grid; grid-template-columns: 1fr 52px 96px 44px 52px 96px; gap: 8px; align-items: center; padding: 6px 8px; border-radius: 9px; cursor: pointer; font-size: 13.5px; font-variant-numeric: tabular-nums; } .mr:hover { background: rgba(255,255,255,.07); } .mr.h { color: var(--mut); font-size: 11px; text-transform: uppercase; cursor: default; position: sticky; top: 0; background: var(--bg); } .mr b { text-align: right; } .mr i { font-style: normal; color: var(--mut); font-size: 12px; } .mr.dim, .sr.dim { opacity: .45; }
   .cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; } .sr .ov { text-align: right; font-variant-numeric: tabular-nums; } .sr { display: grid; grid-template-columns: 30px 1fr 84px 30px 60px; gap: 8px; align-items: center; padding: 6px 8px; border-radius: 9px; cursor: pointer; font-size: 13.5px; } .sr:hover { background: rgba(255,255,255,.07); } .sr i { font-style: normal; color: var(--mut); font-size: 11.5px; } .en { display: block; height: 6px; border-radius: 3px; background: rgba(255,255,255,.12); overflow: hidden; } .en span { display: block; height: 100%; background: var(--acc); }
   @media (max-width: 700px) { .mr { grid-template-columns: 1fr 44px 40px 40px 80px; } .mr > :nth-child(3), .mr span i { display: none; } .cols2 { grid-template-columns: 1fr; } }
+  #tvLine { position: fixed; left: 50%; bottom: 7%; transform: translateX(-50%); z-index: 40; width: min(860px, 96vw); color: #fff; animation: tvIn .6s ease-out both; }
+  #tvLine.hidden { display: none; } @keyframes tvIn { from { opacity: 0; transform: translate(-50%, 24px); } to { opacity: 1; transform: translate(-50%, 0); } } @keyframes tvRow { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: none; } }
+  .tvt { display: inline-block; background: var(--acc); color: #111; font-weight: 900; letter-spacing: 2px; text-transform: uppercase; padding: 6px 14px; border-radius: 6px 6px 0 0; font-size: 13px; }
+  .tvg { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; background: linear-gradient(180deg, rgba(10,13,20,.92), rgba(10,13,20,.8)); border-radius: 0 10px 10px 10px; padding: 12px; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  .tvh { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; } .tvh b { display: block; font-size: 16px; } .tvh span { color: var(--mut); font-size: 12px; }
+  .tvr { display: grid; grid-template-columns: 30px 1fr 86px 30px; gap: 8px; align-items: center; font-size: 13px; padding: 2px 0; animation: tvRow .5s ease-out both; } .tvr b { text-align: center; border-radius: 4px; font-size: 12px; padding: 1px 0; } .tvr i { font-style: normal; color: var(--mut); font-size: 11.5px; } .tvr em { font-style: normal; font-weight: 800; text-align: right; }
+  #tvSkip { position: absolute; right: 0; top: -2px; padding: 5px 12px; font-size: 12px; }
+  @media (max-width: 700px) { .tvr i { display: none; } .tvr { grid-template-columns: 26px 1fr 26px; font-size: 11.5px; } #tvLine { bottom: 2%; } }
   .sq .inf { width: 26px; padding: 3px 0; font-size: 12px; } .sq { grid-template-columns: 46px 1fr 84px 34px 26px; }
   .vs { display: flex; align-items: center; gap: 12px; font-size: 17px; } .vs i { color: var(--mut); font-style: normal; font-size: 13px; }
   table.tab { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; } .tab th { color: var(--mut); font-size: 11.5px; font-weight: 600; padding: 4px 6px; } .tab td { padding: 5px 6px; text-align: center; border-top: 1px solid rgba(255,255,255,.06); } .tab .l { text-align: left; } .tab tr.me td { background: rgba(215,242,74,.14); font-weight: 700; }
@@ -203,6 +211,7 @@
     <div class="row" style="margin-top:14px"><button id="mkBack">Zurück zum Kader</button></div>
   </div>
 </div>
+<div id="tvLine" class="hidden"></div>
 <div id="subs" class="overlay hidden"><div class="box panel" id="subBody"></div></div>
 <div id="train" class="screen center hidden"><div class="box narrow panel" id="trBody"></div></div>
 <div id="pcard" class="hidden"><div class="panel pc" id="pcBody"></div></div>
@@ -1606,7 +1615,7 @@ if (typeof module !== 'undefined') module.exports = Fb;
     p.stam = has(p, 'ausdauer') ? 0.72 : clamp(1.15 - (p.phy - 0.6) * 0.8, 0.85, 1.2);
   }
   M.skillInit = function (o) {
-    this.lastPass = null; this.subLog = []; this.subT = 0; this.ru = null;
+    this.lastPass = null; this.subLog = []; this.subT = 0; this.ru = null; this.introT = o && o.intro ? o.intro : 0; this.intro0 = this.introT;
     for (const T of this.teams) {
       const sp = T.spec || {}, pl = sp.players || [];
       let bst = 1; const ref = T.players.find(p => p.role !== 'GK'), rs = ref && pl[ref.i];
@@ -1899,8 +1908,24 @@ if (typeof module !== 'undefined') module.exports = Fb;
   M.cancelSubs = function (ti) { const T = this.teams[ti]; if (T) T.subQ = []; };
 
   // ---------- Schritt ----------
+  // Einlauf vor dem Anpfiff: beide Teams kommen aus dem Tunnel und stellen sich an der Mittellinie auf
+  M.introStep = function (dt) {
+    this.introT -= dt; const el = this.intro0 - this.introT;
+    for (const T of this.teams) {
+      const sgn = T.idx === 0 ? -1 : 1;
+      T.players.forEach((p, i) => {
+        if (p.off) return; const tx = sgn * (1.4 + i * 1.15), tz = -1.5, sx = sgn * 0.7, sz = -(PW + 3), t0 = i * 0.28, u = clamp((el - t0) / 4.2, 0, 1);
+        const ux = u < 1 ? sx + (tx - sx) * (u * u * (3 - 2 * u)) : tx, uz = sz + (tz - sz) * u, ox = p.x, oz = p.z;
+        p.x = el < t0 ? sx : ux; p.z = el < t0 ? sz : uz; p.vx = (p.x - ox) / dt; p.vz = (p.z - oz) / dt; if (Math.hypot(p.vx, p.vz) > 4) { p.vx = 0; p.vz = 0; }
+        p.face = u >= 1 ? Math.PI / 2 : Math.atan2(tz - sz, tx - sx); p.tx = p.x; p.tz = p.z; p.energy = 1;
+      });
+    }
+    const b = this.ball; b.x = 0; b.z = 0; b.y = C.BR; b.vx = b.vz = b.vy = 0;
+    if (this.introT <= 0) { this.introT = 0; for (const p of this.all) { p.vx = p.vz = 0; } this.placeRestart(); if (this.rs) this.rs.t = 0; this.ev('introEnd'); }
+  };
   const step0 = M.step;
   M.step = function () {
+    if (this.introT > 0) { this.introStep(C.DT || 1 / 60); return; }
     const r = step0.call(this);
     if (this.state === 'halftime' || this.state === 'fulltime') return r;
     const dt = C.DT || 1 / 60;
@@ -2276,6 +2301,7 @@ var View = (function () {
   const _cc = new THREE.Color();
   function pass(mat, target) { post.quad.material = mat; renderer.setRenderTarget(target); renderer.render(post.scene, post.cam); }
   function renderFrame() {
+    fx6Wall();
     if (!post.on || !post.rt) { renderer.setRenderTarget(null); renderer.render(scene, camera); return; }
     const s = post.size, bloom = Q.level >= 1;
     const dofOn = fx.dof > 0.01 && Q.level >= 1;
@@ -2321,7 +2347,7 @@ var View = (function () {
     t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); return t;
   }
   const GRASS = [
-    'uniform sampler2D uNoise; uniform float uWet; uniform sampler2D uWear; uniform vec3 uSun; uniform float uRoof; uniform vec3 uSkyR;',
+    'uniform sampler2D uNoise; uniform float uWet; uniform sampler2D uWear; uniform vec3 uSun; uniform float uRoof; uniform vec3 uSkyR; uniform float uTime; uniform float uCloud; uniform float uFl;',
     'float gMow = 0.0, gPud = 0.0, gRoof = 0.0;',
     'vec3 s2l(vec3 c){ return pow(c, vec3(2.2)); }',
     'float lineAA(float d, float w){ float aa = fwidth(d) * 1.1 + 0.003; return 1.0 - smoothstep(w - aa, w + aa, abs(d)); }',
@@ -2369,17 +2395,25 @@ var View = (function () {
     '  col = mix(col, water, gPud * 0.75);',
     // Dachschatten: trifft der Strahl zur Sonne in Dachhöhe das Dach, liegt die Stelle im Schatten
     '  if (uRoof > 0.5) { vec2 q = p + uSun.xz * (25.4 / max(0.15, uSun.y)); float e = pow(abs(q.x) / 72.5, 2.5) + pow(abs(q.y) / 52.0, 2.5); gRoof = smoothstep(0.93, 1.07, e); col *= 1.0 - 0.5 * gRoof; }',
+    '  if (uCloud > 0.5) { float cl = texture2D(uNoise, p * 0.0045 + vec2(uTime * 0.0035, uTime * 0.0012)).g * 0.65 + texture2D(uNoise, p * 0.011 - vec2(uTime * 0.002, 0.0)).b * 0.35; col *= 1.0 - 0.34 * smoothstep(0.5, 0.64, cl); }',   // Wolkenschatten ziehen über den Platz
     '  return col;',
+    '}',
+    // Spiegelung des Flutlicht-Rings auf nassem Rasen: der gespiegelte Blickstrahl trifft in Dachhöhe auf die Lampenreihe
+    'float floodRefl(vec3 wp, vec3 cam) {',
+    '  vec3 v = normalize(wp - cam); vec3 r = reflect(v, vec3(0.0, 1.0, 0.0)); if (r.y < 0.02) return 0.0;',
+    '  float t = (24.4 - wp.y) / r.y; vec2 q = wp.xz + r.xz * t; float e = pow(abs(q.x) / 74.1, 2.5) + pow(abs(q.y) / 53.6, 2.5);',
+    '  float ring = 1.0 - smoothstep(0.0, 0.06, abs(e - 1.0)); float ang = atan(q.y / 53.6, q.x / 74.1); float lamp = 0.35 + 0.65 * pow(abs(sin(ang * 36.0)), 6.0);',
+    '  return ring * lamp;',
     '}'
   ].join('\n');
   function buildPitch() {
-    const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.94, metalness: 0 }), nz = noiseTex(); mat.extensions = { derivatives: true }; wearInit(); amb.pitchU = { uWet: { value: 0 }, uWear: { value: wear.tex }, uSun: { value: new THREE.Vector3(0.36, 0.78, 0.5).normalize() }, uRoof: { value: 0 }, uSkyR: { value: new THREE.Vector3(0.1, 0.12, 0.16) } };
+    const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.94, metalness: 0 }), nz = noiseTex(); mat.extensions = { derivatives: true }; wearInit(); amb.pitchU = { uWet: { value: 0 }, uWear: { value: wear.tex }, uSun: { value: new THREE.Vector3(0.36, 0.78, 0.5).normalize() }, uRoof: { value: 0 }, uSkyR: { value: new THREE.Vector3(0.1, 0.12, 0.16) }, uTime: { value: 0 }, uCloud: { value: 0 }, uFl: { value: 1 } };
     mat.onBeforeCompile = function (sh) {
       sh.uniforms.uNoise = { value: nz }; for (const k in amb.pitchU) sh.uniforms[k] = amb.pitchU[k];
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP;\n' + GRASS).replace('#include <map_fragment>', 'diffuseColor.rgb = grassColor(vWP, cameraPosition);')
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(roughness - 0.1 * max(gMow, 0.0), 0.6 + 0.3 * texture2D(uNoise, vWP.xz * 0.06).b, uWet); roughnessFactor = mix(roughnessFactor, 0.2, gPud);')
-        .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.directSpecular *= 1.0 - 0.8 * gRoof; reflectedLight.directDiffuse *= 1.0 - 0.35 * gRoof;');
+        .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.directSpecular *= 1.0 - 0.8 * gRoof; reflectedLight.directDiffuse *= 1.0 - 0.35 * gRoof;\nif (uWet > 0.5) reflectedLight.indirectSpecular += vec3(1.0, 0.95, 0.85) * floodRefl(vWP, cameraPosition) * (0.25 + 1.6 * gPud) * uFl;');
     };
     const pitch = new THREE.Mesh(new THREE.PlaneGeometry(190, 150), mat); pitch.rotation.x = -Math.PI / 2; pitch.receiveShadow = true; scene.add(pitch);
     const under = new THREE.Mesh(new THREE.PlaneGeometry(700, 700), new THREE.MeshBasicMaterial({ color: 0x05070c })); under.rotation.x = -Math.PI / 2; under.position.y = -0.3; scene.add(under);
@@ -2423,7 +2457,7 @@ var View = (function () {
     buildPitch();
     // Himmel mit leichtem Dunst über dem Stadionrand
     amb.skyTex = canvasTex(512, 256, function () { }); amb.skyTex.wrapS = THREE.RepeatWrapping;
-    const sky = new THREE.Mesh(new THREE.SphereGeometry(520, 32, 16), new THREE.MeshBasicMaterial({ side: THREE.BackSide, fog: false, map: amb.skyTex }));
+    const sky = new THREE.Mesh(new THREE.SphereGeometry(520, 32, 16), new THREE.MeshBasicMaterial({ side: THREE.BackSide, fog: false, map: amb.skyTex })); amb.skyMat = sky.material;
     sky.layers.set(1); scene.add(sky);
     crowdInit();
     const dark = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.9 }), seatBack = new THREE.MeshBasicMaterial({ color: 0x0b0e15 }); amb.seat = seatBack;
@@ -2592,7 +2626,8 @@ var View = (function () {
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.BufferAttribute(UV, 2));
       g.setAttribute('skinIndex', new THREE.BufferAttribute(SI, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(SW, 4)); g.setIndex(new THREE.BufferAttribute(ix, 1));
-      let st = 0; a.groups.forEach(function (c, m) { if (c) g.addGroup(st, c, m); st += c; });
+      let st = 0, hy0 = 1e9, hy1 = -1e9; a.groups.forEach(function (c, m) { if (c) g.addGroup(st, c, m); if (m === 2 && c) for (let k = st; k < st + c; k++) { const y = P[ix[k] * 3 + 1]; if (y < hy0) hy0 = y; if (y > hy1) hy1 = y; } st += c; });
+      a.hairY = [hy0, hy1];
       g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 95, 0), 170);
       // Bezugshaltung für die berechneten Bewegungen: Grundhaltung der Figur, aber mit hängenden Armen
       const W = []; a.bones.forEach(function (b) { const q = new THREE.Quaternion().fromArray(b.quat); W.push(b.parent < 0 ? q : W[b.parent].clone().multiply(q)); });
@@ -2603,7 +2638,7 @@ var View = (function () {
         W[s[0]].premultiply(q1); W[s[1]].premultiply(q2); W[s[2]].premultiply(q2);
       }
       const T = a.tex, tex = { body: imgTex(T.body, true), bodyN: imgTex(T.bodyN), head: imgTex(T.head, true), headN: imgTex(T.headN), maskA: imgTex(T.maskA), maskB: imgTex(T.maskB), headM: imgTex(T.headM), hair: T.hair ? imgTex(T.hair, true) : null };
-      RB.av.push({ geo: g, bones: a.bones, inv: a.bones.map(function (b) { return new THREE.Matrix4().fromArray(b.inv); }), ref: W, tex: tex, hairLum: a.hairLum, skin: a.skin, rootY: a.bones[0].pos[1], hairGroup: a.groups[2] > 0 });
+      RB.av.push({ geo: g, bones: a.bones, inv: a.bones.map(function (b) { return new THREE.Matrix4().fromArray(b.inv); }), ref: W, tex: tex, hairLum: a.hairLum, skin: a.skin, rootY: a.bones[0].pos[1], hairGroup: a.groups[2] > 0, hairY: a.hairY });
     });
     const qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), qd = new THREE.Quaternion(), qi = new THREE.Quaternion();
     for (const k in RBX.clips) {
@@ -2673,6 +2708,7 @@ var View = (function () {
     'shirt = mix(shirt, uC2, smoothstep(36.2, 36.8, abs(vBind.x)) * 0.9);',
     'float side = smoothstep(15.6, 16.1, abs(vBind.x)) * (1.0 - smoothstep(17.0, 17.5, abs(vBind.x))) * step(uOpt.x, 0.5) * (1.0 - uOpt.y); shirt = mix(shirt, uC2, side * 0.85);',   // Seitenstreifen                                  // Ärmelbund
     'shirt = mix(shirt, uC2, smoothstep(147.5, 148.3, vBind.y) * (1.0 - smoothstep(10.5, 12.5, abs(vBind.x))) * 0.9);',   // Kragen
+    'float fold = sin(vBind.y * 0.42 + 2.4 * sin(vBind.x * 0.13) + uGear.z * 3.0) * sin(vBind.x * 0.21 - vBind.y * 0.07) * torso * smoothstep(92.0, 100.0, vBind.y) * (1.0 - smoothstep(128.0, 140.0, vBind.y)); shirt *= 1.0 - (0.05 + 0.07 * uGear.w) * max(0.0, fold);',   // Falten im Trikot, stärker in Bewegung
     'shirt *= 0.88 + 0.12 * abs(vBindN.z) + 0.05 * (texture2D(uNoise, vUv * 46.0).r - 0.5);',
     'vec3 sock = mix(uSocks, uSockTop, smoothstep(37.0, 37.6, vBind.y)); sock *= 0.93 + 0.14 * texture2D(uNoise, vUv * vec2(3.0, 60.0)).r;',
     'vec3 sh = uShorts * (0.9 + 0.1 * abs(vBindN.z)); sh = mix(sh, uC2, smoothstep(0.75, 0.9, abs(vBindN.x)) * step(56.0, vBind.y) * 0.8);',   // Streifen an der Hosenseite
@@ -2693,15 +2729,15 @@ var View = (function () {
     'diffuseColor.rgb = kc;'
   ].join('\n');
   const BODY_ROUGH = '#include <roughnessmap_fragment>\nroughnessFactor = mix(0.6 - 0.28 * uFx.z, 0.9, cloth) * (1.0 - 0.5 * uFx.y);';
-  const HEAD_F = 'uniform sampler2D uHeadM; uniform vec3 uSkin; uniform vec4 uHair; uniform float uSw; uniform vec2 uGaze; uniform vec3 uRim;';
+  const HEAD_F = 'uniform sampler2D uHeadM; uniform vec3 uSkin; uniform vec4 uHair; uniform float uSw; uniform vec2 uGaze; uniform vec3 uRim; uniform float uBlink;';
   // Haut: warmes Streulicht und etwas Durchscheinen am Rand. Silhouette: Randlicht. sk ist der Anteil Haut
   function SKIN_LIGHT(sk) { return 'float skM = ' + sk + '; float ndv = clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0); reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(1.0, 0.42, 0.3) * (0.1 + 0.35 * pow(1.0 - ndv, 2.0)) * skM; reflectedLight.indirectDiffuse += uRim * pow(1.0 - ndv, 3.0);'; }
-  const HEAD_MAP = '#include <map_fragment>\nvec3 hm = texture2D(uHeadM, vUv).rgb; vec3 hc = diffuseColor.rgb; hc = mix(hc, hc * uSkin, hm.r); hc = mix(hc, uHair.rgb * clamp(dot(hc, vec3(0.3, 0.59, 0.11)) / uHair.a, 0.15, 3.5), hm.g);\nvec2 eC = vec2(0.2656, 0.068); float eyeM = (1.0 - smoothstep(0.05, 0.062, distance(vUv, eC))) * (1.0 - hm.r) * (1.0 - hm.g); if (eyeM > 0.0) { vec4 e2 = texture2D(map, clamp(vUv - uGaze * vec2(0.016, 0.0), eC - 0.06, eC + 0.06)); hc = mix(hc, e2.rgb, eyeM); }\nfloat eyeG = eyeM * (1.0 - smoothstep(0.004, 0.0075, distance(vUv, eC + vec2(0.011, 0.012) - uGaze * vec2(0.016, 0.0))));\ndiffuseColor.rgb = hc;';
+  const HEAD_MAP = '#include <map_fragment>\nvec3 hm = texture2D(uHeadM, vUv).rgb; vec3 hc = diffuseColor.rgb; hc = mix(hc, hc * uSkin, hm.r); hc = mix(hc, uHair.rgb * clamp(dot(hc, vec3(0.3, 0.59, 0.11)) / uHair.a, 0.15, 3.5), hm.g);\nvec2 eC = vec2(0.2656, 0.068); float eyeM = (1.0 - smoothstep(0.05, 0.062, distance(vUv, eC))) * (1.0 - hm.r) * (1.0 - hm.g); if (eyeM > 0.0) { vec4 e2 = texture2D(map, clamp(vUv - uGaze * vec2(0.016, 0.0), eC - 0.06, eC + 0.06)); hc = mix(hc, e2.rgb, eyeM); }\nfloat eyeG = eyeM * (1.0 - smoothstep(0.004, 0.0075, distance(vUv, eC + vec2(0.011, 0.012) - uGaze * vec2(0.016, 0.0))));\nif (uBlink > 0.0 && eyeM > 0.0) { vec3 lid = texture2D(map, eC + vec2(0.0, 0.075)).rgb * uSkin * 0.92; hc = mix(hc, lid, eyeM * uBlink); eyeG *= 1.0 - uBlink; }\ndiffuseColor.rgb = hc;';
   function printTex(kit, p) {
     // obere Hälfte: Rücken mit Name und Nummer. Untere Hälfte: Brust mit Wappen, kleiner Nummer und Schriftzug. Rot wird zur Schriftfarbe, Grün zur Wappenfarbe
     const cv = document.createElement('canvas'); cv.width = 256; cv.height = 512; const g = cv.getContext('2d');
     g.fillStyle = '#000'; g.fillRect(0, 0, 256, 512); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#f00';
-    g.font = '700 34px -apple-system, Helvetica, Arial'; g.fillText(String(p.name || '').split(' ').pop().toUpperCase(), 128, 34, 190);
+    g.font = '800 40px -apple-system, Helvetica, Arial'; g.fillText(String(p.name || '').split(' ').pop().toUpperCase(), 128, 38, 200);
     g.font = '900 168px -apple-system, Helvetica, Arial'; g.strokeStyle = '#00f'; g.lineWidth = 14; g.lineJoin = 'round'; g.strokeText(String(p.num || ''), 128, 156, 196); g.fillStyle = '#f00'; g.fillText(String(p.num || ''), 128, 156, 196);
     const cx = 206, cy = 256 + 62;
     g.fillStyle = '#0f0'; g.strokeStyle = '#f00'; g.lineWidth = 4; g.beginPath(); g.moveTo(cx - 16, cy - 19); g.lineTo(cx + 16, cy - 19); g.lineTo(cx + 16, cy + 3); g.quadraticCurveTo(cx + 15, cy + 17, cx, cy + 23); g.quadraticCurveTo(cx - 15, cy + 17, cx - 16, cy + 3); g.closePath(); g.fill(); g.stroke();
@@ -2723,12 +2759,17 @@ var View = (function () {
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + BODY_F).replace('#include <map_fragment>', BODY_MAP).replace('#include <roughnessmap_fragment>', BODY_ROUGH).replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n' + SKIN_LIGHT('max(mB.r, max(mB.g, mB.b)) * (1.0 - cloth) * (1.0 - uOpt.y * mB.g)'));
     };
     body.customProgramCacheKey = function () { return 'rbBody'; };
-    const HU = { uHeadM: { value: av.tex.headM }, uSkin: { value: skin }, uHair: { value: new THREE.Vector4(hc[0], hc[1], hc[2], Math.max(0.004, av.hairLum)) }, uSw: { value: 0 }, uGaze: { value: new THREE.Vector2(0, 0) }, uRim: RIM };
+    const HU = { uHeadM: { value: av.tex.headM }, uSkin: { value: skin }, uHair: { value: new THREE.Vector4(hc[0], hc[1], hc[2], Math.max(0.004, av.hairLum)) }, uSw: { value: 0 }, uGaze: { value: new THREE.Vector2(0, 0) }, uRim: RIM, uBlink: { value: 0 } };
     const head = new THREE.MeshStandardMaterial({ map: av.tex.head, normalMap: av.tex.headN, roughness: 0.62, metalness: 0 });
     head.onBeforeCompile = function (sh) { for (const k in HU) sh.uniforms[k] = HU[k]; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + HEAD_F).replace('#include <map_fragment>', HEAD_MAP).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor *= 1.0 - 0.45 * uSw * (1.0 - hm.g); roughnessFactor = mix(roughnessFactor, 0.08, eyeM);').replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n' + SKIN_LIGHT('hm.r') + ' reflectedLight.directSpecular += vec3(2.5) * eyeG;'); };
     head.customProgramCacheKey = function () { return 'rbHead'; };
     const mats = [body, head];
-    if (av.hairGroup) { const hk = 1 / Math.max(0.004, av.hairLum); const hm = new THREE.MeshPhysicalMaterial({ map: av.tex.hair, color: new THREE.Color().setRGB(Math.min(60, hc[0] * hk), Math.min(60, hc[1] * hk), Math.min(60, hc[2] * hk)), alphaTest: 0.35, side: THREE.DoubleSide, roughness: 0.55, metalness: 0, sheen: 0.7, sheenRoughness: 0.35, sheenColor: new THREE.Color().setRGB(0.5 + hc[0], 0.45 + hc[1], 0.4 + hc[2]) }); hm.alphaToCoverage = true; mats.push(hm); }
+    if (av.hairGroup) { const hk = 1 / Math.max(0.004, av.hairLum); const hm = new THREE.MeshPhysicalMaterial({ map: av.tex.hair, color: new THREE.Color().setRGB(Math.min(60, hc[0] * hk), Math.min(60, hc[1] * hk), Math.min(60, hc[2] * hk)), alphaTest: 0.35, side: THREE.DoubleSide, roughness: 0.55, metalness: 0, sheen: 0.7, sheenRoughness: 0.35, sheenColor: new THREE.Color().setRGB(0.5 + hc[0], 0.45 + hc[1], 0.4 + hc[2]) }); hm.alphaToCoverage = true;
+      // Haare schwingen: je tiefer eine Haarspitze hängt, desto mehr folgt sie der Bewegung verzögert
+      const hy = av.hairY || [150, 180]; HU.uHairV = { value: new THREE.Vector3(0, 0, 0) };
+      hm.onBeforeCompile = function (sh) { sh.uniforms.uHairV = HU.uHairV; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform vec3 uHairV;').replace('#include <skinning_vertex>', '#include <skinning_vertex>\nfloat hw = 1.0 - clamp((position.y - ' + hy[0].toFixed(1) + ') / ' + Math.max(1, hy[1] - hy[0]).toFixed(1) + ', 0.0, 1.0); transformed += uHairV * hw * hw;'); };
+      hm.customProgramCacheKey = function () { return 'rbHair'; };
+      mats.push(hm); }
     return { mats: mats, U: U, HU: HU, print: print };
   }
   function lookOf(p) { const h = hash((p.name || 'x') + '|' + (p.num || 0)), h2 = hash('v' + (p.name || 'x')); return { av: h % RB.av.length, tall: 0.945 + ((h >>> 8) % 100) / 100 * 0.12, wide: 0.94 + ((h >>> 16) % 100) / 100 * 0.11, boot: (h >>> 5) % 8, tone: 0.9 + (h2 % 100) / 100 * 0.2, hair2: (p.skin || 0) < 2 && (h2 >>> 7) % 6 === 0 ? (h2 >>> 11) % 5 : -1, tape: (h2 >>> 14) % 4 === 0, left: (h2 >>> 17) % 5 === 0 }; }
@@ -3423,6 +3464,7 @@ var View = (function () {
   // sitzen, aufstehen, hüpfen und die Arme hochreißen. Heimfans und Gästeblock jubeln nur bei ihren eigenen Toren.
   const CW = { per: 64, strips: 4, cw: 64, ch: 192, y0: 0.45, h: 1.9, seat: 0.55, sit: 0.5, aisles: 26, away: [22, 25] };
   const CD = { A: null, B: null, C: null, fl: { base: [], tan: [], loc: [], seed: [], idx: [] }, flagMat: null, groan: 0, groanWho: 0, mat: null, mesh: null, geo: { pos: [], uv: [], row: [], arc: [], idx: [] }, kits: null, dirty: false, fans: null, scene: null, cam: null, cheers: null, tens: 0 };
+  const FXA = [];   // Plätze im Block für Bengalos: x, y, z, Gästeblock
   const NEUTRAL = ['#f1f1ee', '#17191d', '#5d6672', '#1f3358', '#3f6fa8', '#b5332e', '#56653a', '#cdbb9a', '#1f4d3a', '#6e2233', '#9cc3e6', '#e2c23a', '#d98aa6', '#2e2e33', '#8a8f99', '#e8e2d6'];
   const LEGS = ['#1c2333', '#23262b', '#3a4763', '#54585f', '#8b7d62'];
   const CROWD_V = [
@@ -3435,7 +3477,7 @@ var View = (function () {
   // uLay: Gänge, Gästeblock von, bis, Anteil besetzter Plätze. uTex: Größe der Textur.
   function crowdFrag(gl2) {
     return [
-      'uniform sampler2D tA; uniform sampler2D tB; uniform sampler2D tC; uniform vec2 uGroan; uniform vec3 uTint; uniform vec3 uSeat; uniform vec4 uP; uniform vec4 uAct; uniform vec4 uLay; uniform vec2 uTex; uniform vec4 uWave;',
+      'uniform sampler2D tA; uniform sampler2D tB; uniform sampler2D tC; uniform vec2 uGroan; uniform float uChoreo; uniform vec3 uCh1; uniform vec3 uCh2; uniform vec3 uTint; uniform vec3 uSeat; uniform vec4 uP; uniform vec4 uAct; uniform vec4 uLay; uniform vec2 uTex; uniform vec4 uWave;',
       'varying vec2 vUv; varying vec3 vRow; varying float vArc;',
       '#include <fog_pars_fragment>',
       'float h11(float n) { return fract(sin(n * 12.9898) * 43758.5453); }',
@@ -3451,6 +3493,12 @@ var View = (function () {
       '#include <fog_fragment>',
       '    return;',
       '  }',
+      '  if (uChoreo > 0.5 && away < 0.5 && h3 < 0.97) {',                                                         // Choreo: jeder hält eine Farbtafel hoch, zusammen ergibt es Streifen und eine Mitte
+      '    float cx = fract(vUv.x * uP.x); if (cx > 0.12 && cx < 0.88 && vUv.y > 0.5 && vUv.y < 0.92) {',
+      '      float tier = vRow.z, band = fract(vArc * 18.0 + tier * 1.3), mid = 1.0 - step(0.06, abs(fract(vArc * 2.0 + 0.25) - 0.5) * 0.25 + abs(tier - 0.62) * 0.25);',
+      '      vec3 cc = mix(step(0.5, band) > 0.5 ? uCh1 : uCh2, uCh2, mid); gl_FragColor = vec4(cc * (0.8 + 0.25 * vUv.y) * uTint, 1.0);',
+      '#include <fog_fragment>',
+      '      return; } }',
       '  float t = uAct.x, mine = uAct.z < 0.5 ? 1.0 : (uAct.z < 1.5 ? 1.0 - away : away);',
       '  float act = smoothstep(h1 * 0.72, h1 * 0.72 + 0.24, uAct.y) * mine;',                                   // jubelt: jede Person steigt zu ihrem eigenen Zeitpunkt ein
       '  float nervous = smoothstep(h2, h2 + 0.1, uAct.w * 0.5);',                                               // bei Torgefahr stehen einige auf
@@ -3481,7 +3529,7 @@ var View = (function () {
     const mk = function () { const t = new THREE.WebGLRenderTarget(W, H, { depthBuffer: true, stencilBuffer: false, generateMipmaps: false, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, wrapS: THREE.RepeatWrapping, wrapT: THREE.ClampToEdgeWrapping }); t.texture.anisotropy = 4; return t; };
     CD.A = mk(); CD.B = mk(); CD.C = mk();
     const U = THREE.UniformsUtils.clone(THREE.UniformsLib.fog), gl2 = renderer.capabilities.isWebGL2;
-    U.tA = { value: CD.A.texture }; U.tB = { value: CD.B.texture }; U.tC = { value: CD.C.texture }; U.uGroan = { value: new THREE.Vector2(0, 0) }; U.uTint = { value: new THREE.Color(1, 1, 1) }; U.uSeat = { value: new THREE.Vector3(0.05, 0.07, 0.12) }; U.uP = { value: new THREE.Vector4(CW.per, CW.strips, CW.sit / CW.h, 0) };
+    U.tA = { value: CD.A.texture }; U.tB = { value: CD.B.texture }; U.tC = { value: CD.C.texture }; U.uGroan = { value: new THREE.Vector2(0, 0) }; U.uChoreo = { value: 0 }; U.uCh1 = { value: new THREE.Vector3(1, 1, 1) }; U.uCh2 = { value: new THREE.Vector3(0, 0, 0) }; U.uTint = { value: new THREE.Color(1, 1, 1) }; U.uSeat = { value: new THREE.Vector3(0.05, 0.07, 0.12) }; U.uP = { value: new THREE.Vector4(CW.per, CW.strips, CW.sit / CW.h, 0) };
     U.uAct = { value: new THREE.Vector4(0, 0, 0, 0) }; U.uLay = { value: new THREE.Vector4(CW.aisles, CW.away[0], CW.away[1], 0.96) }; U.uTex = { value: new THREE.Vector2(W, H) }; U.uWave = { value: new THREE.Vector4(0, 0, 0, 0) };
     CD.mat = new THREE.ShaderMaterial({ uniforms: U, vertexShader: CROWD_V, fragmentShader: crowdFrag(gl2), side: THREE.DoubleSide, fog: true });
     if (!gl2) CD.mat.extensions = { derivatives: true };
@@ -3504,6 +3552,7 @@ var View = (function () {
   // ---------- Fahnen: an der Stange geschwenkt, Stoff flattert, Farben der Vereine ----------
   function addFlag(a, a2, arc, fr) {
     const F = CD.fl, tx = a2[0] - a[0], tz = a2[2] - a[2], tl = Math.hypot(tx, tz) || 1, b0 = F.base.length / 3, seed = fr() * 100, away = (arc * CW.aisles >= CW.away[0] && arc * CW.aisles <= CW.away[1]) ? 1 : 0, pat = Math.floor(fr() * 3), big = 1.6 + fr() * 0.7;
+    FXA.push([a[0], a[1], a[2], away]);
     const NX = 6, NY = 3;
     for (let j = 0; j <= NY; j++) for (let i = 0; i <= NX; i++) { F.base.push(a[0], a[1] + 1.0, a[2]); F.tan.push(tx / tl, 0, tz / tl); F.loc.push(i / NX, j / NY, 0, big); F.seed.push(seed, away, pat, 0); }
     for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) { const q = b0 + j * (NX + 1) + i; F.idx.push(q, q + 1, q + NX + 1, q + 1, q + NX + 2, q + NX + 1); }
@@ -3556,6 +3605,7 @@ var View = (function () {
   // fill: Anteil besetzter Plätze (im Training sind nur wenige Zuschauer da)
   function crowdSet(kh, ka, fill) {
     if (CD.flagMat) { const U = CD.flagMat.uniforms, two = function (k, a, b) { const c1 = hexOf(k.c1), c2 = lum(hexOf(k.c2)) > 0.04 || lum(c1) > 0.5 ? hexOf(k.c2) : '#f2f2f2'; a.value.copy(lin(c1)); b.value.copy(lin(c2)); }; two(kh, U.uH1, U.uH2); two(ka, U.uA1, U.uA2); U.uF.value.z = fill > 0.5 ? 0.92 : 0.12; }
+    { const c1 = hexOf(kh.c1), c2 = cdist(hexOf(kh.c2), c1) > 0.25 ? hexOf(kh.c2) : (lum(c1) > 0.5 ? '#15171c' : '#f4f4f4'); CD.mat.uniforms.uCh1.value.copy(lin(c1)); CD.mat.uniforms.uCh2.value.copy(lin(c2)); }
     CD.kits = [kh, ka]; CD.dirty = true; CD.mat.uniforms.uLay.value.w = fill; CD.mat.uniforms.uSeat.value.copy(lin(shade(hexOf(kh.c1), 0.5))).multiplyScalar(0.8).addScalar(0.012); }
   function fanPose(f, clip, t) {
     sample(clip, t, QM, RM); const B = f.bones;
@@ -3625,6 +3675,206 @@ var View = (function () {
     W.x += ((on ? 1 : 0) - W.x) * Math.min(1, dt * 1.5); W.y = (W.y + dt * 0.085) % 1;
     const df = match && !match.drill ? match.teams[0].score - match.teams[1].score : 0, mh = Math.max(-1, Math.min(1, df * 0.6)); W.z += (mh - W.z) * Math.min(1, dt); W.w += (-mh - W.w) * Math.min(1, dt);
   }
+  // ---------- Stadion-Leben: Konfetti, Rauch, Bengalos, Rasenstücke, Spritzer, Lichtkegel, Videowand, Grashalme, Einlauf, Trainer ----------
+  const F6 = { pts: null, glow: null, P: null, C: null, S: null, T: null, A: null, list: [], gP: null, gC: null, gS: null, glist: [], cones: [], wall: null, wallRT: null, wallCam: null, wallN: 0, band: null, bandTex: null, bandKey: '',
+    grass: null, kids: [], dirt: 0, wet: 0, goalSeen: -1, lastScorer: -1, introOn: false, cheer: [0, 0] };
+  const NP = 2600, NG = 260;
+  const PT_V = [
+    'attribute float aSize; attribute float aType; attribute vec3 aCol; attribute float aAlpha; varying vec3 vC; varying float vT; varying float vA;',
+    '#include <fog_pars_vertex>',
+    'void main() { vC = aCol; vT = aType; vA = aAlpha; vec4 mvPosition = modelViewMatrix * vec4(position, 1.0); gl_PointSize = min(aType > 0.5 && aType < 1.5 ? 220.0 : 26.0, aSize * 900.0 / max(0.5, -mvPosition.z)); gl_Position = projectionMatrix * mvPosition;',
+    '#include <fog_vertex>',
+    '}'].join('\n');
+  const PT_F = [
+    'uniform float uT; varying vec3 vC; varying float vT; varying float vA;',
+    '#include <fog_pars_fragment>',
+    'void main() { vec2 q = gl_PointCoord - 0.5; float a;',
+    '  if (vT < 0.5) { float s = abs(sin(uT * 9.0 + vA * 40.0)); a = step(abs(q.x), 0.45) * step(abs(q.y), 0.12 + 0.33 * s); gl_FragColor = vec4(vC * (0.55 + 0.45 * s), a); }',   // Konfetti dreht sich und blitzt
+    '  else if (vT < 1.5) { float d = length(q); a = (1.0 - smoothstep(0.15, 0.5, d)) * vA; gl_FragColor = vec4(vC, a * 0.55); }',                                    // Rauch, weich
+    '  else { float d = length(q); a = step(d, 0.5) * vA; gl_FragColor = vec4(vC, a); }',                                                                             // Rasenstücke und Spritzer
+    '  if (gl_FragColor.a < 0.02) discard;',
+    '#include <fog_fragment>',
+    '}'].join('\n');
+  const GL_F = 'varying vec3 vC; varying float vT; varying float vA; void main() { float d = length(gl_PointCoord - 0.5); float a = (1.0 - smoothstep(0.0, 0.5, d)); a = a * a * vA; gl_FragColor = vec4(vC * a, a); }';
+  function mkPoints(n, frag, add) {
+    const g = new THREE.BufferGeometry(), P = new Float32Array(n * 3), C = new Float32Array(n * 3), S = new Float32Array(n), T = new Float32Array(n), A = new Float32Array(n);
+    g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('aCol', new THREE.BufferAttribute(C, 3)); g.setAttribute('aSize', new THREE.BufferAttribute(S, 1)); g.setAttribute('aType', new THREE.BufferAttribute(T, 1)); g.setAttribute('aAlpha', new THREE.BufferAttribute(A, 1));
+    const U = THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uT: { value: 0 } }]);
+    const m = new THREE.ShaderMaterial({ uniforms: U, vertexShader: PT_V, fragmentShader: frag, transparent: true, depthWrite: false, fog: !add, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending });
+    const o = new THREE.Points(g, m); o.frustumCulled = false; scene.add(o); return { o: o, P: P, C: C, S: S, T: T, A: A, n: n };
+  }
+  function spawn(sys, list, p) { if (list.length >= sys.n) return; list.push(p); }
+  // Partikel: Lage, Tempo, Farbe, Größe, Art, Lebensdauer
+  function part(x, y, z, vx, vy, vz, col, size, type, life, drag, grav) { return { x: x, y: y, z: z, vx: vx, vy: vy, vz: vz, c: col, s: size, t: type, l: life, l0: life, d: drag || 0, g: grav === undefined ? 9.81 : grav, ph: Math.random() }; }
+  function stepSys(sys, list, dt) {
+    let j = 0;
+    for (let i = 0; i < list.length; i++) {
+      const q = list[i]; q.l -= dt; if (q.l <= 0) continue;
+      q.vy -= q.g * dt; const dk = Math.max(0, 1 - q.d * dt); q.vx *= dk; q.vy *= dk; q.vz *= dk;
+      if (q.t === 0) { q.vx += Math.sin(time * 2 + q.ph * 20) * dt * 1.5; q.vz += Math.cos(time * 1.7 + q.ph * 13) * dt * 1.5; }   // Konfetti flattert
+      q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt;
+      if (q.y < 0.02) { q.y = 0.02; q.vy = 0; q.vx *= 0.5; q.vz *= 0.5; if (q.t === 0) q.g = 0; }
+      if (q.t === 1) q.s += dt * 1.6;   // Rauch wird größer
+      list[j++] = q;
+    }
+    list.length = j;
+    for (let i = 0; i < sys.n; i++) {
+      const q = list[i];
+      if (!q) { sys.A[i] = 0; sys.S[i] = 0; continue; }
+      sys.P[i * 3] = q.x; sys.P[i * 3 + 1] = q.y; sys.P[i * 3 + 2] = q.z; sys.C[i * 3] = q.c[0]; sys.C[i * 3 + 1] = q.c[1]; sys.C[i * 3 + 2] = q.c[2];
+      const fade = Math.min(1, q.l / Math.min(1.2, q.l0 * 0.5)); sys.S[i] = q.s; sys.T[i] = q.t; sys.A[i] = q.t === 0 ? q.ph : q.t === 1 ? Math.min(1, (q.l0 - q.l) * 3) * fade : fade;
+    }
+    const g = sys.o.geometry; for (const k of ['position', 'aCol', 'aSize', 'aType', 'aAlpha']) g.attributes[k].needsUpdate = true;
+  }
+  function rgb(hex) { const c = lin(hexOf(hex)); return [c.x, c.y, c.z]; }
+  // Konfetti aus den Rängen hinter dem Tor oder über dem ganzen Stadion
+  function confetti(side, n, cols) {
+    for (let i = 0; i < n; i++) {
+      const wide = side === 0, x = wide ? (Math.random() - 0.5) * 120 : side * (PL + 6 + Math.random() * 18), z = wide ? (Math.random() < 0.5 ? -1 : 1) * (PW + 8 + Math.random() * 14) : (Math.random() - 0.5) * 70;
+      const c = cols[Math.floor(Math.random() * cols.length)];
+      spawn(F6, F6.list, part(x, 14 + Math.random() * 12, z, (Math.random() - 0.5) * 3 - (wide ? 0 : side * 2.5), Math.random() * 2, (Math.random() - 0.5) * 3 - (wide ? Math.sign(z) * 2.5 : 0), c, 0.09 + Math.random() * 0.05, 0, 9 + Math.random() * 6, 1.6, 1.2));
+    }
+  }
+  // Bengalos und Rauch im Block der jubelnden Fans
+  function pyro(away, col) {
+    const an = FXA.filter(a => a[3] === away); if (!an.length) return;
+    for (let k = 0; k < 7; k++) {
+      const a = an[Math.floor(Math.random() * an.length)];
+      F6.glist.push({ x: a[0], y: a[1] + 1.4, z: a[2], l: 9 + Math.random() * 4, l0: 13, ph: Math.random() * 9 });
+      for (let i = 0; i < 18; i++) spawn(F6, F6.list, part(a[0] + (Math.random() - 0.5), a[1] + 1.5, a[2] + (Math.random() - 0.5), (Math.random() - 0.5) * 0.8, 1.2 + Math.random() * 1.2, (Math.random() - 0.5) * 0.8, col, 1.2 + Math.random(), 1, 6 + Math.random() * 5, 0.4, -0.15));
+    }
+  }
+  function divots(x, z, dx, dz, n, wet) {
+    for (let i = 0; i < n; i++) { const g = Math.random() < 0.6, c = wet && Math.random() < 0.5 ? [0.5, 0.55, 0.6] : g ? [0.05, 0.16, 0.04] : [0.12, 0.08, 0.04]; spawn(F6, F6.list, part(x, 0.05, z, dx * (1 + Math.random() * 2) + (Math.random() - 0.5) * 1.5, 1.5 + Math.random() * 2.5, dz * (1 + Math.random() * 2) + (Math.random() - 0.5) * 1.5, c, 0.035 + Math.random() * 0.03, 2, 1.2, 0.5)); }
+  }
+  function splash(x, z, n, up) { for (let i = 0; i < n; i++) spawn(F6, F6.list, part(x, 0.04, z, (Math.random() - 0.5) * 2.2, (up || 1.4) + Math.random() * 1.2, (Math.random() - 0.5) * 2.2, [0.6, 0.66, 0.72], 0.02 + Math.random() * 0.015, 2, 0.5, 0.2)); }
+
+  function fx6Init() {
+    const sys = mkPoints(NP, PT_F, false); Object.assign(F6, sys); F6.pts = sys.o;
+    const gs = mkPoints(NG, GL_F, true); F6.gsys = gs; gs.o.layers.set(1);
+    // Lichtkegel der Flutlichtmasten in den vier Ecken
+    const coneMat = new THREE.ShaderMaterial({ uniforms: { k: { value: 0 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+      vertexShader: 'varying float vV; varying vec3 vN; varying vec3 vP; void main() { vV = uv.y; vN = normalize(normalMatrix * normal); vec4 mv = modelViewMatrix * vec4(position, 1.0); vP = -mv.xyz; gl_Position = projectionMatrix * mv; }',
+      fragmentShader: 'uniform float k; varying float vV; varying vec3 vN; varying vec3 vP; void main() { float e = abs(dot(normalize(vN), normalize(vP))); float a = k * pow(clamp(vV, 0.0, 1.0), 1.6) * e * e; gl_FragColor = vec4(vec3(1.0, 0.96, 0.88) * a, a); }' });
+    F6.coneMat = coneMat;
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      const p = standPoint(Math.atan2(sz, sx), 10.5, 26.5), tgt = new THREE.Vector3(sx * 22, 0, sz * 10), a = new THREE.Vector3(p[0], p[1], p[2]), L = a.distanceTo(tgt);
+      const g = new THREE.CylinderGeometry(1.2, 20, L, 24, 1, true); g.translate(0, -L / 2, 0); g.rotateX(-Math.PI / 2);
+      const m = new THREE.Mesh(g, coneMat); m.position.copy(a); m.lookAt(tgt); m.layers.set(1); m.frustumCulled = false; scene.add(m); F6.cones.push(m);
+    }
+    // Videowand über beiden Kurven: zeigt das Livebild und darunter das Ergebnis
+    F6.wallRT = new THREE.WebGLRenderTarget(384, 216, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
+    F6.wallCam = new THREE.PerspectiveCamera(30, 16 / 9, 1, 900);
+    const bc = document.createElement('canvas'); bc.width = 512; bc.height = 64; F6.bandTex = new THREE.CanvasTexture(bc); F6.bandTex.encoding = THREE.sRGBEncoding;
+    const scr = new THREE.MeshBasicMaterial({ map: F6.wallRT.texture, color: hdr(1.25, 1.25, 1.25), toneMapped: false }), bm = new THREE.MeshBasicMaterial({ map: F6.bandTex, color: hdr(1.3, 1.3, 1.3), toneMapped: false }), frame = new THREE.MeshBasicMaterial({ color: 0x0b0d12 });
+    F6.walls = [];
+    for (const sx of [-1, 1]) {
+      const p = standPoint(sx > 0 ? 0 : Math.PI, 5.5, 18.6), g = new THREE.Group();
+      const back = new THREE.Mesh(new THREE.PlaneGeometry(18.8, 12.2), frame); back.position.z = -0.05; g.add(back);
+      const s = new THREE.Mesh(new THREE.PlaneGeometry(18, 10.1), scr); s.position.y = 0.9; g.add(s);
+      const b = new THREE.Mesh(new THREE.PlaneGeometry(18, 2.25), bm); b.position.y = -4.9; g.add(b);
+      g.position.set(p[0], p[1], p[2]); g.lookAt(0, p[1] - 6, 0); scene.add(g); F6.walls.push(g);
+    }
+    // Grashalme für Nahaufnahmen: ein Feld aus einzelnen Halmen rund um den Ball
+    const NB = 9000, bl = new THREE.BufferGeometry(); bl.setAttribute('position', new THREE.Float32BufferAttribute([-0.006, 0, 0, 0.006, 0, 0, 0, 1, 0], 3));
+    const off = new Float32Array(NB * 4), r = rng(77);
+    for (let i = 0; i < NB; i++) { off[i * 4] = r(); off[i * 4 + 1] = r(); off[i * 4 + 2] = 0.022 + r() * 0.026; off[i * 4 + 3] = r(); }
+    const ig = new THREE.InstancedBufferGeometry(); ig.index = null; ig.setAttribute('position', bl.attributes.position); ig.setAttribute('aOff', new THREE.InstancedBufferAttribute(off, 4)); ig.instanceCount = NB;
+    const gm = new THREE.ShaderMaterial({ uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uC: { value: new THREE.Vector3() }, uT: { value: 0 }, uK: { value: 0 }, uWet: { value: 0 } }]), fog: true, side: THREE.DoubleSide,
+      vertexShader: ['attribute vec4 aOff; uniform vec3 uC; uniform float uT; uniform float uK; varying float vH; varying float vS;', '#include <fog_pars_vertex>',
+        'void main() { vec2 cell = floor(uC.xz / 0.5) * 0.5; float gx = mod(aOff.w * 64.0, 8.0), gz = floor(aOff.w * 8.0); vec2 wp = cell + vec2(gx - 4.0, gz - 4.0) * 0.5 + aOff.xy * 0.5;',
+        '  float d = length(wp - uC.xz), fall = 1.0 - smoothstep(1.4, 2.0, d); vec3 p = position; float h = aOff.z * fall * uK; vH = p.y; vS = fract(sin(dot(floor(wp * 0.137), vec2(12.9, 78.2))) * 437.0);',
+        '  float bend = p.y * p.y * (0.012 * sin(uT * 2.3 + wp.x * 3.1) + 0.006); vec3 w = vec3(wp.x + p.x + bend, p.y * h, wp.y + bend * 0.6);',
+        '  vec4 mvPosition = viewMatrix * vec4(w, 1.0); gl_Position = projectionMatrix * mvPosition;', '#include <fog_vertex>', '}'].join('\n'),
+      fragmentShader: ['uniform float uWet; varying float vH; varying float vS;', '#include <fog_pars_fragment>',
+        'void main() { vec3 c = mix(vec3(0.05, 0.16, 0.035), vec3(0.17, 0.36, 0.085), vH) * (0.85 + 0.3 * vS) * (1.0 - 0.25 * uWet); gl_FragColor = vec4(c, 1.0);', '#include <fog_fragment>', '}'].join('\n') });
+    F6.grass = new THREE.Mesh(ig, gm); F6.grass.frustumCulled = false; F6.grass.visible = false; scene.add(F6.grass);
+  }
+  // Neues Spiel: Ball sauber, Einlaufkinder in den Vereinsfarben
+  function fx6Match(m) {
+    F6.list.length = 0; F6.glist.length = 0; F6.dirt = 0; F6.goalSeen = -1; F6.kids.forEach(function (k) { disposeFig(k.f); }); F6.kids = []; F6.cheer = [0, 0];
+    if (ball) ball.material.color.setRGB(1, 1, 1);
+    if (!m || m.drill || !m.introT || !m._K) return;
+    for (const p of m.all) { const kit = m._K.out[p.t], k = figure(kit, { name: 'Kind ' + p.t + p.i, num: '', skin: (p.i * 3 + p.t) % 4, hair: (p.i + p.t * 2) % 5 }, false); k.npc = true; k.root.scale.setScalar(0.62); scene.add(k.root); F6.kids.push({ f: k, p: p, s: npcState(p.x, p.z, p.face, -1) }); }
+  }
+  // Je Figur: Blinzeln, Trikotfalten, Haare
+  const _hv = new THREE.Vector3(), _ho = new THREE.Vector3();
+  function fx6Fig(f, s, dt) {
+    const HU = f.km.HU, U = f.km.U, sp = Math.hypot(s.vx || 0, s.vz || 0);
+    f.bk = (f.bk === undefined ? 1 + f.seed * 4 : f.bk) - dt; if (f.bk < -0.13) f.bk = 2 + Math.random() * 4.5;
+    if (HU.uBlink) HU.uBlink.value = f.bk < 0 ? Math.sin(-f.bk / 0.13 * Math.PI) : 0;
+    U.uGear.value.z = time * (0.4 + sp * 0.25) + f.seed * 6; U.uGear.value.w += (Math.min(1, sp / 6) - U.uGear.value.w) * Math.min(1, dt * 3);
+    if (HU.uHairV) {
+      const ax = f.hvx === undefined ? 0 : (s.vx - f.hvx) / Math.max(dt, 1e-3), az = f.hvz === undefined ? 0 : (s.vz - f.hvz) / Math.max(dt, 1e-3); f.hvx = s.vx; f.hvz = s.vz;
+      f.hl = f.hl || [0, 0, 0]; const tx = clamp(-s.vx * 0.9 - ax * 0.12, -6, 6), tz = clamp(-s.vz * 0.9 - az * 0.12, -6, 6), ty = sp > 2 ? Math.sin(f.gp * 4 * Math.PI) * 1.4 : 0;
+      f.hl[0] += (tx - f.hl[0]) * Math.min(1, dt * 7); f.hl[1] += (ty - f.hl[1]) * Math.min(1, dt * 10); f.hl[2] += (tz - f.hl[2]) * Math.min(1, dt * 7);
+      f.mesh.updateMatrixWorld(); _ho.set(0, 0, 0); f.mesh.localToWorld(_ho); _hv.set(f.hl[0] * 0.01, f.hl[1] * 0.01, f.hl[2] * 0.01).add(_ho); f.mesh.worldToLocal(_hv); HU.uHairV.value.copy(_hv);
+    }
+  }
+  // Einmal je Bild
+  function fx6Frame(dt, st, env) {
+    if (!F6.pts) return;
+    F6.pts.material.uniforms.uT.value = time;
+    const m = match, live = m && !rp && !m.drill;
+    // Tor: Konfetti, Bengalos und Rauch im Block des Torschützen, die Bank springt auf
+    if (live && m.state === 'goal' && m.goalsLog.length !== F6.goalSeen) {
+      F6.goalSeen = m.goalsLog.length; const g = m.goalsLog[m.goalsLog.length - 1];
+      if (g) { const T = m.teams[g.team], k = m._K ? m._K.out[g.team] : null, cols = k ? [rgb(k.c1), rgb(k.c2), [1, 1, 1]] : [[1, 1, 1]]; confetti(T.dir, 260, cols); pyro(g.team === 0 ? 0 : 1, k ? rgb(k.c1).map(v => v * 0.8 + 0.12) : [0.8, 0.8, 0.8]); F6.cheer[g.team] = 5; }
+    }
+    if (m && m.state !== 'goal' && F6.goalSeen === -1) F6.goalSeen = m.goalsLog.length;
+    // Einlauf: Konfetti, Kinder laufen mit
+    const intro = live && m.introT > 0;
+    if (intro && !F6.introOn && m._K) confetti(0, 380, [rgb(m._K.out[0].c1), rgb(m._K.out[0].c2), rgb(m._K.out[1].c1), [1, 1, 1]]);
+    F6.introOn = intro;
+    for (const k of F6.kids) {
+      k.f.root.visible = intro && !k.p.off; if (!k.f.root.visible) continue;
+      const p = k.p, s = k.s, fx = Math.cos(p.face), fz = Math.sin(p.face); s.x = p.x + fx * 0.55; s.z = p.z + fz * 0.55; s.vx = p.vx; s.vz = p.vz; s.face = p.face;
+      pose(k.f, s, dt, env); k.f.root.position.set(s.x, 0, s.z); k.f.root.rotation.y = -s.face;
+    }
+    if (!intro && F6.kids.length && m && !(m.introT > 0)) { F6.kids.forEach(function (k) { disposeFig(k.f); }); F6.kids = []; }
+    // Rasenstücke bei Grätschen und harten Schüssen, Spritzer bei Regen
+    if (live && st && dt > 0) {
+      for (let i = 0; i < figs.length; i++) {
+        const s = st.pl[i], f = figs[i]; if (s.off) continue;
+        if (s.slide > 0 && !(f.psl > 0)) divots(s.x + Math.cos(s.face) * 0.6, s.z + Math.sin(s.face) * 0.6, Math.cos(s.face), Math.sin(s.face), AMB.rain ? 20 : 14, AMB.rain);
+        if (s.kickT > 0.28 && !(f.pkk > 0.28) && (s.kickP || 0) > 0.75 && s.kickK !== 'head') divots(st.ball.x, st.ball.z, Math.cos(s.face) * 0.6, Math.sin(s.face) * 0.6, 5, AMB.rain);
+        f.psl = s.slide; f.pkk = s.kickT;
+        if (AMB.rain && Math.hypot(s.vx, s.vz) > 4 && Math.random() < dt * 6) splash(s.x, s.z, 3);
+      }
+      const b = st.ball; if (AMB.rain && b.y < 0.16 && Math.hypot(b.vx, b.vz) > 3 && Math.random() < dt * 10) splash(b.x, b.z, 4, 1.8);
+      // Ball wird schmutzig: Grätschen und Regen
+      F6.dirt = Math.min(1, F6.dirt + dt * (AMB.rain ? 0.0035 : 0.0008) + (st.pl.some(q => q.slide > 0) ? dt * 0.01 : 0));
+      if (ball) { const d = F6.dirt; ball.material.color.setRGB(1 - 0.28 * d, 1 - 0.22 * d, 1 - 0.36 * d); ball.material.roughness = AMB.rain ? 0.22 : 0.38 + 0.2 * d; }
+    }
+    // Bengalos flackern, Rauch steigt nach
+    let j = 0; for (const q of F6.glist) { q.l -= dt; if (q.l > 0) { F6.glist[j++] = q; if (Math.random() < dt * 4) spawn(F6, F6.list, part(q.x, q.y + 0.4, q.z, (Math.random() - 0.5) * 0.6, 1.5, (Math.random() - 0.5) * 0.6, [0.62, 0.55, 0.55], 1.2, 1, 6, 0.4, -0.12)); } } F6.glist.length = j;
+    const gs = F6.gsys; for (let i = 0; i < gs.n; i++) { const q = F6.glist[i]; if (!q) { gs.A[i] = 0; gs.S[i] = 0; continue; } gs.P.set([q.x, q.y, q.z], i * 3); const fl = 0.75 + 0.25 * Math.sin(time * 23 + q.ph) * Math.sin(time * 7.7 + q.ph * 2); gs.C.set([3.2 * fl, 0.9 * fl, 0.35 * fl], i * 3); gs.S[i] = 1.4 + 0.4 * fl; gs.A[i] = Math.min(1, q.l / 1.5); gs.T[i] = 3; }
+    for (const k of ['position', 'aCol', 'aSize', 'aType', 'aAlpha']) gs.o.geometry.attributes[k].needsUpdate = true;
+    stepSys(F6, F6.list, rp ? dt * (rp.speed || 0.5) : dt);
+    // Lichtkegel nur bei Dunkelheit, bei Regen und Calima deutlicher
+    F6.coneMat.uniforms.k.value = (AMB.time === 'night' ? 0.022 : AMB.time === 'dusk' ? 0.014 : 0) * (AMB.rain || AMB.calima ? 1.7 : 1); F6.cones.forEach(c => { c.visible = F6.coneMat.uniforms.k.value > 0; });
+    // Grashalme nur in Nahaufnahmen und Zeitlupen nah am Ball
+    if (st) { const b = st.ball, cd = camera.position.distanceTo(_ho.set(b.x, b.y, b.z)), on = cd < 13; F6.grass.visible = on; if (on) { const u = F6.grass.material.uniforms; u.uC.value.set(b.x, 0, b.z); u.uT.value = time; u.uK.value = clamp((13 - cd) / 4, 0, 1); u.uWet.value = AMB.rain ? 1 : 0; } }
+    // Trainer an der Seitenlinie gestikuliert, die Bank jubelt bei Toren
+    for (let t = 0; t < 2; t++) F6.cheer[t] = Math.max(0, F6.cheer[t] - dt);
+  }
+  // Videowand: Bild der Fernsehkamera in eine kleine Textur, alle paar Bilder
+  function fx6Wall() {
+    if (!F6.wallRT || !match || Q.level < 2) { if (F6.walls) F6.walls.forEach(w => { w.visible = !!match; }); return; }
+    F6.walls.forEach(w => { w.visible = true; });
+    if ((F6.wallN = (F6.wallN + 1) % 4) !== 0) return;
+    const c = F6.wallCam; c.position.copy(camera.position); c.quaternion.copy(camera.quaternion); c.fov = Math.max(14, camera.fov * 0.9); c.updateProjectionMatrix(); c.layers.mask = camera.layers.mask;
+    const old = renderer.getRenderTarget(), au = renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate = false; F6.walls.forEach(w => { w.visible = false; });
+    renderer.setRenderTarget(F6.wallRT); renderer.render(scene, c); renderer.setRenderTarget(old); renderer.shadowMap.autoUpdate = au; F6.walls.forEach(w => { w.visible = true; });
+    const a = match.teams[0], b = match.teams[1], key = a.short + a.score + b.short + b.score + match.minute();
+    if (key !== F6.bandKey) {
+      F6.bandKey = key; const cv = F6.bandTex.image, g = cv.getContext('2d'); g.fillStyle = '#0b0d12'; g.fillRect(0, 0, 512, 64);
+      g.fillStyle = (a.spec.kit && a.spec.kit.c1) || '#fff'; g.fillRect(14, 16, 32, 32); g.fillStyle = (b.spec.kit && b.spec.kit.c1) || '#fff'; g.fillRect(466, 16, 32, 32);
+      g.fillStyle = '#ffffff'; g.font = '800 34px -apple-system, Helvetica, Arial'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(a.short + '  ' + a.score + ' : ' + b.score + '  ' + b.short, 256, 33, 340); g.font = '700 22px -apple-system, Helvetica, Arial'; g.fillStyle = '#e2f55a'; g.fillText(match.minute() + '′', 256 + 205, 33, 60);
+      F6.bandTex.needsUpdate = true;
+    }
+  }
 
   // ---------- Zustand pro Bild: live aus dem Spiel oder aus der Aufzeichnung (Zeitlupe) ----------
   const NUMF = ['x', 'z', 'vx', 'vz', 'face', 'kickT', 'kickP', 'dive', 'diveDir', 'stun', 'slide', 'slideT', 'fall', 'fallT', 'getup', 'headT', 'fooled', 'diveY', 'energy', 'actT', 'actD', 'kf', 'fdir'];
@@ -3661,8 +3911,8 @@ var View = (function () {
     const end = rec.fr[b % REC_N].ball, sgn = end.x >= 0 ? 1 : -1; let zs = 0; for (let k = a; k < b; k += 10) zs += rec.fr[k % REC_N].ball.z;
     // Blickwinkel: 1 flach von der Seite, 2 hinter dem Tor, 3 nah am Schützen, 4 erhöht schräg hinter dem Tor
     const side = zs >= 0 ? 1 : -1, ang = o.angle || 1;
-    const cp = ang === 2 ? [sgn * (PL + 9), 3.4, -side * 6] : ang === 3 ? [clamp(end.x - sgn * 15, -PL + 4, PL - 4), 1.5, clamp(end.z + side * 15, -PW - 2.5, PW + 2.5)] : ang === 4 ? [sgn * (PL + 4), 11, side * 17] : [sgn * (PL - 12), 3.6, side * (PW - 3)];
-    rp = { a: a, b: b, pos: a, speed: o.speed || 0.5, cp: cp, fov: ang === 2 ? 30 : ang === 3 ? 15 : ang === 4 ? 27 : 17, first: true };
+    const cp = ang === 5 ? [sgn * (PL + 1.7), 1.0, clamp(end.z * 0.6, -2.4, 2.4)] : ang === 2 ? [sgn * (PL + 9), 3.4, -side * 6] : ang === 3 ? [clamp(end.x - sgn * 15, -PL + 4, PL - 4), 1.5, clamp(end.z + side * 15, -PW - 2.5, PW + 2.5)] : ang === 4 ? [sgn * (PL + 4), 11, side * 17] : [sgn * (PL - 12), 3.6, side * (PW - 3)];
+    rp = { a: a, b: b, pos: a, speed: o.speed || 0.5, cp: cp, fov: ang === 5 ? 62 : ang === 2 ? 30 : ang === 3 ? 15 : ang === 4 ? 27 : 17, first: true };
     return true;
   }
   function replayStop() { if (rp) { rp = null; cam.snap = true; } }
@@ -3684,7 +3934,7 @@ var View = (function () {
       const sc = l.shadow.camera; sc.left = -38; sc.right = 38; sc.top = 38; sc.bottom = -38; sc.near = 20; sc.far = 260; l.shadow.bias = -0.0005; l.shadow.normalBias = 0.03; l.shadow.radius = 2.2; l.shadow.mapSize.set(2048, 2048);
       scene.add(l); scene.add(l.target); floods.push(l);
     }
-    buildStadium(); buildBall(); initRB(); buildFx();
+    buildStadium(); buildBall(); initRB(); buildFx(); fx6Init();
     // weicher Schatten direkt unter Spielern und Ball
     const bt = canvasTex(64, 64, function (g) { const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(0,0,0,0.5)'); gr.addColorStop(0.5, 'rgba(0,0,0,0.22)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); });
     const bg = new THREE.PlaneGeometry(1, 1); bg.rotateX(-Math.PI / 2);
@@ -3750,7 +4000,8 @@ var View = (function () {
     crowdSet(K.out[0], K.out[1], m.drill ? 0.22 : 0.96); setFlagColors(hexOf(K.out[0].c1), hexOf(K.out[0].c2), hexOf(K.out[1].c1), hexOf(K.out[1].c2));
     buildActors(m, K); const wet = AMB.rain ? 1 : 0; figs.forEach(function (f) { f.km.U.uFx.value.y = wet; });
     wearReset(); led.kits = K.out; amb.dayT = 0; amb.playT = 0; amb.sweat = -1;
-    if (m.human >= 0 && !m.drill && OPT.closeups) shot = { kind: 'intro', t: 0, dur: 3.6 };
+    if (m.human >= 0 && !m.drill && OPT.closeups && !m.introT) shot = { kind: 'intro', t: 0, dur: 3.6 };
+    fx6Match(m);
     rec = { fr: [], n: 0 }; for (let i = 0; i < REC_N; i++) rec.fr.push(newFrame(m.all.length)); live = newFrame(m.all.length); mixF = newFrame(m.all.length);
   }
   function setPreview(team) {
@@ -3811,7 +4062,7 @@ var View = (function () {
         const far = Math.hypot(s.x - cpx, s.z - cpz) > 52 && Math.hypot(s.x - b.x, s.z - b.z) > 14 && !rp;
         f.ldt = (f.ldt || 0) + sdt; const doPose = !far || ((frameNo + i) & 1) === 0;
         if (doPose) { pose(f, s, f.ldt, env); f.ldt = 0; }
-        f.root.position.set(s.x, 0, s.z); if (sdt > 0) playerFx(f, s, sdt);
+        f.root.position.set(s.x, 0, s.z); if (sdt > 0) { playerFx(f, s, sdt); if (doPose) fx6Fig(f, s, f.ldt || sdt); }
         bodyLean(f, s, sdt, !!rp);
         f.km.U.uWind.value.set(time, clamp((Math.hypot(s.vx, s.vz) - 2) / 7, 0, 1));
         if (doPose) footClamp(f, s, Math.max(sdt, 1 / 60), !(s.dive > 0 || s.slide > 0 || s.fall > 0 || s.headT > 0 || s.stun > 0 || s.getup > 0));
@@ -3833,6 +4084,16 @@ var View = (function () {
           s.sit = w.wait > 0 ? Math.max(0, w.wait / 0.6) * 0.8 : 0;
           pose(f, s, sdt, env); f.root.position.set(s.x, 0, s.z); f.root.rotation.y = -s.face;
           _m.position.set(s.x, 0.012, s.z); _m.scale.set(0.95, 1, 0.95); _m.updateMatrix(); blobs.setMatrixAt(nb++, _m.matrix); continue;
+        }
+        if (a.role === 'sub' && F6.cheer[a.team] > 0 && f.root.visible) {   // Tor für das eigene Team: die Bank springt auf und jubelt
+          s.sit = 0; s.cele = true; s.vx = s.vz = 0; pose(f, s, sdt, env); f.root.position.set(s.x, 0, s.z); f.root.rotation.y = -s.face; a.posed = false;
+          _m.position.set(s.x, 0.012, s.z); _m.scale.set(0.95, 1, 0.95); _m.updateMatrix(); blobs.setMatrixAt(nb++, _m.matrix); continue;
+        }
+        if (a.role === 'sub' && !a.posed) { s.cele = false; s.sit = a.sit0 === undefined ? (a.sit0 = s.sit || 0.8) : a.sit0; }
+        if (a.role === 'coach' && sdt > 0) {   // Trainer: klatscht, zeigt, diskutiert, jubelt bei Toren
+          a.gT = (a.gT === undefined ? 3 + Math.random() * 5 : a.gT) - sdt; s.actT = (s.actT || 0) + sdt; if (s.act && s.actT > s.actD) s.act = '';
+          if (a.gT < 0) { a.gT = 5 + Math.random() * 7; const k = ['clap', 'argue', 'five', 'clap'][Math.floor(Math.random() * 4)]; s.act = k; s.actT = 0; s.actD = 1.6; }
+          s.cele = F6.cheer[a.team] > 0;
         }
         if (a.role === 'sub' || a.role === 'photo') { if (!a.posed) { a.posed = true; pose(f, s, 0.016, { time: 0, bx: 0, bz: 0, poss: -1, charge: 0, thrower: -1, scorer: -1, scoreT: -1, calm: false, snap: true }); f.root.position.set(s.x, 0, s.z); f.root.rotation.y = -s.face; } continue; }
         let x = s.x, z = s.z, face = s.face;
@@ -3874,6 +4135,8 @@ var View = (function () {
     }
     let groan = false, gWho = 0;   // vergebene Chance: die Fans des Schützen raunen
     if (match && !match.drill && !rp) for (const p of match.all) if (p.act === 'miss' && p.actT > 0 && p.actT < 0.05) { groan = true; gWho = p.t === 0 ? 1 : 2; }
+    fx6Frame(dt, st, { time: time, bx: st ? st.ball.x : 0, bz: st ? st.ball.z : 0, poss: -1, charge: 0, thrower: -1, scorer: -1, scoreT: -1, calm: true, snap: false });
+    if (CD.mat) CD.mat.uniforms.uChoreo.value += (((match && match.introT > 0 && !match.drill) ? 1 : 0) - CD.mat.uniforms.uChoreo.value) * Math.min(1, dt * 2);
     crowdStep(dt, cheerAmt, cheerWho, crowdTens, groan, gWho);
     if (preview) {
       const s = preview.st; if (!s.hold) s.face += dt * 0.8; s.i2 = 0; if (s.hold) time += 0;
@@ -3912,7 +4175,15 @@ var View = (function () {
   }
   // 5 Am Tag wandert die Sonne langsam tiefer, der Schatten des Stadiondachs wächst über den Platz
   function sunStep(dt) {
-    const day = AMB.time === 'day', U = amb.pitchU; U.uRoof.value = day ? 1 : 0; if (!day) return;
+    const day = AMB.time === 'day', U = amb.pitchU; U.uRoof.value = day ? 1 : 0; U.uTime.value = time; U.uCloud.value = day && !AMB.rain && !AMB.calima ? 1 : 0;
+    if (AMB.time === 'dusk' && match && !match.drill) {   // Abendspiel: über die Spielzeit wird es Nacht, das Flutlicht übernimmt
+      amb.dayT += dt; const k = Math.min(1, amb.dayT / 480) * 0.85, s2 = amb.sun2;
+      if (amb.d0 === undefined) { amb.d0 = { s2: s2.intensity, he: hemi.intensity, fog: scene.fog.color.clone(), fl: floods.map(l => l.intensity) }; }
+      s2.intensity = amb.d0.s2 * (1 - k); hemi.intensity = amb.d0.he * (1 - 0.3 * k); scene.fog.color.copy(amb.d0.fog).lerp(new THREE.Color(0x0a1020), k);
+      floods.forEach((l, i) => { if (l.visible) l.intensity = amb.d0.fl[i] * (1 + 0.3 * k); }); if (amb.skyMat) amb.skyMat.color.setScalar(1 - 0.6 * k);
+      U.uFl.value = 0.7 + 0.3 * k;
+    } else { if (amb.d0 && amb.skyMat) amb.skyMat.color.setScalar(1); amb.d0 = undefined; U.uFl.value = AMB.time === 'night' ? 1 : AMB.time === 'dusk' ? 0.7 : 0.15; }
+    if (!day) return;
     amb.dayT += dt; const el = 0.92 - 0.42 * Math.min(1, amb.dayT / 420), az = 0.95, d = floods[0].userData.dir;
     d.set(Math.cos(az) * Math.cos(el), Math.sin(el), Math.sin(az) * Math.cos(el)); U.uSun.value.copy(d);
   }
@@ -3958,7 +4229,7 @@ var View = (function () {
   function project(x, y, z) { const v = new THREE.Vector3(x, y, z).project(camera); return [(v.x + 1) / 2 * window.innerWidth, (1 - v.y) / 2 * window.innerHeight, v.z < 1]; }
   return { init: init, setMatch: setMatch, swapPlayer: swapPlayer, setPreview: setPreview, frame: frame, project: project, cut: function () { cam.snap = true; }, record: record, replay: replayStart, replayStop: replayStop, replaying: function () { return !!rp; },
     setOptions: setOptions, stats: function () { return { fps: Math.round(Q.fps), cost: Math.round(Q.cost || 0), level: Q.level, post: post.on, auto: Q.auto, pr: renderer.getPixelRatio(), size: post.size ? post.size[0] + 'x' + post.size[1] : '' }; }, debugCam: function (a) { dbg = a; cam.snap = true; }, figs: function () { return figs; }, preview: function () { return preview; },
-    dbg: function () { return { camera: camera, scene: scene, renderer: renderer, CD: CD, cam: cam, amb: amb, wear: wear, led: led }; }, setAmbience: setAmbience, ambience: ambienceNow, acts: function () { return acts; }, shot: function (s) { if (s !== undefined) shot = s; return shot; }, directing: function () { return !!(shot && shot.on && shot.kind !== 'intro' && shot.kind !== 'orbit') || !!rp; }, fx: fx, ready: function () { return RB.ok && RB.loaded >= RB.want; } };
+    dbg: function () { return { F6: F6, camera: camera, scene: scene, renderer: renderer, CD: CD, cam: cam, amb: amb, wear: wear, led: led }; }, setAmbience: setAmbience, ambience: ambienceNow, acts: function () { return acts; }, shot: function (s) { if (s !== undefined) shot = s; return shot; }, directing: function () { return !!(shot && shot.on && shot.kind !== 'intro' && shot.kind !== 'orbit') || !!rp; }, fx: fx, ready: function () { return RB.ok && RB.loaded >= RB.want; } };
 })();
 </script>
 <script>// Liga Sol 3D: Sprachen. Schlüssel ist der deutsche Text, die Werte sind Englisch, Spanisch, Französisch.
@@ -4250,6 +4521,8 @@ var I18N = {
   "Sprint": ["Sprint", "Sprint", "Sprint"],
   // Spieler, Fähigkeiten, Kader, Training, Wechsel
   // Transfermarkt und Auswechseln
+  'Aufstellungen': ['Line-ups', 'Alineaciones', 'Compositions'],
+  'Überspringen': ['Skip', 'Saltar', 'Passer'],
   'Die Zahl ist die Gesamtstärke, der Balken die Ausdauer.': ['The number is the overall rating, the bar is stamina.', 'El número es la media, la barra es la resistencia.', 'Le chiffre est la note globale, la barre l’endurance.'],
   '{0} Mio. €': ['€{0}m', '{0} M€', '{0} M€'],
   '{0} Tsd. €': ['€{0}k', '{0} mil €', '{0} k€'],
@@ -4799,10 +5072,25 @@ var Vollbild = (function () {
   }
   function startMatch(home, away, human, k, done, ext) {
     const st = save.settings; demo = null; kind = k; onEnd = done; paused = false; lastState = ''; ext = ext || {};
+    if ((k === 'liga' || k === 'friendly') && ext.intro === undefined) ext.intro = 9;   // Einlauf mit Aufstellung
     match = new Fb.Match(Object.assign({ home: home, away: away, halfSec: st.half, difficulty: st.diff, offside: st.offside, assist: st.assist, humanTeam: human }, ext));
     View.setAmbience(ext.amb || ambienceFor(home.short + '|' + away.short + '|' + (save.season ? save.season.day : 0))); View.setMatch(match); show(null); setupHud(); Snd.unlock(); Snd.hush(); Snd.scene('match', wet()); shotT = -9; shotN = 0; lateSaid = false; $('banner').classList.remove('on'); bannerT = 0; repWait = 0; repOn = false; repQ.length = 0; $('replay').classList.add('hidden');
     $('drill').classList.add('hidden');
+    if (match.introT > 0) tvLineup(home, away);
   }
+  // Fernsehgrafik beim Einlauf: beide Aufstellungen mit Nummer, Position und Stärke
+  function tvLineup(home, away) {
+    const lum = function (h) { h = String(h).replace('#', ''); if (h.length < 6) return 0.5; const n = parseInt(h, 16); return (0.3 * (n >> 16 & 255) + 0.59 * (n >> 8 & 255) + 0.11 * (n & 255)) / 255; };
+    const col = function (sp, side) {
+      const k = sp.kit || {};
+      return '<div class="tvc ' + side + '"><div class="tvh">' + crest(Object.assign({ short: sp.short }, k), 40) + '<div><b>' + esc(sp.name) + '</b><span>' + esc(sp.formation || '') + '</span></div></div>' +
+        (sp.players || []).slice(0, 11).map(p => '<div class="tvr"><b style="background:' + esc(k.c1 || '#333') + ';color:' + (lum(k.c1 || '#333') > 0.55 ? '#111' : '#fff') + '">' + esc(p.num) + '</b><span>' + esc(p.name) + '</span><i>' + T(Liga.ROLE_DE[p.role] || '') + '</i><em>' + Math.round((p.ovr || 0.7) * 100) + '</em></div>').join('') + '</div>';
+    };
+    $('tvLine').innerHTML = '<div class="tvt">' + T('Aufstellungen') + '</div><div class="tvg">' + col(home, 'tvA') + col(away, 'tvB') + '</div><button id="tvSkip">' + T('Überspringen') + '</button>';
+    $('tvLine').classList.remove('hidden'); $('tvSkip').onclick = skipIntro;
+  }
+  function skipIntro() { if (match && match.introT > 0) match.introT = 0.001; $('tvLine').classList.add('hidden'); }
+  document.addEventListener('keydown', function (e) { if (match && match.introT > 0 && (e.code === 'Space' || e.code === 'Enter' || e.code === 'Escape')) { e.preventDefault(); e.stopPropagation(); skipIntro(); } }, true);
   function startDrill(d, tp) {
     let tm = save.team;
     if (tm && tp >= Fb.FORM[tm.form].length) {   // Ersatzspieler im Training: für die Übung in die Startelf tauschen
@@ -4901,6 +5189,7 @@ var Vollbild = (function () {
   function hud(dt) {
     const m = match, a = m.teams[0], b = m.teams[1], p = m.ctrl;
     $('sc').textContent = a.score + ' : ' + b.score; $('clock').textContent = m.minute() + '′';
+    if (!(m.introT > 0) && !$('tvLine').classList.contains('hidden')) $('tvLine').classList.add('hidden');
     if (bannerT > 0) { bannerT -= dt; if (bannerT <= 0) $('banner').classList.remove('on'); }
     if (popT > 0) { popT -= dt; if (popT <= 0) $('pop').classList.remove('on'); }
     const who = $('who');
@@ -5319,7 +5608,7 @@ var Vollbild = (function () {
     const dt = Math.min(0.1, (now - last) / 1000); last = now;
     const m = match || demo, guest = match && kind === 'online' && on.role === 'guest'; let run = m && !(match && paused && !guest);
     if (repOn && !View.replaying()) { if (repQ.length && match && match.state === 'goal' && View.replay(repQ.shift())) cut(); else { repOn = false; repQ.length = 0; $('replay').classList.add('hidden'); cut(); } }
-    if (match && run && repWait > 0 && !repOn) { repWait -= dt; if (repWait <= 0 && match.state === 'goal' && View.replay({ back: 4.8, until: 0.4, speed: 0.55, angle: repN % 2 ? 4 : 1 })) { repQ = [{ back: 2.5, until: 0.3, speed: 0.4, angle: repN % 2 ? 2 : 3 }]; repN++; repOn = true; $('replay').classList.remove('hidden'); $('banner').classList.remove('on'); bannerT = 0; cut(); } }
+    if (match && run && repWait > 0 && !repOn) { repWait -= dt; if (repWait <= 0 && match.state === 'goal' && View.replay({ back: 4.8, until: 0.4, speed: 0.55, angle: repN % 2 ? 4 : 1 })) { repQ = [{ back: 2.5, until: 0.3, speed: 0.4, angle: repN % 2 ? 2 : 3 }, { back: 1.6, until: 0.1, speed: 0.4, angle: 5 }]; repN++; repOn = true; $('replay').classList.remove('hidden'); $('banner').classList.remove('on'); bannerT = 0; cut(); } }
     if (repOn) run = false;
     if (run && guest) {   // Gast: nichts selbst rechnen, nur zeigen, was der Gastgeber schickt
       readInput(); on.inT += dt; if (on.inT >= 1 / 30) { on.inT = 0; sendInput(); }
