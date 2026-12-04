@@ -2213,7 +2213,21 @@ var OnlineGate = (function () {
     };
     setTimeout(function () { try { inp.focus(); } catch (e) { } }, 50);
   }
-  return { need: need, ok: ok, page: page };
+  // Knopf im Hauptmenü: zurück zur Spieleseite von Inspiroware (im Browser im selben Tab, in den Apps im normalen Browser)
+  var HT = { de: 'Zurück zu Inspiroware Spiele', en: 'Back to Inspiroware Games', es: 'Volver a Inspiroware Juegos', fr: 'Retour à Inspiroware Jeux' };
+  function homeUrl() { var l = lang(); return 'https://spiele.inspiroware.com/' + (l === 'de' ? 'de/' : l === 'es' ? 'es/' : ''); }
+  function goHome() { var u = homeUrl(); if (/(^|\.)inspiroware\.com$/.test(location.hostname)) { location.href = u; return; } if (!openExt(u)) location.href = u; }
+  function homeBtn() {
+    var mb = document.getElementById('menuBox'), lg = document.getElementById('langs'), host = mb && mb.querySelector('.langs') ? mb : (lg && lg.parentNode ? lg.parentNode : null);
+    if (!host) return; var b = host.querySelector('.iwHome'), t = '\u2190 ' + HT[lang()];
+    if (!b) {
+      if (!document.getElementById('iwHomeCss')) { var st = document.createElement('style'); st.id = 'iwHomeCss'; st.textContent = '.iwHome{display:block;margin:16px auto 0;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.22);color:inherit;padding:10px 18px;border-radius:10px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;opacity:.9}.iwHome:hover{opacity:1;background:rgba(255,255,255,.12)}'; document.head.appendChild(st); }
+      b = document.createElement('button'); b.type = 'button'; b.className = 'iwHome'; b.onclick = goHome; host.appendChild(b);
+    }
+    if (b.textContent !== t) b.textContent = t;
+  }
+  setInterval(homeBtn, 600);
+  return { need: need, ok: ok, page: page, home: goHome };
 })();
 
 // Vollbild an und aus, gleich in allen Spielen. Wo der Browser es nicht erlaubt (iPhone), erklärt ein Fenster den Weg über den Home-Bildschirm.
