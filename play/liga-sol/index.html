@@ -37,6 +37,14 @@
   .rGK { color: #ffd166; } .rDF { color: #7cc4ff; } .rMF { color: #8ee4a1; } .rFW { color: #ff8f8f; } .ovr { font-weight: 800; text-align: right; }
   .head { display: flex; align-items: center; gap: 14px; margin-bottom: 6px; } .head p { margin: 2px 0 0; color: var(--mut); }
   .cols { display: grid; grid-template-columns: 1fr 1.15fr; gap: 26px; }
+  .kr { display: grid; grid-template-columns: 34px 1fr 74px 110px 46px 40px 40px 46px; gap: 8px; align-items: center; padding: 6px 8px; border-radius: 9px; cursor: pointer; font-size: 13.5px; font-variant-numeric: tabular-nums; } .kr:hover { background: rgba(255,255,255,.07); } .kr.h { color: var(--mut); font-size: 11px; cursor: default; text-transform: uppercase; letter-spacing: .5px; } .kr.h:hover { background: none; }
+  .kr b { text-align: center; } .kr i { font-style: normal; color: var(--mut); font-size: 12px; } .fu { color: #8ee4a1; } .fd { color: #ff8f8f; } .ff { color: var(--mut); }
+  #pcard { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.45); padding: 12px; } #pcard.hidden { display: none; }
+  .pc { width: 420px; max-width: 100%; max-height: 100%; overflow-y: auto; padding: 22px; } .pc .top { display: flex; gap: 14px; align-items: center; } .pc .nr { font-size: 34px; font-weight: 900; color: var(--acc); width: 54px; text-align: center; }
+  .abar { display: grid; grid-template-columns: 112px 1fr 30px; gap: 8px; align-items: center; font-size: 13px; margin: 6px 0; height: auto; } .abar .tr { display: block; height: 7px; border-radius: 4px; background: rgba(255,255,255,.1); overflow: hidden; } .abar .fl { display: block; height: 100%; background: var(--acc); border-radius: 4px; } .abar b { text-align: right; }
+  .chip { display: inline-block; padding: 4px 9px; margin: 3px 4px 0 0; border-radius: 20px; background: rgba(255,255,255,.09); font-size: 12px; } .chip.t { background: rgba(226,245,90,.16); color: var(--acc); }
+  @media (max-width: 700px) { .kr { grid-template-columns: 24px 1fr 62px 34px 30px 36px; gap: 6px; font-size: 12.5px; } .kr > :nth-child(4), .kr > :nth-child(7), .kr span i { display: none; } }
+  .sq .inf { width: 26px; padding: 3px 0; font-size: 12px; } .sq { grid-template-columns: 46px 1fr 84px 34px 26px; }
   .vs { display: flex; align-items: center; gap: 12px; font-size: 17px; } .vs i { color: var(--mut); font-style: normal; font-size: 13px; }
   table.tab { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; } .tab th { color: var(--mut); font-size: 11.5px; font-weight: 600; padding: 4px 6px; } .tab td { padding: 5px 6px; text-align: center; border-top: 1px solid rgba(255,255,255,.06); } .tab .l { text-align: left; } .tab tr.me td { background: rgba(215,242,74,.14); font-weight: 700; }
   .fx { display: grid; grid-template-columns: 1fr 56px 1fr; gap: 8px; padding: 4px 0; font-size: 13px; } .fx span:first-child { text-align: right; } .fx b { text-align: center; } .fx.me { color: var(--acc); }
@@ -168,11 +176,21 @@
     <div class="head" id="hubHead"></div>
     <div class="cols">
       <div><div id="hubNext"></div><div id="hubLast" style="margin-top:18px"></div>
-        <div class="row" style="margin-top:20px"><button id="hEdit">Mannschaft bearbeiten</button><button id="hBack">Hauptmenü</button></div></div>
+        <div class="row" style="margin-top:20px"><button id="hKader">Kader und Training</button><button id="hEdit">Mannschaft bearbeiten</button><button id="hBack">Hauptmenü</button></div></div>
       <div><div class="lbl" style="margin-top:0">Tabelle</div><div id="hubTable"></div></div>
     </div>
   </div>
 </div>
+
+<div id="kader" class="screen center hidden">
+  <div class="box wide panel">
+    <div class="head"><h2>Kader</h2><p class="small" id="kSub"></p></div>
+    <div id="kBody"></div>
+    <div class="row" style="margin-top:16px"><button id="kTrain" class="primary">Training zwischen den Spielen</button><button id="kBack">Zurück</button></div>
+  </div>
+</div>
+<div id="train" class="screen center hidden"><div class="box narrow panel" id="trBody"></div></div>
+<div id="pcard" class="hidden"><div class="panel pc" id="pcBody"></div></div>
 
 <div id="online" class="screen hidden"><div class="box narrow panel" id="onBody"></div></div>
 
@@ -387,6 +405,8 @@ var Fb = (function () {
     this.charging = false; this.power = 0; this.chargeCtx = ''; this.swT = 0; this.markT = 0; this.stuckT = 0; this.goalT = 0; this.goalSide = 1; this.kdown = false; this.shootLock = false; this.pend = null;
     if (this.h2 >= 0) { this.teams[this.h2].human = true; this.hcx[this.h2] = { human: this.h2, input: { x: 0, z: 0, sprint: false, pass: false, lob: false, shoot: false, curve: 0, act: false, through: false, flick: false }, ctrl: null, aim: null, charging: false, power: 0, chargeCtx: '', swT: 0, kdown: false, shootLock: false }; }
     this.kick0 = o.kickoffTeam || 0;
+    this.trainP = o.trainP === undefined ? -1 : o.trainP;
+    if (this.skillInit) this.skillInit(o);
     if (this.mode === 'training') this.setupDrill(o.drill); else this.restart('kickoff', this.kick0);
   }
   const M = Match.prototype;
@@ -477,7 +497,7 @@ var Fb = (function () {
     const rel = hyp(b.vx - p.vx, b.vy, b.vz - p.vz);
     if (p.role === 'GK' && this.ownBox(this.teams[p.t], p.x, p.z)) return this.gkTouch(p, rel);
     if (b.y > 1.15) return this.header(p);
-    if (rel > 13 + 13 * p.dri) {
+    if (rel > 13 + 13 * (p.ctlE || p.dri)) {
       const a = rnd(-1, 1), c = Math.cos(a), s = Math.sin(a), k = rnd(0.25, 0.45), vx = b.vx, vz = b.vz;
       b.vx = (vx * c - vz * s) * k; b.vz = (vx * s + vz * c) * k; b.vy = rnd(0.5, 3.5); b.curve = 0; b.last = p; b.noTouch = p; b.noTouchT = 0.3; this.passTarget = null; this.poss = p.t;
       return;
@@ -683,7 +703,7 @@ var Fb = (function () {
   M.tackle = function (q, o, manual) {
     const b = this.ball; q.tackleCd = 1.1; q.kickT = 0.3;
     const dx = q.x - o.x, dz = q.z - o.z, dd = hyp(dx, dz) || 1, front = (dx * Math.cos(o.face) + dz * Math.sin(o.face)) / dd;
-    let pr = 0.34 + 0.5 * (q.def - o.dri) + 0.12 * front + (o.sprint ? 0.08 : 0);
+    let pr = 0.34 + 0.5 * (q.def - o.dri) + 0.18 * ((q.phy || 0.6) - (o.phy || 0.6)) + 0.12 * front + (o.sprint ? 0.08 : 0);
     if (this.isH(o.t) && !manual) pr *= [0.55, 0.95, 1.15][this.diff];
     if (manual) pr += 0.14;
     if (o.trick) pr *= o.trick.k === 'roul' ? 0.25 : 0.5;   // im Trick ist der Ball schwerer zu erobern
@@ -796,7 +816,7 @@ var Fb = (function () {
       if (p.saveT === 0) p.gErr = gauss() * sk.e;   // Fehleinschätzung der Schussrichtung, je nach Stärke und Schwierigkeit
       p.saveT += dt;
       const zt = sv.z + p.gErr * clamp(sv.t / 0.35, 0.25, 1);
-      if (p.saveT >= (GKP.t0 + GKP.tk * (1 - p.gk)) * sk.r * clamp(sv.t / 0.5, GKP.rf, 1)) {   // aus kurzer Distanz reagiert er reflexartig
+      if (p.saveT >= (GKP.t0 + GKP.tk * (1 - (p.gk * 0.6 + (p.reaE || p.gk) * 0.4))) * sk.r * clamp(sv.t / 0.5, GKP.rf, 1)) {   // aus kurzer Distanz reagiert er reflexartig
         const dz = zt - p.z, need = Math.abs(dz), tt = Math.max(0.05, sv.t); let v = Math.min((GKP.v0 + GKP.vk * p.gk) * sk.v, need / tt + GKP.add);
         if (Math.random() < clamp((need - GKP.f0) / 3 + (sv.y > 1.9 ? 0.12 : 0) - (p.gk - 0.7) * 0.8, 0, GKP.fm)) v *= GKP.fk;   // nur weit in den Winkel kommt er manchmal nicht ganz hin
         if (need > GKP.nd || (sv.y > 2 && need > 0.5)) { p.dive = Math.min(GKP.dd, tt + 0.3); p.diveDir = dz > 0 ? 1 : -1; p.vz = p.diveDir * v; p.vx = clamp(((sv.y < 0.5 ? line : p.x) - p.x) / (tt + 0.2), -3.6, 3.6); p.diveY = clamp(sv.y, 0.3, 2.2); p.diveHigh = sv.y > 1.3; p.dRamp = true; p.diveT = 0; }
@@ -901,7 +921,7 @@ var Fb = (function () {
         if (sd[1] < 0.88) mar = Math.min(mar, k); else end = Math.min(end, k);
       }
       let loft = false; if (mar < 0.08) { if (dist > 22 && open > 4.5 && end > -0.3) { loft = true; mar = 0; } else continue; }
-      let s = dx * 0.9 + Math.min(open, 8) * 0.6 + Math.min(mar, 1) * 4 - dist * 0.08 + (m.role === 'FW' ? 2 : 0) + Math.random() * 3;
+      let s = dx * 0.9 + Math.min(open, 8) * 0.6 + Math.min(mar, 1) * 4 - dist * 0.08 + (m.role === 'FW' ? 2 : 0) + (m.tac === 'playmaker' ? 2.2 : m.tac === 'target' && loft ? 2.5 : 0) + Math.random() * 3;
       if (dx < 0) s += dx * 0.4 - 3; if (near < 1.5) s += 4; if (m.role === 'GK') s -= 8;
       if (!best || s > best.s) best = { m: m, s: s, loft: loft };
     }
@@ -935,7 +955,7 @@ var Fb = (function () {
       if (p.wait > 0) { p.wait -= dt; p.vx *= 0.8; p.vz *= 0.8; continue; }
       const sp0 = hyp(p.vx, p.vz);
       if (p.sprint && p.energy <= 0.02) p.sprint = false;
-      if (p.sprint && sp0 > 3) p.energy = Math.max(0, p.energy - dt * 0.085); else p.energy = Math.min(1, p.energy + dt * (sp0 < 2 ? 0.09 : 0.045));
+      if (p.sprint && sp0 > 3) p.energy = Math.max(0, p.energy - dt * 0.085 * (p.stam || 1)); else p.energy = Math.min(1, p.energy + dt * (sp0 < 2 ? 0.09 : 0.045));
       let max = p.spd * (p.sprint ? 1 : 0.76); if (b.owner === p) max *= this.isH(p.t) ? [0.98, 0.95, 0.92][this.diff] : 0.91;
       if (p.burst > 0) max *= 1.12;
       if (p.slowT > 0) max = Math.min(max, 3.9);
@@ -1220,7 +1240,7 @@ if (typeof module !== 'undefined') module.exports = Fb;
   };
   M.penaltyKicked = function (p) {
     const g = this.teams[1 - p.t].players.find(q => !q.off && q.role === 'GK'), b = this.ball; if (!g || g.ctrl) return;
-    const side = b.vz > 0.8 ? 1 : b.vz < -0.8 ? -1 : 0, pc = this.isH(p.t) ? [0.34, 0.45, 0.56][this.diff] : 0.42;
+    const side = b.vz > 0.8 ? 1 : b.vz < -0.8 ? -1 : 0, pc = (this.isH(p.t) ? [0.34, 0.45, 0.56][this.diff] : 0.42) + (g.traits && g.traits.indexOf('elfer') >= 0 ? 0.15 : 0);
     const guess = Math.random() < pc ? side : [-1, 0, 1][Math.floor(Math.random() * 3)];
     if (guess !== 0) { g.dive = 0.7; g.diveY = 0; g.diveDir = guess; g.vz = guess * (4.4 + 1.2 * g.gk); g.vx = 0; g.diveHigh = Math.random() < 0.65 ? b.vy > 6 : b.vy <= 6; } else g.saveT = 1;
   };
@@ -1259,15 +1279,16 @@ if (typeof module !== 'undefined') module.exports = Fb;
     this.ctrl = null; this.state = 'play'; this.rs = null; this.aim = null; this.shotLive = null; this.passTarget = null;
     b.owner = null; b.last = null; b.vx = b.vy = b.vz = 0; b.y = BR;
     const on = function (T, roles, n) { let c = 0; for (const p of T.players) if (roles.indexOf(p.role) >= 0 && c < n && p.off) { p.off = false; c++; } };
-    const best = (T, key) => T.players.filter(p => p.role !== 'GK').sort((a, c) => c[key] - a[key])[0];
+    const tp = this.trainP >= 0 && H.players[this.trainP] && H.players[this.trainP].role !== 'GK' ? H.players[this.trainP] : null;   // Training: der ausgewählte Spieler führt aus
+    const best = (T, key) => tp && T === H ? tp : T.players.filter(p => p.role !== 'GK').sort((a, c) => c[key] - a[key])[0];
     if (k === 'penalty') { best(H, 'sho').off = false; on(O, ['GK'], 1); this.restart('penalty', 0); }
     else if (k === 'keeper') { on(H, ['GK'], 1); best(O, 'sho').off = false; this.restart('penalty', 1); this.setCtrl(H.players[0]); }
     else if (k === 'freekick') { best(H, 'sho').off = false; on(O, ['GK'], 1); on(O, ['MF', 'FW'], 4); const dist = rnd(18, 27), an = rnd(-0.6, 0.6); this.restart('freekick', 0, PL - Math.cos(an) * dist, Math.sin(an) * dist); }
     else if (k === 'corner') { best(H, 'pas').off = false; on(H, ['FW', 'MF'], 4); on(O, ['GK'], 1); on(O, ['DF'], 3); this.restart('corner', 0, 0, Math.random() < 0.5 ? 1 : -1); }
     else {
       const tr = k === 'tricks';   // Trick-Training: drei Verteidiger nacheinander ausspielen
-      on(H, ['FW'], 1); on(H, ['MF'], tr ? 1 : 2); on(O, ['GK'], 1); on(O, ['DF'], tr ? 3 : 2);
-      const hs = H.players.filter(p => !p.off), os = O.players.filter(p => !p.off);
+      if (tp) tp.off = false; else on(H, ['FW'], 1); on(H, ['MF'], tr ? 1 : 2); on(O, ['GK'], 1); on(O, ['DF'], tr ? 3 : 2);
+      const hs = H.players.filter(p => !p.off), os = O.players.filter(p => !p.off); if (tp) { hs.splice(hs.indexOf(tp), 1); hs.unshift(tp); }
       const hp = tr ? [[4, 0], [10, 17]] : [[18, 0], [12, -14], [12, 14]], op = tr ? [[PL - 1.2, 0], [19, -1.5], [30, 2.5], [40, -1]] : [[PL - 1.2, 0], [36, -6], [36, 6]];
       hs.forEach(function (p, i) { p.x = hp[i][0]; p.z = hp[i][1]; p.tx = p.x; p.tz = p.z; p.face = 0; });
       os.forEach(function (p, i) { p.x = op[i][0]; p.z = op[i][1]; p.tx = p.x; p.tz = p.z; p.face = Math.PI; });
@@ -1454,7 +1475,7 @@ if (typeof module !== 'undefined') module.exports = Fb;
     const b = this.ball; p.slideHit = true;
     const behind = p.sux * Math.cos(o.face) + p.suz * Math.sin(o.face);   // 1 = von hinten, -1 = frontal
     const manual = p.ctrl && !p.auto;
-    let pr = 0.6 + 0.45 * (p.def - o.dri) + (ballNear ? 0.12 : -0.25) - (behind > 0.5 ? 0.18 : 0);
+    let pr = 0.6 + 0.45 * (p.def - o.dri) + 0.15 * ((p.phy || 0.6) - (o.phy || 0.6)) + (ballNear ? 0.12 : -0.25) - (behind > 0.5 ? 0.18 : 0);
     if (o.trick) pr *= 0.45;
     if (this.isH(o.t) && !manual) pr *= [0.6, 0.9, 1.05][this.diff];
     if (manual) pr += 0.08;
@@ -1549,6 +1570,328 @@ if (typeof module !== 'undefined') module.exports = Fb;
     this.startTrick(p, 'fake', mag > 0.2 ? Math.atan2(inp.z, inp.x) : p.face);
   };
 })();
+// Liga Sol 3D: Spiel-Engine, Teil 4 (Fähigkeiten, Form, Selbstvertrauen, Eigenschaften, Rollen, Wechsel, Bewegungs-Hinweise für die Grafik)
+(function () {
+  'use strict';
+  const M = Fb.Match.prototype, C = Fb.C, PL = C.PL, PW = C.PW;
+  const clamp = Fb.clamp, rnd = Fb.rnd, hyp = Math.hypot;
+  const has = (p, t) => !!(p.traits && p.traits.indexOf(t) >= 0);
+  const c01 = v => clamp(v, 0.25, 0.99);
+  // Bewegungs-Hinweis für die Grafik: Name und Dauer, die Zeit läuft im Schritt mit
+  function act(p, k, d) { p.act = k; p.actT = 0; p.actD = d; }
+  Fb.act = act;
+  const BASEK = ['sho', 'pas', 'def', 'dri', 'gk'];
+
+  function fill(p, s, bst) {
+    const g = k => s[k] === undefined ? undefined : c01(s[k] * bst);
+    p.head = g('head') || c01((p.role === 'FW' ? 0.68 : 0.6) * bst); p.phy = g('phy') || c01(0.66 * bst); p.ctl = g('ctl') || c01((p.dri + p.pas) / 2); p.rea = g('rea') || (p.role === 'GK' ? p.gk : c01(0.6 * bst));
+    p.foot = s.foot || 'R'; p.wf = s.wf === undefined ? 0.45 : s.wf; p.traits = (s.traits || []).slice(); p.tac = s.tac || ''; p.age = s.age || 25; p.form = s.form || 1;
+    p.conf = 0; p.ast = 0; p.tk = 0; p.sv = 0; p.pc = 0; p.rt = 0; p.shots = 0; p.act = ''; p.actT = 0; p.actD = 0; p.kf = p.foot === 'L' ? 1 : 0; p.fdir = 0; p.subIn = false;
+    p.base = {}; for (const k of BASEK) p.base[k] = p[k]; p.base.head = p.head; p.base.ctl = p.ctl; p.base.rea = p.rea;
+    p.stam = has(p, 'ausdauer') ? 0.72 : clamp(1.15 - (p.phy - 0.6) * 0.8, 0.85, 1.2);
+  }
+  M.skillInit = function (o) {
+    this.lastPass = null; this.subLog = []; this.subT = 0; this.ru = null;
+    for (const T of this.teams) {
+      const sp = T.spec || {}, pl = sp.players || [];
+      let bst = 1; const ref = T.players.find(p => p.role !== 'GK'), rs = ref && pl[ref.i];
+      if (rs && rs.pas) bst = clamp(ref.pas / clamp(rs.pas, 0.3, 0.99), 0.8, 1.25);
+      T.boostK = bst; T.chem = sp.chem === undefined ? 0.6 : sp.chem; T.subs = 0; T.gone = [];
+      T.players.forEach(function (p, i) { fill(p, pl[i] || {}, bst); });
+      T.bench = (sp.bench || []).map(b => Object.assign({}, b)); T.benchUsed = [];
+    }
+    this.skillApply();
+  };
+  // Wirksame Werte: Grundwert, Saisonform, Selbstvertrauen, Teamchemie, Eigenschaften und Lage im Spiel
+  M.skillApply = function () {
+    const rs = this.rs && !this.rs.kicked ? this.rs : null, min = this.minute ? this.minute() : 0;
+    for (const T of this.teams) {
+      const d = T.dir, chemB = (T.chem - 0.5) * 0.08;
+      for (const p of T.players) {
+        if (p.off || !p.base) continue;
+        const B = p.base, e = p.energy === undefined ? 1 : p.energy, tired = e < 0.4 ? -0.06 * (0.4 - e) / 0.4 : 0;
+        let bon = (p.form - 1) * 0.5 + p.conf + tired; if (p.subIn && has(p, 'joker')) bon += 0.06;
+        const dg = hyp(d * PL - p.x, p.z), taker = rs && rs.taker === p, setp = taker && (rs.type === 'freekick' || rs.type === 'corner' || rs.type === 'penalty');
+        let sx = 0;
+        if (setp && has(p, 'freistoss')) sx += 0.12;
+        if (dg < 17 && has(p, 'torjaeger')) sx += 0.07;
+        if (dg > 24) sx += has(p, 'fernschuss') ? 0.1 : (B.sho < 0.72 ? -0.06 : 0);   // Fernschuss nur mit hohem Schusswert gefährlich
+        p.sho = c01(B.sho + bon + sx);
+        p.pas = c01(B.pas + bon + chemB + (has(p, 'spielmacher') ? 0.07 : 0) + (setp && has(p, 'freistoss') ? 0.08 : 0));
+        p.dri = c01(B.dri + bon + (has(p, 'techniker') ? 0.07 : 0));
+        p.def = c01(B.def + bon + (has(p, 'abraeumer') ? 0.08 : 0));
+        p.gk = c01(B.gk + bon * 0.6 + (has(p, 'elfer') && (this.state === 'penalty' || (rs && rs.type === 'penalty')) ? 0.1 : 0));
+        p.headE = c01(B.head + bon + (has(p, 'kopfball') ? 0.12 : 0)); p.ctlE = c01(B.ctl + bon + (has(p, 'techniker') ? 0.05 : 0)); p.reaE = c01(B.rea + bon * 0.6);
+        // Selbstvertrauen klingt langsam ab
+        p.conf *= 0.99985;
+      }
+    }
+  };
+
+  // ---------- Schussfuß, starker und schwacher Fuß ----------
+  function pickFoot(m, p, tx, tz) {
+    const b = m.ball, dx = tx - b.x, dz = tz - b.z, dd = hyp(dx, dz) || 1, lt = (-dx * Math.sin(p.face) + dz * Math.cos(p.face)) / dd, side = p.foot === 'L' ? -1 : 1;
+    const pw = 0.06 + 0.5 * clamp((side * lt - 0.3) / 0.45, 0, 1) * (p.ctrl && !p.auto ? 1 : 0.6);
+    const weak = Math.random() < pw;
+    p.kf = (p.foot === 'L') !== weak ? 1 : 0; p._kfT = m.time;
+    return weak ? (1 - p.wf) * 0.3 : 0;
+  }
+  const shootAt0 = M.shootAt;
+  M.shootAt = function (p, tz, ty, speed, err, curve, kind) {
+    const gx = this.teams[p.t].dir * PL, pen = pickFoot(this, p, gx, tz), s0 = p.sho; p.sho = c01(p.sho - pen); p.shots++;
+    const r = shootAt0.call(this, p, tz, ty, speed, err, curve, kind); p.sho = s0; return r;
+  };
+  const pass0 = M.pass;
+  M.pass = function (p, m, loft, kind) {
+    const pen = pickFoot(this, p, m.x, m.z), s0 = p.pas; p.pas = c01(p.pas - pen);
+    const b = this.ball, wide = Math.abs(b.z) > PW * 0.5, att = (b.x * this.teams[p.t].dir) > PL * 0.35;
+    const r = pass0.call(this, p, m, loft, kind); p.pas = s0;
+    this.lastPass = { p: p, m: m, t: this.time };
+    if (loft && wide && att && !kind) act(p, 'cross', 0.55);
+    return r;
+  };
+  const launch0 = M.launch;
+  M.launch = function (p, vx, vy, vz, curve, kind) {
+    if (p._kfT !== this.time) { const b = this.ball; pickFoot(this, p, b.x + vx, b.z + vz); }
+    return launch0.call(this, p, vx, vy, vz, curve, kind);
+  };
+
+  // ---------- Volley und Seitfallzieher ----------
+  const onTouch0 = M.onTouch;
+  M.onTouch = function (p) {
+    const b = this.ball, T = this.teams[p.t], d = T.dir, dg = hyp(d * PL - b.x, b.z), rel = hyp(b.vx - p.vx, b.vy, b.vz - p.vz);
+    if (!this.offs && p.role !== 'GK' && !this.drill && b.y > 0.5 && b.y <= 1.15 && rel > 7 && dg < 21 && b.last && b.last.t === p.t && (!T.human || (p.buf && p.buf.k === 'shoot')) && Math.random() < 0.35 + 0.4 * p.sho) {
+      p.buf = null; T.stats.shots++; act(p, 'volley', 0.5);
+      if (this.isH(p.t)) this.hset(p, () => this.setCtrl(p));
+      this.shootAt(p, rnd(-3, 3), rnd(0.3, 1.6), 22 + 7 * p.sho, 1.6, 0, 'shot'); this.shotLive = { team: T.idx, counted: false }; return;
+    }
+    return onTouch0.call(this, p);
+  };
+  const header0 = M.header;
+  M.header = function (p) {
+    const b = this.ball, T = this.teams[p.t], d = T.dir, dg = hyp(d * PL - b.x, b.z), back = Math.cos(p.face) * d < -0.35;
+    if (p.role !== 'GK' && !this.drill && b.y > 1.4 && b.y < 2.3 && back && dg < 15 && p.dri > 0.66 && Math.random() < 0.3 + 0.3 * (p.dri - 0.66) / 0.3) {
+      p.buf = null; T.stats.shots++; act(p, 'bike', 1.3); p.fall = 1.1; p.fallT = 0; p.fdir = 2;
+      if (this.isH(p.t)) this.hset(p, () => this.setCtrl(p));
+      this.shootAt(p, rnd(-3, 3), rnd(0.4, 2), 18 + 8 * p.sho, 2.2, 0, 'shot'); this.shotLive = { team: T.idx, counted: false }; p.kickK = 'bike'; return;
+    }
+    const s0 = p.sho; p.sho = p.headE || p.sho; const r = header0.call(this, p); p.sho = s0; return r;
+  };
+
+  // ---------- Torwart: Flanken im Sprung fangen, Dropkick ----------
+  const gkTouch0 = M.gkTouch;
+  M.gkTouch = function (p, rel) {
+    const hy = this.ball.y; this._gk = p; const r = gkTouch0.call(this, p, rel);
+    if (p.hands && hy > 1.65 && !(p.dive > 0)) act(p, 'claim', 0.75);
+    return r;
+  };
+  const dist0 = M.distribute;
+  M.distribute = function (p, T, kind) {
+    const hh = p.hands, r = dist0.call(this, p, T, kind);
+    if (hh) { const m = this.passTarget, far = !m || hyp(m.x - p.x, m.z - p.z) > 30; if (far && p.kickK !== 'gkroll') p.kickK = 'gkpunt'; }
+    return r;
+  };
+
+  // ---------- Zweikampf, Abfangen, Fallen ----------
+  const tackle0 = M.tackle;
+  M.tackle = function (q, o, manual) {
+    const b = this.ball, r = tackle0.call(this, q, o, manual);
+    if (b.owner === q || (!b.owner && b.last === q)) { q.tk++; q.rt += 0.1; q.conf = Math.min(0.1, q.conf + 0.012); o.conf = Math.max(-0.1, o.conf - 0.01); act(q, 'stkl', 0.42); }
+    return r;
+  };
+  const give0 = M.give;
+  M.give = function (p) {
+    const b = this.ball, prev = b.last, lp = this.lastPass, r = give0.call(this, p);
+    if (lp && this.time - lp.t < 6 && lp.p !== p) {
+      if (lp.p.t === p.t) { lp.p.pc++; if (lp.p.pc < 40) lp.p.rt += 0.015; }
+      else if (p.role !== 'GK') { p.rt += 0.06; lp.p.conf = Math.max(-0.1, lp.p.conf - 0.008); if (hyp(p.vx, p.vz) > 2 && prev && prev.t !== p.t) act(p, 'lunge', 0.42); }
+      this.lastPass = lp.p.t === p.t ? lp : null;
+    }
+    return r;
+  };
+  const foul0 = M.foul;
+  M.foul = function (q, o, sev) {
+    const r = foul0.call(this, q, o, sev);
+    if (this.drill) return r;
+    q.rt -= 0.2; q.conf = Math.max(-0.1, q.conf - 0.02); act(q, 'argue', 1.9);
+    return r;
+  };
+  // Richtung des Kontakts: 0 nach vorn, 1 oder -1 zur Seite, 2 nach hinten mit Abrollen
+  function fallDir(m, p) {
+    let q = null, qd = 3; for (const o of m.teams[1 - p.t].players) { if (o.off) continue; const dd = hyp(o.x - p.x, o.z - p.z); if (dd < qd) { qd = dd; q = o; } }
+    if (!q) return 0;
+    const dx = p.x - q.x, dz = p.z - q.z, dd = hyp(dx, dz) || 1, fx = Math.cos(p.face), fz = Math.sin(p.face), fw = (dx * fx + dz * fz) / dd, lt = (-dx * fz + dz * fx) / dd;
+    const sp = hyp(p.vx, p.vz);
+    if (fw < -0.5 && sp < 4) return 2;            // von vorn getroffen: nach hinten
+    if (Math.abs(lt) > 0.6) return lt > 0 ? 1 : -1;  // von der Seite: seitlich
+    return sp > 5 && Math.random() < 0.5 ? 3 : 0;  // von hinten im Lauf: nach vorn, manchmal mit Abrollen
+  }
+
+  // ---------- Ereignisse: Selbstvertrauen, Note, Reaktionen ----------
+  const ev0 = M.ev;
+  M.ev = function (k, d) {
+    const r = ev0.call(this, k, d);
+    if (this.drill) return r;
+    if (k === 'goal' && this.scorer) {
+      const s = this.scorer, T = this.teams[s.t]; s.conf = Math.min(0.1, s.conf + 0.06); s.rt += 1.0;
+      const lp = this.lastPass; if (lp && lp.p !== s && lp.p.t === s.t && this.time - lp.t < 10) { lp.p.ast++; lp.p.rt += 0.6; lp.p.conf = Math.min(0.1, lp.p.conf + 0.03); act(lp.p, 'five', 1.6); }
+      for (const p of T.players) p.rt += 0.08;
+      for (const p of this.teams[1 - s.t].players) if (p.role === 'GK') p.rt -= 0.3; else if (p.role === 'DF') p.rt -= 0.1;
+    } else if (k === 'goal' && d && d.team !== undefined) { for (const p of this.teams[1 - d.team].players) if (p.role === 'GK') p.rt -= 0.3; }
+    if (k === 'save' && this._gk) { const g = this._gk; g.sv++; g.rt += d && d.parry ? 0.2 : 0.25; g.conf = Math.min(0.1, g.conf + 0.02); const sh = this.ball.shooter || this.ball.last; if (sh && sh.t !== g.t && sh.role !== 'GK') this.reactMiss(sh, 0.6); }
+    if (k === 'post') { const sh = this.ball.shooter || this.ball.last; if (sh) this.reactMiss(sh, 1); }
+    return r;
+  };
+  M.reactMiss = function (sh, big) {
+    sh.conf = Math.max(-0.1, sh.conf - 0.025 * big); sh.rt -= 0.08 * big; act(sh, 'miss', 1.7);
+    let m = null, md = 14; for (const q of this.teams[sh.t].players) { if (q === sh || q.off || q.role === 'GK') continue; const dd = hyp(q.x - sh.x, q.z - sh.z); if (dd < md) { md = dd; m = q; } }
+    if (m) act(m, 'clap', 1.5);
+  };
+  const outEnd0 = M.outEnd;
+  M.outEnd = function (side, cz) {
+    const b = this.ball, sh = this.shotLive && b.shooter;
+    if (sh && !this.drill) { const dg = hyp(side * PL - b.x, b.z); this.reactMiss(sh, dg < 9 ? 1 : 0.7); }
+    return outEnd0.call(this, side, cz);
+  };
+
+  // ---------- Spielrollen: andere Laufwege ----------
+  const formPos0 = M.formPos;
+  M.formPos = function (T, p, bx, bz, att) {
+    const r = formPos0.call(this, T, p, bx, bz, att), t = p.tac;
+    if (!t) return r;
+    let x = r[0], z = r[1];
+    if (t === 'anchor') x -= att ? 6 : 2.5;                       // Abräumer bleibt vor der Abwehr
+    else if (t === 'playmaker') { x -= att ? 3 : 0; z *= 0.85; }    // Spielmacher lässt sich zwischen die Linien fallen
+    else if (t === 'b2b') x += att ? 3.5 : -3;                    // Box-to-Box geht mit nach vorn und hinten
+    else if (t === 'winger') z = (z >= 0 ? 1 : -1) * Math.max(Math.abs(z), PW * (att ? 0.82 : 0.6));   // Flügel breit machen
+    else if (t === 'target') { z *= 0.55; x += att ? 2 : 0; }      // Zielspieler zentral als Anspielstation
+    else if (t === 'poacher') { x += att ? 4 : 1; z *= 0.75; }      // Knipser lauert auf der letzten Linie
+    else if (t === 'libero') x -= att ? 2 : 0;
+    return [clamp(x, -PL + 2, PL - 3), clamp(z, -PW + 1.5, PW - 1.5)];
+  };
+  // ---------- Tricks je nach Dribbling ----------
+  const NEED = { roul: 0.72, flick: 0.74, drag: 0.62 };
+  const trick0 = M.startTrick;
+  if (trick0) M.startTrick = function (p, k, ang, side) {
+    const nd = NEED[k];
+    if (nd && p.dri < nd) { k = k === 'drag' ? 'step' : 'side'; if (k === 'side' && !side) side = Math.random() < 0.5 ? 1 : -1; if (k === 'step' && ang === undefined) ang = p.face; }   // schwächere Spieler machen die einfache Variante
+    return trick0.call(this, p, k, ang, side);
+  };
+
+  // ---------- Anlauf bei Standards ----------
+  // Wird im Schritt nach der normalen Bewegung angewandt, damit die Grafik Gang und Haltung zeigt
+  function setupRunup(m) {
+    const rs = m.rs, p = rs.taker, b = m.ball; if (!p || rs.humanTaker || m.drill && rs.type !== 'penalty') return null;
+    const A = m.teams[rs.team], d = A.dir, type = rs.type;
+    let back = 0, ang = 0, ru = 0, rit = '', extra = 0, hes = false;
+    const gx = d * PL, ux0 = gx - b.x, uz0 = -b.z, ul = hyp(ux0, uz0) || 1;
+    if (type === 'penalty') { back = 3.6; ang = (p.foot === 'L' ? -1 : 1) * 0.5; ru = 1.3; rit = 'pen'; extra = 1.4; hes = Math.random() < 0.55; }
+    else if (type === 'freekick' && hyp(gx - b.x, b.z) < 32) { back = 3.4; ang = (p.foot === 'L' ? -1 : 1) * 0.6; ru = 1.0; rit = 'fk'; extra = 2.4; }
+    else if (type === 'freekick') { back = 2; ru = 0.6; extra = 0.4; }
+    else if (type === 'goalkick') { back = 4.2; ang = 0.35; ru = 0.9; extra = 0.8; }
+    else if (type === 'corner') { back = 2.6; ang = 0.7; ru = 0.8; extra = 0.6; }
+    else if (type === 'throwin') { back = 2.4; ru = 0.75; extra = 0.5; }
+    else return null;
+    let ux, uz;
+    if (type === 'throwin') { ux = 0; uz = b.z > 0 ? 1 : -1; }   // vom Feld her zur Linie
+    else if (type === 'corner') { ux = Math.sign(b.x) || 1; uz = Math.sign(b.z) || 1; const l = hyp(ux, uz); ux /= l; uz /= l; }
+    else { ux = ux0 / ul; uz = uz0 / ul; }
+    const c = Math.cos(ang), s = Math.sin(ang), bx = -(ux * c - uz * s), bz = -(ux * s + uz * c);
+    rs.wait += extra;
+    return { p: p, type: type, bx0: b.x, bz0: b.z, sx: clamp(b.x + bx * back, -PL - 1.4, PL + 1.4), sz: clamp(b.z + bz * back, -PW - 1.4, PW + 1.4), ru: ru, rit: rit, hes: hes, rs: rs };
+  }
+  M.runupStep = function (dt) {
+    const rs = this.rs;
+    if (!rs || rs.kicked || this.state === 'play') { this.ru = null; return; }
+    if (!this.ru || this.ru.rs !== rs) { this.ru = setupRunup(this); if (!this.ru) this.ru = { rs: rs, none: true }; }
+    const R = this.ru; if (R.none) return;
+    const p = R.p, b = this.ball, left = rs.wait - rs.t, thr = R.type === 'throwin';
+    let x, z, ph = '';
+    if (left > R.ru) {
+      // Ritual: Ball hinlegen, zurückgehen, durchatmen
+      const t = rs.t;
+      if (R.rit === 'fk' && t < 0.9) { x = R.bx0 - (R.sx - R.bx0) * 0.15; z = R.bz0 - (R.sz - R.bz0) * 0.15; ph = 'place'; }
+      else if (R.rit === 'fk' && t < 2.0) { const u = clamp((t - 0.9) / 1.1, 0, 1); x = R.bx0 + (R.sx - R.bx0) * u; z = R.bz0 + (R.sz - R.bz0) * u; ph = 'back'; }
+      else { const u = R.rit ? 1 : clamp(rs.t / 0.6, 0, 1); x = R.bx0 + (R.sx - R.bx0) * u; z = R.bz0 + (R.sz - R.bz0) * u; ph = R.rit ? 'ready' : 'back'; }
+    } else {
+      let u = clamp(1 - left / R.ru, 0, 1);
+      if (R.hes) { u = u < 0.45 ? u / 0.45 * 0.6 : u < 0.72 ? 0.6 : 0.6 + (u - 0.72) / 0.28 * 0.4; }   // Zögern im Anlauf
+      x = R.sx + (R.bx0 - R.sx) * u; z = R.sz + (R.bz0 - R.sz) * u; ph = 'run';
+      if (thr) { x = R.sx + (R.bx0 - R.sx) * u; z = R.sz + (R.bz0 - R.sz) * u; }
+    }
+    const k = ph === 'run' ? 0.92 : 1;   // beim Anlauf bis kurz vor den Ball
+    if (ph === 'run' && !thr) { x = R.sx + (x - R.sx) * k; z = R.sz + (z - R.sz) * k; }
+    const vx = (x - p.x) / dt, vz = (z - p.z) / dt, sp = hyp(vx, vz);
+    p.x = x; p.z = z; p.tx = x; p.tz = z;
+    const lim = ph === 'run' ? 7.5 : 2.2; p.vx = sp > lim ? vx / sp * lim : vx; p.vz = sp > lim ? vz / sp * lim : vz;
+    if (sp < 0.05) { p.vx = 0; p.vz = 0; }
+    if (ph === 'back') p.face = Math.atan2(R.bz0 - z, R.bx0 - x);   // rückwärts gehen, Blick zum Ball
+    else p.face = Math.atan2(R.bz0 - z, R.bx0 - x);
+    if (thr) { b.x = p.x; b.z = p.z; }
+    const want = ph === 'place' ? 'place' : ph === 'ready' ? (R.rit === 'pen' ? 'penwait' : 'fkwait') : ph === 'run' && R.hes ? 'penrun' : '';
+    if (want && p.act !== want) act(p, want, 9); else if (!want && (p.act === 'place' || p.act === 'penwait' || p.act === 'fkwait' || p.act === 'penrun')) p.act = '';
+  };
+
+  // ---------- Auswechslungen ----------
+  // Ab der 55. Minute wechselt jedes Team bis zu dreimal, bei ruhendem Ball: müde Spieler gehen, frische kommen von der Bank
+  M.subStep = function (dt) {
+    const out = this.subOut;
+    if (out) {
+      const p = out.p, sx = clamp(p.x, -6, 6) * 0.3, sz = -(PW + 1.4), dx = sx - p.x, dz = sz - p.z, dd = hyp(dx, dz);
+      out.t += dt;
+      if (dd > 0.6 && out.t < 4.5) { const v = Math.min(out.t > 2.5 ? 6 : 3, dd / dt); p.vx = dx / dd * v; p.vz = dz / dd * v; p.x += p.vx * dt; p.z += p.vz * dt; p.tx = p.x; p.tz = p.z; p.face = Math.atan2(dz, dx); if (p.act !== 'subout') act(p, 'subout', 99); if (this.rs) this.rs.wait = Math.max(this.rs.wait, this.rs.t + 0.6); return; }
+      this.doSub(out); this.subOut = null; return;
+    }
+    if (this.drill || this.mode === 'training' || this.state === 'play' || !this.rs || this.rs.kicked || this.rs.type === 'penalty') return;
+    const min = this.minute(); if (min < 55 || min > 87) return;
+    this.subT -= dt; if (this.subT > 0) return; this.subT = 1;
+    for (const T of this.teams) {
+      if (T.subs >= 3 || !T.bench || !T.bench.length || T.online) continue;
+      const due = min > 55 + T.subs * 12 + T.idx * 2;
+      if (!due) continue;
+      let w = null; for (const p of T.players) { if (p.off || p.role === 'GK' || p.ctrl || p === this.rs.taker || p.subIn) continue; if (!w || p.energy < w.energy) w = p; }
+      if (!w || w.energy > 0.62) continue;
+      const grp = w.role, bi = T.bench.findIndex(b => b.role === grp) >= 0 ? T.bench.findIndex(b => b.role === grp) : 0;
+      this.subOut = { p: w, T: T, bi: bi, t: 0 }; T.subs++;
+      if (this.rs) this.rs.wait = Math.max(this.rs.wait, this.rs.t + 1.5);
+      return;
+    }
+  };
+  M.doSub = function (o) {
+    const p = o.p, T = o.T, nb = T.bench.splice(o.bi, 1)[0]; if (!nb) return;
+    T.gone.push({ name: p.name, num: p.num, goals: p.goals, ast: p.ast, rt: p.rt, tk: p.tk, sv: p.sv, pc: p.pc, mins: this.minute() });
+    const oldName = p.name;
+    p.name = nb.name; p.num = nb.num; p.skin = nb.skin; p.hair = nb.hair; p.spd = 6.2 + 2.3 * c01(nb.spd * T.boostK);
+    for (const k of BASEK) p[k] = c01((nb[k] === undefined ? 0.6 : nb[k]) * T.boostK);
+    fill(p, nb, T.boostK); p.goals = 0; p.yellow = 0; p.energy = 1; p.subIn = true; p.act = 'subin'; p.actT = 0; p.actD = 1.2; p.subMin = this.minute();
+    this.ev('sub', { team: T.idx, i: p.i, out: oldName, in: p.name, num: p.num, skin: p.skin, hair: p.hair, min: this.minute() });
+  };
+
+  // ---------- Schritt ----------
+  const step0 = M.step;
+  M.step = function () {
+    const r = step0.call(this);
+    if (this.state === 'halftime' || this.state === 'fulltime') return r;
+    const dt = C.DT || 1 / 60;
+    this.skillApply();
+    this.runupStep(dt);
+    if (this.mode !== 'training') this.subStep(dt);
+    for (const p of this.all) {
+      if (p.act) { p.actT += dt; if (p.actT >= p.actD) { p.act = ''; p.actT = 0; } }
+      if (p.fall > 0 && p.fallT < 0.02 && p.act !== 'bike') p.fdir = fallDir(this, p);
+    }
+    return r;
+  };
+
+  // ---------- Auswertung nach dem Spiel ----------
+  M.playerStats = function (ti) {
+    const T = this.teams[ti], out = {};
+    const note = rt => Math.round(clamp(6 + rt, 3, 10) * 10) / 10;
+    for (const g of T.gone) out[g.name] = { goals: g.goals, ast: g.ast, note: note(g.rt), mins: g.mins };
+    for (const p of T.players) { if (!p.name) continue; const won = T.score > this.teams[1 - ti].score ? 0.3 : T.score < this.teams[1 - ti].score ? -0.2 : 0; out[p.name] = { goals: p.goals, ast: p.ast, note: note(p.rt + won), mins: p.subIn ? 90 - (p.subMin || 70) : 90 }; }
+    return out;
+  };
+})();
 </script>
 <script>// Liga Sol 3D: Vereine, Kader, Saison, Tabelle (alle Vereine und Namen sind frei erfunden)
 var Liga = (function () {
@@ -1589,6 +1932,71 @@ var Liga = (function () {
     if (role === 'MF') return { pas: o + 0.08 + j(), dri: o + 0.02 + j(), def: o - 0.06 + j(), sho: o - 0.04 + j(), spd: o + j(), gk: 0.3 };
     return { sho: o + 0.08 + j(), spd: o + 0.05 + j(), dri: o + 0.04 + j(), pas: o - 0.05 + j(), def: o - 0.25 + j(), gk: 0.3 };
   }
+  // Zusätzliche Werte, starker Fuß, Eigenschaften, Spielrolle und Alter. Alles aus dem Namen abgeleitet, damit es stabil bleibt
+  const TRAITS = { kopfball: 'Kopfballungeheuer', freistoss: 'Freistoßexperte', elfer: 'Elfmeterkiller', ausdauer: 'Dauerläufer', joker: 'Joker', fernschuss: 'Distanzschütze', techniker: 'Techniker', abraeumer: 'Zweikampfmonster', spielmacher: 'Passgenie', torjaeger: 'Torjäger' };
+  const TAC = { anchor: 'Abräumer', libero: 'Aufbauspieler', playmaker: 'Spielmacher', b2b: 'Box-to-Box', winger: 'Flügelflitzer', target: 'Zielspieler', poacher: 'Knipser', keeper: 'Torhüter', stopper: 'Manndecker' };
+  function enrich(a, role, fz, o, seed) {
+    a.role = role;
+    const r = rng(seed ^ 0x9e3779b9), j = () => (r() - 0.5) * 0.1;
+    a.head = clamp01(role === 'GK' ? 0.4 + j() : role === 'FW' ? o + j() : role === 'DF' ? o + 0.02 + j() : o - 0.08 + j());
+    a.phy = clamp01(role === 'GK' ? 0.6 + j() : role === 'DF' ? o + 0.05 + j() : role === 'MF' ? o - 0.03 + j() : o + j());
+    a.ctl = clamp01(role === 'GK' ? 0.5 + j() : (a.dri + a.pas) / 2 + j() * 0.6);
+    a.rea = clamp01(role === 'GK' ? a.gk + j() * 0.6 : o - 0.05 + j());
+    a.foot = r() < 0.22 ? 'L' : 'R'; a.wf = Math.round((0.25 + r() * 0.6) * 100) / 100;
+    a.age = 18 + Math.floor(r() * 16);
+    // Eigenschaften: die zwei stärksten passenden, eine zufällige Note dazu
+    const c = [];
+    if (role === 'GK') { c.push(['elfer', a.gk + j()]); c.push(['ausdauer', 0.3 + j()]); }
+    else {
+      c.push(['kopfball', a.head]); c.push(['freistoss', Math.max(a.sho, a.pas) - 0.07 + j()]); c.push(['ausdauer', a.phy - 0.02 + j()]); c.push(['joker', r() < 0.14 ? o + 0.3 : 0]);
+      c.push(['fernschuss', a.sho - (role === 'DF' ? 0.15 : 0) + j()]); c.push(['techniker', a.dri + j()]); c.push(['abraeumer', a.def * 0.6 + a.phy * 0.4 - 0.05 + j()]); c.push(['spielmacher', a.pas - 0.05 + j() - (role === 'FW' ? 0.05 : 0)]); c.push(['torjaeger', a.sho + (role === 'FW' ? 0.04 : -0.2) + j()]);
+    }
+    c.sort((x, y) => y[1] - x[1]); a.traits = [c[0][0]]; if (c[1] && c[1][1] > o + 0.04) a.traits.push(c[1][0]);
+    // Spielrolle aus Position, Seite und Stärken
+    if (role === 'GK') a.tac = 'keeper';
+    else if (role === 'DF') a.tac = a.pas > a.def - 0.12 ? 'libero' : 'stopper';
+    else if (role === 'MF') a.tac = Math.abs(fz) > 0.6 && a.spd >= a.pas - 0.1 ? 'winger' : a.pas - a.def > 0.165 ? 'playmaker' : a.pas - a.def < 0.115 ? 'anchor' : 'b2b';
+    else a.tac = Math.abs(fz) > 0.55 ? 'winger' : a.head > a.dri - 0.04 ? 'target' : 'poacher';
+    return a;
+  }
+  function clamp01(v) { return Math.round(Math.min(0.97, Math.max(0.3, v)) * 100) / 100; }
+  // Werte des eigenen Teams: Entwicklung und Training als Zuschläge auf die Grundwerte
+  function applyDev(a, p) { if (p.dev) for (const k in p.dev) if (typeof a[k] === 'number') a[k] = clamp01(a[k] + p.dev[k]); if (p.form) a.form = p.form; if (p.age) a.age = p.age; return a; }
+  // Nach jedem Spieltag: Form aus der Note, Entwicklung nach Alter, Statistik, Teamchemie
+  const DEVK = ['spd', 'sho', 'pas', 'dri', 'def', 'head', 'phy', 'ctl', 'rea', 'gk'];
+  function addDev(p, k, v) { p.dev = p.dev || {}; const tot = Object.keys(p.dev).reduce((s, x) => s + Math.max(0, p.dev[x]), 0); if (v > 0 && tot >= 0.2) return 0; p.dev[k] = Math.round(Math.max(-0.15, Math.min(0.12, (p.dev[k] || 0) + v)) * 10000) / 10000; return v; }
+  function afterMatch(save, st) {
+    const t = save.team; if (!t) return; const sp = spec(t);
+    t.chem = Math.round(Math.min(0.95, (t.chem === undefined ? 0.6 : t.chem) + 0.04) * 100) / 100;
+    t.squad.forEach(function (p, i) {
+      const a = sp.players[i], s = st && st[p.name], note = s ? s.note : Math.round((6.1 + (Math.random() - 0.5) * 1.4) * 10) / 10;
+      if (!p.age) p.age = a.age;
+      p.sm = (p.sm || 0) + 1; p.sn = Math.round(((p.sn || 0) + note) * 10) / 10; p.sg = (p.sg || 0) + (s ? s.goals : 0); p.sa = (p.sa || 0) + (s ? s.ast : 0);
+      p.form = Math.round(Math.max(0.88, Math.min(1.12, (p.form || 1) * 0.6 + (0.94 + (note - 6) * 0.05) * 0.4)) * 1000) / 1000;
+      // junge Spieler werden besser, ältere bauen körperlich ab
+      const r = Math.random(), main = a.role === 'GK' ? 'gk' : ['sho', 'pas', 'dri', 'def'].sort((x, y) => a[y] - a[x])[0];
+      if (p.age <= 22) { addDev(p, main, 0.003 + r * 0.003); addDev(p, DEVK[Math.floor(Math.random() * 9)], 0.002); }
+      else if (p.age <= 28) { if (r < 0.5) addDev(p, main, 0.0015); }
+      else if (p.age >= 31) { addDev(p, 'spd', -0.002 - r * 0.002); addDev(p, 'phy', -0.0015); if (r < 0.4) addDev(p, main, 0.001); }   // Erfahrung hält die Technik
+    });
+  }
+  function seasonEnd(save) {
+    const t = save.team; if (!t) return; const sp = spec(t);
+    t.squad.forEach(function (p, i) { p.age = (p.age || sp.players[i].age) + 1; p.cg = (p.cg || 0) + (p.sg || 0); p.ca = (p.ca || 0) + (p.sa || 0); p.sm = 0; p.sn = 0; p.sg = 0; p.sa = 0; p.form = 1; });
+    save.train = null;
+  }
+  // Training: ein Wert steigt ein wenig, einmal pro Spieltag
+  function train(save, i, k, good) { const p = save.team && save.team.squad[i]; if (!p) return 0; const v = Math.min(0.012, 0.003 * good); return v > 0 ? addDev(p, k, v) : 0; }
+  // Ersatzbank: drei Spieler, aus dem Kader abgeleitet
+  function bench(team) {
+    const r = rng(hash((team.id || team.name) + '|bank')), o = (team.str || 76) / 100 - 0.1, out = [];
+    ['DF', 'MF', 'FW'].forEach(function (role, i) {
+      const used = {}; team.squad.forEach(p => { used[p.name] = 1; }); let name; do { name = FIRST[Math.floor(r() * FIRST.length)] + ' ' + LAST[Math.floor(r() * LAST.length)]; } while (used[name]);
+      const ovr = o + (r() - 0.5) * 0.08, a = attrs(role, ovr, hash(name + 'b' + i));
+      out.push(enrich(Object.assign({ name: name, num: [14, 16, 19][i], skin: Math.floor(r() * 4), hair: Math.floor(r() * 5), role: role }, a), role, 0, ovr, hash(name)));
+    });
+    return out;
+  }
   // Rückennummern prüfen: gültig und eindeutig
   function fixNumbers(team) {
     const seen = {};
@@ -1598,7 +2006,8 @@ var Liga = (function () {
   function spec(team) {
     const f = Fb.FORM[team.form];
     return { name: team.name, short: team.short, formation: team.form, kit: { c1: team.c1, c2: team.c2, pat: team.pat, shorts: team.shorts, socks: team.socks },
-      players: team.squad.map(function (p, i) { return Object.assign({ name: p.name, num: p.num, skin: p.skin, hair: p.hair }, attrs(f[i][0], p.ovr, hash(p.name + i))); }) };
+      players: team.squad.map(function (p, i) { const a = attrs(f[i][0], p.ovr, hash(p.name + i)); return applyDev(enrich(Object.assign({ name: p.name, num: p.num, skin: p.skin, hair: p.hair }, a), f[i][0], f[i][2], p.ovr, hash(p.name)), p); }),
+      bench: bench(team), chem: team.chem === undefined ? 0.6 : team.chem };
   }
   function newTeam() {
     const t = { id: 'me', name: 'Mein Team', short: 'MFC', c1: '#e63946', c2: '#ffffff', pat: 'uni', shorts: '#ffffff', socks: '#e63946', str: 76, form: '4-3-3' };
@@ -1644,7 +2053,7 @@ var Liga = (function () {
   function nextMatch(save) { const s = save.season; if (!s || s.day >= s.rounds.length) return null; const m = s.rounds[s.day].find(x => x[0] === 0 || x[1] === 0); return { home: m[0], away: m[1], opp: m[0] === 0 ? m[1] : m[0], isHome: m[0] === 0 }; }
 
   CLUBS.forEach(club);
-  return { CLUBS: CLUBS, ROLE_DE: ROLE_DE, spec: spec, newTeam: newTeam, reroll: reroll, fixNumbers: fixNumbers, newSeason: newSeason, teamAt: teamAt, playDay: playDay, table: table, nextMatch: nextMatch, simScore: simScore };
+  return { afterMatch: afterMatch, seasonEnd: seasonEnd, train: train, TRAITS: TRAITS, TAC: TAC, CLUBS: CLUBS, ROLE_DE: ROLE_DE, spec: spec, newTeam: newTeam, reroll: reroll, fixNumbers: fixNumbers, newSeason: newSeason, teamAt: teamAt, playDay: playDay, table: table, nextMatch: nextMatch, simScore: simScore };
 })();
 if (typeof module !== 'undefined') module.exports = Liga;
 </script>
@@ -2309,7 +2718,7 @@ var View = (function () {
     if (s.flagUp) { T.aRz = 2.72; T.fRz = 0.04; T.aRx = -0.22; wA = 1; }
     if (s.sit) { T.hipY = -0.4; T.tLz = 1.42; T.tRz = 1.42; T.sLz = -1.46; T.sRz = -1.46; T.tLx = 0.12; T.tRx = -0.12; T.aLz = 0.5; T.aRz = 0.5; T.fLz = 0.8; T.fRz = 0.8; T.aLx = 0.1; T.aRx = -0.1; T.hipP = -0.18 * s.sit; T.spP = -0.1 * s.sit; T.hdP = 0.12; wB = wA = wL = 1; }
     if (s.photo) { T.hipY = -0.58; T.tLz = 1.7; T.sLz = -2.2; T.tRz = 0.6; T.sRz = -1.9; T.ftR = 0.6; T.hipP = 0.05; T.spP = 0.12; T.aLz = 1.3; T.aRz = 1.3; T.fLz = 1.3; T.fRz = 1.3; T.aLx = -0.25; T.aRx = 0.25; T.hdP = 0.12; wB = wA = wL = 1; }   // Fotograf kniet und hält die Kamera vors Gesicht
-    if (env.thrower === s.i2) { T.aLz = 2.95; T.aRz = 2.95; T.fLz = 0.5; T.fRz = 0.5; T.hipP = 0.12; wB = wA = wL = 1; }
+    if (env.thrower === s.i2) { T.aLz = 2.95; T.aRz = 2.95; T.fLz = 0.5; T.fRz = 0.5; T.hipP = 0.12; wA = 1; if (sp < 0.5) wB = wL = 1; else { T.spP += 0.12; wB = 0.5; } }   // Einwurf: Ball über dem Kopf, im Anlauf laufen die Beine mit
     if (s.fooled > 0) { T.hipR = 0.24 * sgn; T.tLx = 0.42; T.tRx = -0.42; T.aLx = 0.85; T.aRx = -0.85; T.hipY = -0.09; T.sLz = -0.4; T.sRz = -0.4; T.tLz = 0.25; T.tRz = 0.25; rate = 22; wB = wA = wL = 1; }
     const tr = s.trick;
     if (tr) {
@@ -2321,12 +2730,18 @@ var View = (function () {
       else if (k === 'flick') { if (u < 0.6) { const w = Math.sin(u / 0.6 * Math.PI); T.sLz = -1.7 * w; T.sRz = -1.7 * w; T.tLz = -0.2 * w; T.tRz = -0.2 * w; T.hipP = -0.3 * w; T.hipY = 0.1 * w; } }
       else if (k === 'fake') { if (u < 0.5) { T.tRz = -0.7; T.sRz = -1.2; T.aLz = 0.8; T.aLx = 0.5; T.hipP = 0.06; } }
     }
-    if (s.kickT > 0 && (s.kickK === 'catch' || s.kickK === 'punch' || s.kickK === 'gkthrow' || s.kickK === 'gkroll')) {
+    if (s.kickT > 0 && (s.kickK === 'catch' || s.kickK === 'punch' || s.kickK === 'gkthrow' || s.kickK === 'gkroll' || s.kickK === 'gkpunt')) {
       // Torwart: Ball an die Brust ziehen, fausten, werfen oder rollen
       const K = s.kickK, u = clamp(1 - s.kickT / (K === 'catch' ? 0.4 : 0.32), 0, 1); rate = 30; wB = wA = wL = 1;
       if (K === 'catch') { const e = ease(u); T.aLz = 1.55 - 0.6 * e; T.aRz = 1.55 - 0.6 * e; T.fLz = 0.2 + 1.05 * e; T.fRz = 0.2 + 1.05 * e; T.aLx = -0.2; T.aRx = 0.2; T.spP = 0.18 * e; T.hdP = 0.2; T.hipP = 0.08 * e; }
       else if (K === 'punch') { const j = Math.sin(u * Math.PI); T.aLz = 2.0 + 0.5 * j; T.aRz = 2.0 + 0.5 * j; T.fLz = 0.9 - 0.85 * j; T.fRz = 0.9 - 0.85 * j; T.aLx = -0.15; T.aRx = 0.15; T.hipY = 0.18 * j; T.sLz = -0.4 * j; T.sRz = -0.4 * j; T.hdP = -0.15; }
       else if (K === 'gkthrow') { const w = u < 0.45 ? ease(u / 0.45) : 1 - ease((u - 0.45) / 0.55); T.aRz = 1.2 + 1.9 * w; T.aRx = -0.25 - 0.45 * w; T.fRz = 0.4; T.aLz = 1.2 - 0.6 * w; T.aLx = 0.35; T.tLz = 0.45 * (1 - w); T.sLz = -0.2; T.hipP = 0.12 * (1 - w); T.chT = 0.35 * w - 0.25 * (1 - w); }
+      else if (K === 'gkpunt') {   // Dropkick: Ball aus den Händen fallen lassen und volley treffen
+        const sw = Math.sin(Math.min(1, u * 1.2) * Math.PI * 0.8 + 0.2), drop = 1 - clamp(u * 2.5, 0, 1);
+        T.aLz = 0.6 + 0.8 * drop; T.aRz = 0.6 + 0.8 * drop; T.fLz = 0.15; T.fRz = 0.15; T.aLx = 0.25 + 0.7 * (1 - drop); T.aRx = -0.25 - 0.7 * (1 - drop);
+        T.tRz = -0.45 + 2.0 * sw; T.sRz = -(1 - sw) * 1.2; T.ftR = -0.6; T.tLz = -0.15; T.sLz = -0.3; T.hipP = 0.1 * sw; T.spP = -0.25 * sw; T.chT = -0.3 * sw; T.hipY = 0.04 * sw;
+        f.ftK = { t: 0, a: 1.0, m: 0 };
+      }
       else { const w = ease(u); T.hipY = -0.28; T.hipP = 0.45; T.spP = 0.2; T.tLz = 0.85; T.sLz = -1.25; T.tRz = 0.15; T.sRz = -0.9; T.aRz = -0.6 + 1.6 * w; T.fRz = 0.15; T.aLz = 0.4; T.aLx = 0.3; T.hdP = 0.15; }
     } else if (s.kickT > 0) {
       const u = 1 - s.kickT / 0.32, K = s.kickK, big = K === 'shot' || K === 'chip' || K === 'freekick' || K === 'penalty' || K === 'corner' || K === 'goalkick', amp = big ? 0.7 + 0.35 * (s.kickP || 0.5) : 0.45 + 0.3 * (s.kickP || 0.5);
@@ -2339,7 +2754,11 @@ var View = (function () {
         if (K === 'pass' || K === 'kickoff') { T.tRx = -0.5 * sw; T.ftR = 0.15; T.sRz *= 0.7; }   // Innenseite
         else if (K === 'chip') { T.hipP += 0.12; T.ftR = -0.75; T.sRz -= 0.2; }   // unter den Ball
         else if (big) { T.spP -= 0.16 * sw; T.ftR = -0.7; T.hdP += 0.12; }   // Spann, Knie über dem Ball
-        if (s.kickT > (f.lkt || 0) + 0.01 || f.kfoot === undefined) { const bl = -(env.bx - s.x) * Math.sin(s.face) + (env.bz - s.z) * Math.cos(s.face); f.kfoot = bl < -0.18 ? 1 : bl > 0.18 ? 0 : (f.left ? 1 : 0); }
+        // Ausholen je nach Schusskraft, danach schwingt das Bein durch
+        if (big) { const bs = (1 - clamp(u * 3.2, 0, 1)) * (0.25 + 0.55 * (s.kickP || 0.5)); T.tRz -= bs; T.sRz -= bs * 1.4; T.aLx += 0.3 * bs; }
+        if (s.act === 'volley') { const v = Math.sin(Math.min(1, u * 1.3) * Math.PI * 0.9 + 0.15); T.tRz = -0.3 + 1.95 * v; T.sRz = -(1 - v) * 0.9 - 0.05; T.ftR = -0.75; T.hipR = -0.42; T.hipY = 0.05; T.tLz = 0.1; T.sLz = -0.55; T.aLx = 1.15; T.aLz = 0.5; T.aRx = -0.75; T.aRz = 0.2; T.chT = -0.4 * v; T.spP = -0.1; }
+        else if (s.act === 'cross') { T.hipT -= 0.38 * sw; T.chT += 0.32 * sw; T.tRx = -0.35 * sw; T.sLz -= 0.35; T.tLz += 0.15; T.aLz = 1.25; T.aLx = 0.75; T.aRz = -0.5; T.spP -= 0.08; T.ftR = -0.5; }
+        if (s.kickT > (f.lkt || 0) + 0.01 || f.kfoot === undefined) { const bl = -(env.bx - s.x) * Math.sin(s.face) + (env.bz - s.z) * Math.cos(s.face); f.kfoot = s.kf !== undefined ? s.kf : bl < -0.18 ? 1 : bl > 0.18 ? 0 : (f.left ? 1 : 0); f.ftK = big || s.act === 'volley' || s.act === 'cross' ? { t: 0, a: amp, m: f.kfoot } : null; }
         if (f.kfoot) mirrorKick(T);
       }
     }
@@ -2365,6 +2784,22 @@ var View = (function () {
       const u = s.fallT / Math.max(0.1, s.fallT + s.fall), k = u < 0.3 ? ease(u / 0.3) : u < 0.72 ? 1 : 1 - ease((u - 0.72) / 0.28), up = u > 0.72 ? Math.sin((u - 0.72) / 0.28 * Math.PI) : 0;
       T.hipP = -1.45 * k; T.hipY = -0.79 * k; T.aLz = 2.4 * k; T.aRz = 2.15 * k; T.aLx = 0.3; T.aRx = -0.3; T.fLz = 0.5; T.fRz = 0.6; T.spP = 0.1 * k; T.hdP = 0.3 * k;
       T.tLz = 0.9 * up; T.tRz = 0.5 * up; T.sLz = -0.25 * k - 1.3 * up; T.sRz = -0.1 * k - 0.9 * up; T.ftL = -0.6 * k; T.ftR = -0.6 * k; rate = 20;
+      const fd = s.fdir || 0;
+      if (s.act === 'bike') {   // Seitfallzieher: nach hinten in die Luft, Scherenschlag über dem Kopf, auf dem Rücken landen
+        const v = clamp(s.actT / 0.75, 0, 1), air = Math.sin(v * Math.PI), sc = clamp((v - 0.15) / 0.45, 0, 1);
+        T.hipP = 1.45 * ease(Math.min(1, v * 1.6)); T.hipY = v < 0.75 ? 0.32 * air : -0.79 * k; T.spP = 0.25; T.hdP = -0.35;
+        T.tRz = 0.3 + 2.1 * Math.sin(sc * Math.PI * 0.9); T.sRz = -0.2; T.ftR = -0.6; T.tLz = 1.3 - 1.1 * sc; T.sLz = -0.8 * sc; T.aLx = 1.25; T.aRx = -1.25; T.aLz = 0.4; T.aRz = 0.4; T.fLz = 0.3; T.fRz = 0.3; rate = 30;
+        if (f.kfoot) mirrorKick(T);
+      } else if (fd === 1 || fd === -1) {   // von der Seite getroffen: seitlich fallen, eine Hand fängt ab
+        T.hipP = -0.35 * k; T.hipR = fd * 1.3 * k; T.hipY = -0.75 * k; T.spP = 0.05;
+        if (fd > 0) { T.aRz = 1.4 * k; T.aRx = -0.9 * k; T.aLz = 0.6 * k; } else { T.aLz = 1.4 * k; T.aLx = 0.9 * k; T.aRz = 0.6 * k; }
+        T.tLx = 0.25 * k * fd; T.tRx = 0.25 * k * fd; T.sLz = -0.6 * k - 1.2 * up; T.sRz = -0.3 * k - 0.9 * up;
+      } else if (fd === 2) {   // von vorn: nach hinten fallen, Arme stützen ab
+        T.hipP = 1.25 * k; T.hipY = -0.8 * k; T.spP = 0.15 * k; T.hdP = -0.3 * k; T.aLz = -0.55 * k; T.aRz = -0.55 * k; T.aLx = 0.45; T.aRx = -0.45; T.fLz = 0.2; T.fRz = 0.2;
+        T.tLz = 0.8 * k + 0.6 * up; T.tRz = 0.5 * k + 0.4 * up; T.sLz = -0.9 * k - 1.1 * up; T.sRz = -0.4 * k - 0.8 * up;
+      } else if (fd === 3) {   // im vollen Lauf: nach vorn fallen und über die Schulter abrollen
+        const roll = u > 0.22 && u < 0.62 ? Math.sin((u - 0.22) / 0.4 * Math.PI) : 0; T.hipR = 1.25 * roll * sgn; T.hipP = -1.45 * k + 0.5 * roll; T.tLz += 0.9 * roll; T.tRz += 0.9 * roll; T.sLz -= 1.2 * roll; T.sRz -= 1.2 * roll; T.aLz = 1.6 * k; T.aRz = 1.2 * k;
+      }
     }
     if (s.slide > 0) {
       wB = wA = wL = 1;
@@ -2410,6 +2845,84 @@ var View = (function () {
       if (f.seed < 0.3) { T.aLz = 2.7; T.aRz = 2.7; T.fLz = 2.25; T.fRz = 2.25; T.aLx = 0.55; T.aRx = -0.55; T.hdP = -0.25; T.hdY = 0.45 * Math.sin(env.time * 5.5) * Math.max(0, Math.sin(env.time * 0.7)); }
       else { T.hipY = -0.42; T.tLz = 1.2; T.tRz = 1.2; T.sLz = -1.6; T.sRz = -1.6; T.hipP = -0.3; T.spP = -0.2; T.hdP = 0.55; T.aLz = 0.7; T.aRz = 0.7; T.fLz = 0.6; T.fRz = 0.6; }
       wB = wA = wL = 1; rate = 10; want = '';
+    }
+    // ---------- Bewegungen aus der Spiellogik und neue Laufbewegungen ----------
+    const ac = s.act || '', au = s.actD > 0 ? clamp(s.actT / s.actD, 0, 1) : 0, aj = Math.sin(au * Math.PI), lying = s.dive > 0 || s.slide > 0 || s.fall > 0 || s.stun > 0 || s.getup > 0;
+    const strong = s.foot === 'L' ? 1 : 0;
+    // 1 und 2 Dribbeln: sichtbare Ballkontakte im Laufrhythmus, beim Tempodribbling seltener und länger
+    if (s.has && !s.hands && !f.gk && !lying && !tr && !(s.kickT > 0) && sp > 1.1) {
+      if (f.lgp !== undefined && f.gp < f.lgp - 0.5) f.gc = (f.gc || 0) + 1;
+      const tempo = sp > 6.2, every = tempo ? 2 : 1, cyc = ((f.gc || 0) % every + f.gp) / every;
+      const hitAt = strong ? 0.25 : 0.75, ph2 = ((f.gp - hitAt + 1) % 1), win = ph2 < 0.2 && ((f.gc || 0) % every === 0) ? Math.sin(ph2 / 0.2 * Math.PI) : 0;
+      if (win > 0) { const tz = 0.28 * win, kz = 0.35 * win; if (strong) { T.tLz += tz; T.sLz += kz; T.ftL = 0.3 * win; T.tLx = 0.25 * win; } else { T.tRz += tz; T.sRz += kz; T.ftR = 0.3 * win; T.tRx = -0.25 * win; } wL = Math.max(wL, 0.6 * win); }
+      let tu = ((f.gp - hitAt + 1) % 1 + ((f.gc || 0) % every)) / every; f.tu = tu; f.tL = tempo ? 1.15 : 0.32;
+      if (cyc < 0) f.tu = 0;
+    } else { f.tL = 0; }
+    f.lgp = f.gp;
+    // 3 Enge Kurven mit dem Ball: mit der Sohle zurückziehen oder mit dem Außenrist mitnehmen
+    if (s.has && !lying && !tr && !(s.kickT > 0) && !f.gk && sp < 4.5 && wt > 2.2) {
+      const k2 = clamp((wt - 2.2) / 2, 0, 1), outside = (dF > 0) === !strong;
+      if (outside) { if (strong) { T.tLx = 0.55; T.tLz = 0.35; T.sLz = -0.35; T.ftL = 0.2; } else { T.tRx = -0.55; T.tRz = 0.35; T.sRz = -0.35; T.ftR = 0.2; } }
+      else { if (strong) { T.tLz = 0.5; T.sLz = -0.65; T.ftL = 0.6; } else { T.tRz = 0.5; T.sRz = -0.65; T.ftR = 0.6; } T.hipP += 0.08; }
+      T.sLz -= 0.2; T.sRz -= 0.2; T.hipY -= 0.05; T.aLx = 0.55; T.aRx = -0.55; wL = Math.max(wL, 0.85 * k2); wA = Math.max(wA, 0.5 * k2);
+    }
+    // 4 Schulterblick, kurz bevor der Pass ankommt
+    if (s.pt && !f.ppt) f.sc = 0; f.ppt = s.pt;
+    if (f.sc !== undefined && f.sc < 0.5 && !lying) { f.sc += dt; const u2 = clamp(f.sc / 0.5, 0, 1); T.hdY = sgn * 1.25 * Math.sin(u2 * Math.PI); T.chT += 0.15 * sgn * Math.sin(u2 * Math.PI); }
+    // 5 Laufweg anzeigen: beim Sprint in die Tiefe zeigt der Mitspieler mit dem Arm nach vorn
+    if (free && !s.has && env.owner >= 0 && env.ownerT === s.t && sp > 4.6 && !f.gk && (s.vx * (s.dirA || 1)) > 3.6 && f.seed > 0.3) {
+      const k2 = clamp((sp - 4.6) / 1.5, 0, 1); T.aRz = 2.15; T.aRx = -0.12; T.fRz = 0.12; wA = Math.max(wA, 0.85 * k2);
+    }
+    // 6 Ausschwingen nach dem Schuss
+    if (f.ftK && !(s.kickT > 0)) {
+      f.ftK.t += dt; const u2 = f.ftK.t / 0.38;
+      if (u2 >= 1 || lying) f.ftK = null;
+      else if (!s.cele) { const e = 1 - ease(u2); T.tRz = 1.15 * f.ftK.a * e; T.sRz = -0.1 - 0.4 * (1 - e); T.ftR = -0.4 * e; T.tLz = -0.1; T.sLz = -0.3; T.spP = -0.14 * e; T.aLx = 0.8 * e + 0.1; T.aRx = -0.6 * e - 0.1; T.aLz = 0.5 * e; if (f.ftK.m) mirrorKick(T); wB = Math.max(wB, 0.7 * e); wA = Math.max(wA, 0.7 * e); wL = Math.max(wL, e); rate = Math.max(rate, 26); }
+    }
+    // 9 und 10: Elfmeter und Freistoß, Ritual vor dem Anlauf
+    if (ac === 'penwait' || ac === 'fkwait') {
+      const br = Math.sin(env.time * 1.5 + f.seed * 5);
+      T.aLz = 0.12; T.aRz = 0.12; T.aLx = 0.8; T.aRx = -0.8; T.fLz = 1.95; T.fRz = 1.95; T.spP = 0.04 * br; T.chP = 0.03 * br; T.hipR = 0.03 * Math.sin(env.time * 0.8);
+      if (ac === 'penwait' && Math.sin(env.time * 0.9 + f.seed * 3) > 0.4) T.hdP = 0.12;   // Blick zum Torwart, dann kurz auf den Ball
+      wA = 1; wB = Math.max(wB, 0.6); rate = 10;
+    } else if (ac === 'place') {   // Ball hinlegen und zurechtrücken
+      T.hipY = -0.45; T.tLz = 1.35; T.sLz = -1.9; T.tRz = 0.35; T.sRz = -1.2; T.ftR = 0.5; T.hipP = -0.45; T.spP = -0.3; T.hdP = 0.4; T.aLz = 1.0; T.aRz = 1.0; T.fLz = 0.25; T.fRz = 0.25; T.aLx = -0.1; T.aRx = 0.1; wB = wA = wL = 1; rate = 12;
+    } else if (ac === 'penrun' && sp < 0.4) { T.hipY -= 0.04; T.hipP -= 0.08; T.hdP = -0.05; T.aLx = 0.35; T.aRx = -0.35; wB = Math.max(wB, 0.6); wA = Math.max(wA, 0.6); }   // Zögern: kurz stehen, den Torwart lesen
+    // 11 Stehendes Tackling: Bein zur Seite ausstrecken und den Ball wegspitzeln
+    if (ac === 'stkl' && !lying) {
+      const L = nr && (-nr.dx * Math.sin(s.face) + nr.dz * Math.cos(s.face)) < 0;
+      T.tRz = 0.95 * aj; T.tRx = -0.55 * aj; T.sRz = -0.15; T.ftR = 0.3 * aj; T.tLz = 0.25; T.sLz = -0.6; T.hipY = -0.11 * aj; T.hipP = -0.15 * aj; T.aLx = 0.75; T.aRx = -0.5; T.hipR = -0.12 * aj;
+      if (L) mirrorKick(T); wB = wL = wA = Math.max(0.8, wL); rate = 28;
+    }
+    // 12 Abfangen im Lauf: großer Ausfallschritt zum Ball
+    if (ac === 'lunge' && !lying) {
+      T.tLz = 1.15 * aj; T.sLz = -0.25 * aj; T.ftL = 0.3 * aj; T.tRz = -0.65 * aj; T.sRz = -0.7 * aj; T.hipY = -0.24 * aj; T.hipP = -0.2 * aj; T.aLx = 0.95 * aj; T.aRx = -0.7 * aj; T.aRz = 0.4 * aj;
+      if (f.seed > 0.5) mirrorKick(T); wB = wL = Math.max(wL, 0.9 * aj + 0.1); wA = Math.max(wA, 0.8 * aj); rate = 26;
+    }
+    // 13 Rückwärtslaufen beim Verteidigen: tief, Knie gebeugt, Arme zur Balance
+    if (free && !s.has && env.poss !== s.t && env.poss >= 0 && f.back < 0 && sp > 0.8 && sp < 5.5 && dBall < 16 && !f.gk) {
+      const k2 = clamp((16 - dBall) / 8, 0, 1); T.sLz -= 0.38; T.sRz -= 0.38; T.tLz += 0.22; T.tRz += 0.22; T.hipY -= 0.08; T.hipP -= 0.14; T.aLx = 0.4; T.aRx = -0.4; T.aLz += 0.15; T.aRz += 0.15; wB = Math.max(wB, 0.7 * k2); wL = Math.max(wL, 0.55 * k2); wA = Math.max(wA, 0.5 * k2);
+    }
+    // 15 Torwart: Grundstellung mit Tippelschritten, wenn der Ball näher kommt
+    if (f.gk && !s.hands && !(s.dive > 0) && !lying && dBall < 30 && sp < 1.6 && env.poss !== s.t && !(s.kickT > 0)) {
+      const st2 = Math.sin(env.time * 10 + f.seed * 6), k2 = clamp((30 - dBall) / 10, 0, 1);
+      T.tLz += 0.13 * Math.max(0, st2) * k2; T.sLz -= 0.26 * Math.max(0, st2) * k2; T.tRz += 0.13 * Math.max(0, -st2) * k2; T.sRz -= 0.26 * Math.max(0, -st2) * k2; T.ftL -= 0.25 * k2; T.ftR -= 0.25 * k2; T.hipY += 0.012 * Math.abs(st2) * k2; wL = Math.max(wL, 0.9 * k2);
+    }
+    // 17 Torwart fängt hohe Flanken im Sprung, ein Knie zum Schutz nach oben
+    if (ac === 'claim') {
+      const j = Math.sin(clamp(au / 0.6, 0, 1) * Math.PI), pull = clamp((au - 0.45) / 0.4, 0, 1);
+      T.hipY = 0.42 * j; T.tLz = 1.5 * j; T.sLz = -1.7 * j; T.ftL = 0.3 * j; T.tRz = 0.1; T.sRz = -0.3 * j; T.aLz = 2.65 - 1.6 * pull; T.aRz = 2.65 - 1.6 * pull; T.fLz = 0.35 + 0.9 * pull; T.fRz = 0.35 + 0.9 * pull; T.aLx = -0.15; T.aRx = 0.15; T.hdP = -0.3 * (1 - pull);
+      wB = wA = wL = 1; rate = 30;
+    }
+    // 19 Reaktionen: Hände vors Gesicht, Beifall für den Mitspieler, abklatschen, mit dem Schiedsrichter diskutieren
+    if (!lying && !s.cele && !(s.kickT > 0) && !s.hands) {
+      if (ac === 'miss') { const late = au > 0.45; T.aLz = 2.55; T.aRz = 2.55; T.fLz = late ? 2.55 : 2.25; T.fRz = late ? 2.55 : 2.25; T.aLx = late ? 0.25 : 0.55; T.aRx = late ? -0.25 : -0.55; T.hdP = late ? 0.35 : -0.35; T.spP = late ? 0.12 : -0.08; wA = 1; wB = Math.max(wB, 0.55); rate = 14; }
+      else if (ac === 'clap') { const c2 = Math.max(0, Math.sin(env.time * 15)); T.aLz = 0.7; T.aRz = 0.7; T.fLz = 1.45; T.fRz = 1.45; T.aLx = -0.05 + 0.3 * c2; T.aRx = 0.05 - 0.3 * c2; wA = 1; rate = 22; }
+      else if (ac === 'five') { T.aRz = 2.85; T.aRx = -0.25; T.fRz = 0.25; T.aLz = 0.4; wA = 1; rate = 18; }
+      else if (ac === 'argue') { const p2 = 0.5 + 0.5 * Math.sin(env.time * 4); T.aLz = 0.75; T.aRz = 0.75; T.aLx = 0.85 + 0.25 * p2; T.aRx = -0.85 - 0.25 * p2; T.fLz = 0.9; T.fRz = 0.9; T.hdY = 0.35 * Math.sin(env.time * 5.5); T.spP -= 0.06; wA = 1; wB = Math.max(wB, 0.4); rate = 14; }
+      // 20 Auswechslung: beim Hinausgehen Beifall über dem Kopf für die Fans, der Neue klatscht beim Reinlaufen in die Hände
+      else if (ac === 'subout') { const c2 = Math.max(0, Math.sin(env.time * 9)); T.aLz = 2.45; T.aRz = 2.45; T.fLz = 0.75; T.fRz = 0.75; T.aLx = -0.05 + 0.3 * c2; T.aRx = 0.05 - 0.3 * c2; T.spP -= 0.05; wA = 1; rate = 16; }
+      else if (ac === 'subin' && au < 0.6) { const c2 = Math.max(0, Math.sin(env.time * 14)); T.aLz = 1.1; T.aRz = 1.1; T.fLz = 1.3; T.fRz = 1.3; T.aLx = 0.3 * c2; T.aRx = -0.3 * c2; wA = 1; }
     }
     // 4 Blick: die Augen schauen dorthin, wohin der Kopf nicht mehr dreht
     if (f.km.HU.uGaze) f.km.HU.uGaze.value.x += (clamp(clamp(-da, -1.6, 1.6) * clamp((dBall - 0.7) / 3.5, 0, 1) * 0.8 - f.cur.hdY, -1, 1) - f.km.HU.uGaze.value.x) * Math.min(1, dt * 8);
@@ -2893,7 +3406,7 @@ var View = (function () {
   }
 
   // ---------- Zustand pro Bild: live aus dem Spiel oder aus der Aufzeichnung (Zeitlupe) ----------
-  const NUMF = ['x', 'z', 'vx', 'vz', 'face', 'kickT', 'kickP', 'dive', 'diveDir', 'stun', 'slide', 'slideT', 'fall', 'fallT', 'getup', 'headT', 'fooled', 'diveY', 'energy'];
+  const NUMF = ['x', 'z', 'vx', 'vz', 'face', 'kickT', 'kickP', 'dive', 'diveDir', 'stun', 'slide', 'slideT', 'fall', 'fallT', 'getup', 'headT', 'fooled', 'diveY', 'energy', 'actT', 'actD', 'kf', 'fdir'];
   const REC_N = 430;
   let rec = null, live = null, mixF = null, rp = null;
   function newFrame(n) { const pl = []; for (let i = 0; i < n; i++) pl.push({ trick: null, tr: { k: '', t: 0, dur: 1, side: 1 } }); const ac = []; for (let i = 0; i < 3; i++) ac.push({ x: 0, z: 0, vx: 0, vz: 0, face: 0, card: '', flagUp: false }); return { pl: pl, ac: ac, ball: { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0 }, thrower: -1, scorer: -1, poss: 0, charge: 0, ctrl: -1 }; }
@@ -2901,12 +3414,12 @@ var View = (function () {
     const A = m.all, b = m.ball, rs = m.rs, dead = !!rs && !rs.kicked;
     for (let i = 0; i < A.length; i++) {
       const p = A[i], s = fr.pl[i]; for (let k = 0; k < NUMF.length; k++) s[NUMF[k]] = p[NUMF[k]];
-      s.diveHigh = p.diveHigh; s.set = p.role === 'GK' && p.saveT > 0; s.cele = p.cele; s.hands = p.hands; s.off = p.off; s.wall = !!p.wall && dead; s.kickK = p.kickK; s.t = p.t; s.ctrl = !!p.ctrl && m.human >= 0; s.has = b.owner === p; s.i2 = i;
+      s.diveHigh = p.diveHigh; s.set = p.role === 'GK' && p.saveT > 0; s.cele = p.cele; s.hands = p.hands; s.off = p.off; s.wall = !!p.wall && dead; s.kickK = p.kickK; s.t = p.t; s.ctrl = !!p.ctrl && m.human >= 0; s.has = b.owner === p; s.i2 = i; s.act = p.act || ''; s.foot = p.foot; s.pt = m.passTarget === p && !b.owner; s.dirA = m.teams[p.t] ? m.teams[p.t].dir : 1;
       if (p.trick) { const t = s.tr; t.k = p.trick.k; t.t = p.trick.t; t.dur = p.trick.dur; t.side = p.trick.side; s.trick = t; } else s.trick = null;
     }
     const fb = fr.ball; fb.x = b.x; fb.y = b.y; fb.z = b.z; fb.vx = b.vx; fb.vy = b.vy; fb.vz = b.vz;
     fr.thrower = dead && rs.type === 'throwin' && rs.taker ? A.indexOf(rs.taker) : -1;
-    fr.scorer = m.state === 'goal' && m.scorer ? A.indexOf(m.scorer) : -1; fr.poss = m.poss;
+    fr.scorer = m.state === 'goal' && m.scorer ? A.indexOf(m.scorer) : -1; fr.poss = m.poss; fr.owner = b.owner ? A.indexOf(b.owner) : -1;
     fr.charge = m.charging && m.chargeCtx === 'shoot' && !m.aim ? m.power : 0; fr.ctrl = m.ctrl && m.human >= 0 && !m.ctrl.off ? A.indexOf(m.ctrl) : -1;
     for (let i = 0; i < 3 && i < acts.length; i++) { const o = fr.ac[i], s = acts[i].s; o.x = s.x; o.z = s.z; o.vx = s.vx; o.vz = s.vz; o.face = s.face; o.card = s.card; o.flagUp = s.flagUp; }
   }
@@ -2918,7 +3431,7 @@ var View = (function () {
     }
     for (let i = 0; i < 3; i++) { const a = A.ac[i], b = Bf.ac[i], o = out.ac[i]; o.x = a.x + (b.x - a.x) * f; o.z = a.z + (b.z - a.z) * f; o.face = lerpAng(a.face, b.face, f); o.vx = a.vx; o.vz = a.vz; o.card = a.card; o.flagUp = a.flagUp; }
     for (const k of ['x', 'y', 'z']) out.ball[k] = A.ball[k] + (Bf.ball[k] - A.ball[k]) * f;
-    out.ball.vx = A.ball.vx; out.ball.vy = A.ball.vy; out.ball.vz = A.ball.vz; out.thrower = A.thrower; out.scorer = A.scorer; out.poss = A.poss; out.charge = A.charge; out.ctrl = -1;
+    out.ball.vx = A.ball.vx; out.ball.vy = A.ball.vy; out.ball.vz = A.ball.vz; out.thrower = A.thrower; out.owner = A.owner; out.scorer = A.scorer; out.poss = A.poss; out.charge = A.charge; out.ctrl = -1;
   }
   function record(m) { if (!rec || m !== match) return; stepActors(m, 1 / 60); stepDirector(m); capture(m, rec.fr[rec.n % REC_N]); rec.n++; }
   function replayStart(o) {
@@ -2992,6 +3505,13 @@ var View = (function () {
     if (o.gfx !== undefined) { const lv = { auto: 3, high: 3, mid: 2, low: 0 }[o.gfx]; Q.auto = o.gfx === 'auto'; if (lv !== undefined && lv !== Q.level) { Q.level = lv; if (renderer) applyQuality(); } }
   }
   function clearFigs() { figs.forEach(disposeFig); figs = []; }
+  // Auswechslung: Figur mit neuem Aussehen bauen, ein Ersatzspieler verschwindet von der Bank
+  function swapPlayer(i) {
+    if (!match || !figs[i] || !match._K) return;
+    const p = match.all[i], g = p.role === 'GK', old = figs[i], K = match._K, f = figure(g ? K.gk[p.t] : K.out[p.t], p, g);
+    f.km.U.uFx.value.y = AMB.rain ? 1 : 0; scene.add(f.root); disposeFig(old); figs[i] = f;
+    const a = acts.find(x => x.role === 'sub' && x.team === p.t && x.f.root.visible); if (a) a.f.root.visible = false;
+  }
   function kitsFor(m) {
     const k0 = Object.assign({ short: m.teams[0].short }, m.teams[0].spec.kit), k1 = Object.assign({ short: m.teams[1].short }, m.teams[1].spec.kit);
     if (cdist(k0.c1, k1.c1) < 0.5) { const t = k1.c1; k1.c1 = k1.c2; k1.c2 = t; if (cdist(k0.c1, k1.c1) < 0.5) k1.c1 = lum(k0.c1) > 0.5 ? '#20242c' : '#f2f2f2'; k1.socks = k1.c1; if (cdist(k1.shorts, k1.c1) < 0.2 && cdist(k1.shorts, k0.shorts) < 0.3) k1.shorts = k1.c2; }
@@ -3003,7 +3523,7 @@ var View = (function () {
     clearFigs(); match = m; rp = null; if (preview) { disposeFig(preview); preview = null; }
     cam.snap = true; cam.hold = 0; cam.wasAim = false; rec = null; live = null; shot = null; lastRs = null; lastState = m ? m.state : '';
     if (!m) { disposeActs(); if (bench) bench.visible = false; return; }
-    const K = kitsFor(m);
+    const K = kitsFor(m); m._K = K;
     for (const T of m.teams) { let best = null, bv = -1; for (const p of T.players) { p.cap = false; if (p.role === 'GK') continue; const v = (p.sho || 0) + (p.pas || 0) + (p.def || 0) + (p.dri || 0); if (v > bv) { bv = v; best = p; } } if (best) best.cap = true; }
     for (const p of m.all) { const g = p.role === 'GK', f = figure(g ? K.gk[p.t] : K.out[p.t], p, g); scene.add(f.root); figs.push(f); }
     crowdSet(K.out[0], K.out[1], m.drill ? 0.22 : 0.96); setFlagColors(hexOf(K.out[0].c1), hexOf(K.out[0].c2), hexOf(K.out[1].c1), hexOf(K.out[1].c2));
@@ -3055,7 +3575,7 @@ var View = (function () {
         else { const i0 = Math.floor(rp.pos); mixFrames(rec.fr[i0 % REC_N], rec.fr[(i0 + 1) % REC_N], rp.pos - i0, mixF); st = mixF; }
       }
       if (!st) { capture(match, live); st = live; }
-      const b = st.ball, env = { time: time, bx: b.x, bz: b.z, poss: st.poss, charge: st.charge, thrower: st.thrower, scorer: st.scorer, scoreT: st.scorer >= 0 ? st.pl[st.scorer].t : -1, calm: !rp && match.state !== 'play', snap: false, goalN: match.teams[0].score + match.teams[1].score };
+      const b = st.ball, env = { time: time, bx: b.x, bz: b.z, poss: st.poss, charge: st.charge, thrower: st.thrower, scorer: st.scorer, scoreT: st.scorer >= 0 ? st.pl[st.scorer].t : -1, calm: !rp && match.state !== 'play', snap: false, goalN: match.teams[0].score + match.teams[1].score, owner: st.owner === undefined ? -1 : st.owner, ownerT: st.owner >= 0 ? st.pl[st.owner].t : -1 };
       // nächster Gegner je Spieler (für Zweikampf und Kopfballduell)
       for (let i = 0; i < figs.length; i++) {
         const s = st.pl[i], f = figs[i]; if (s.off) continue; let bd = 99, bj = -1;
@@ -3093,6 +3613,7 @@ var View = (function () {
       }
       let bx = b.x, by = b.y + 0.04, bz = b.z;
       if (st.thrower >= 0) { const t = st.pl[st.thrower]; bx = t.x; by = 2.18; bz = t.z; }
+      else if (st.owner >= 0 && figs[st.owner] && figs[st.owner].tL) { const o = st.pl[st.owner], fo = figs[st.owner], e = fo.tL * Math.sin(clamp(fo.tu || 0, 0, 1) * Math.PI); bx += Math.cos(o.face) * e; bz += Math.sin(o.face) * e; }   // Dribbling: der Ball springt nach jedem Kontakt etwas vor
       ball.visible = true; ball.position.set(bx, by, bz);
       const sp = Math.hypot(b.vx, b.vz); if (sp > 0.2) { _ax.set(b.vz, 0, -b.vx).normalize(); _q.setFromAxisAngle(_ax, sp * sdt / 0.15); ball.quaternion.premultiply(_q); }
       const bk = clamp(0.5 - by * 0.07, 0.16, 0.5); _m.position.set(bx, 0.013, bz); _m.scale.set(bk, 1, bk); _m.updateMatrix(); blobs.setMatrixAt(nb++, _m.matrix);
@@ -3199,7 +3720,7 @@ var View = (function () {
     for (const g of glows) g.material.opacity = amb.glow;
   }
   function project(x, y, z) { const v = new THREE.Vector3(x, y, z).project(camera); return [(v.x + 1) / 2 * window.innerWidth, (1 - v.y) / 2 * window.innerHeight, v.z < 1]; }
-  return { init: init, setMatch: setMatch, setPreview: setPreview, frame: frame, project: project, cut: function () { cam.snap = true; }, record: record, replay: replayStart, replayStop: replayStop, replaying: function () { return !!rp; },
+  return { init: init, setMatch: setMatch, swapPlayer: swapPlayer, setPreview: setPreview, frame: frame, project: project, cut: function () { cam.snap = true; }, record: record, replay: replayStart, replayStop: replayStop, replaying: function () { return !!rp; },
     setOptions: setOptions, stats: function () { return { fps: Math.round(Q.fps), cost: Math.round(Q.cost || 0), level: Q.level, post: post.on, auto: Q.auto, pr: renderer.getPixelRatio(), size: post.size ? post.size[0] + 'x' + post.size[1] : '' }; }, debugCam: function (a) { dbg = a; cam.snap = true; }, figs: function () { return figs; }, preview: function () { return preview; },
     dbg: function () { return { camera: camera, scene: scene, renderer: renderer, CD: CD, cam: cam, amb: amb, wear: wear, led: led }; }, setAmbience: setAmbience, ambience: ambienceNow, acts: function () { return acts; }, shot: function (s) { if (s !== undefined) shot = s; return shot; }, directing: function () { return !!(shot && shot.on && shot.kind !== 'intro' && shot.kind !== 'orbit') || !!rp; }, fx: fx, ready: function () { return RB.ok && RB.loaded >= RB.want; } };
 })();
@@ -3491,6 +4012,90 @@ var I18N = {
   "Pass": ["Pass", "Pase", "Passe"],
   "Schuss": ["Shoot", "Tiro", "Tir"],
   "Sprint": ["Sprint", "Sprint", "Sprint"],
+  // Spieler, Fähigkeiten, Kader, Training, Wechsel
+  'Torhüter': ['Goalkeeper', 'Portero', 'Gardien de but'],
+  'Manndecker': ['Stopper', 'Marcador', 'Stoppeur'],
+  'verteidigt eng am Gegner': ['marks opponents tightly', 'marca muy encima del rival', 'marque l’adversaire de près'],
+  'Linksfuß': ['Left-footed', 'Zurdo', 'Gaucher'],
+  'Rechtsfuß': ['Right-footed', 'Diestro', 'Droitier'],
+  'Wechsel: {0} kommt für {1}': ['Substitution: {0} on for {1}', 'Cambio: entra {0} por {1}', 'Changement : {0} remplace {1}'],
+  'Spielerkarte': ['Player card', 'Ficha del jugador', 'Fiche joueur'],
+  'Teamchemie: {0} %': ['Team chemistry: {0} %', 'Química del equipo: {0} %', 'Cohésion : {0} %'],
+  'Training für diesen Spieltag erledigt': ['Training done for this matchday', 'Entrenamiento de esta jornada hecho', 'Entraînement de cette journée terminé'],
+  '{0} Jahre': ['{0} years', '{0} años', '{0} ans'],
+  'schwacher Fuß': ['weak foot', 'pie malo', 'mauvais pied'],
+  'Form': ['Form', 'Forma', 'Forme'],
+  'Werte': ['Attributes', 'Atributos', 'Attributs'],
+  'Besondere Eigenschaften': ['Special traits', 'Rasgos especiales', 'Traits spéciaux'],
+  'Spielrolle': ['Role', 'Rol', 'Rôle'],
+  'Diese Saison': ['This season', 'Esta temporada', 'Cette saison'],
+  '{0} Spiele': ['{0} matches', '{0} partidos', '{0} matchs'],
+  '{0} Tore': ['{0} goals', '{0} goles', '{0} buts'],
+  '{0} Vorlagen': ['{0} assists', '{0} asistencias', '{0} passes décisives'],
+  'Ø Note': ['Avg rating', 'Nota media', 'Note moy.'],
+  'Schließen': ['Close', 'Cerrar', 'Fermer'],
+  'Tippe auf einen Spieler für seine Karte': ['Tap a player to see his card', 'Toca un jugador para ver su ficha', 'Touche un joueur pour voir sa fiche'],
+  'Name': ['Name', 'Nombre', 'Nom'],
+  'Position': ['Position', 'Posición', 'Poste'],
+  'Vorl.': ['Ast', 'Asis', 'PD'],
+  'Note': ['Rating', 'Nota', 'Note'],
+  'Für diesen Spieltag ist das Training erledigt. Nach dem nächsten Spiel geht es weiter.': ['Training for this matchday is done. You can train again after the next match.', 'El entrenamiento de esta jornada ya está hecho. Después del próximo partido puedes volver a entrenar.', 'L’entraînement de cette journée est fait. Tu pourras t’entraîner après le prochain match.'],
+  'Einmal pro Spieltag. Jeder Treffer im Training bringt dem Spieler ein kleines Plus. Es gibt nichts zu kaufen.': ['Once per matchday. Every success in training gives the player a small boost. There is nothing to buy.', 'Una vez por jornada. Cada acierto en el entrenamiento da al jugador una pequeña mejora. No hay nada que comprar.', 'Une fois par journée. Chaque réussite à l’entraînement donne un petit bonus au joueur. Il n’y a rien à acheter.'],
+  'Schwerpunkt': ['Focus', 'Enfoque', 'Objectif'],
+  'Training beendet': ['Training finished', 'Entrenamiento terminado', 'Entraînement terminé'],
+  '{0}: {1} +{2}': ['{0}: {1} +{2}', '{0}: {1} +{2}', '{0} : {1} +{2}'],
+  'Diesmal kein Treffer, beim nächsten Mal klappt es.': ['No success this time, next time it will work.', 'Esta vez no hubo acierto, la próxima saldrá.', 'Pas de réussite cette fois, ça marchera la prochaine fois.'],
+  'Tempo': ['Pace', 'Velocidad', 'Vitesse'],
+  'Passen': ['Passing', 'Pase', 'Passe'],
+  'Dribbling': ['Dribbling', 'Regate', 'Dribble'],
+  'Kopfball': ['Heading', 'Cabezazo', 'Jeu de tête'],
+  'Zweikampf': ['Strength', 'Fuerza', 'Duels'],
+  'Ballannahme': ['First touch', 'Control', 'Contrôle'],
+  'Reaktion': ['Reactions', 'Reflejos', 'Réflexes'],
+  'Torwart': ['Goalkeeping', 'Portería', 'Gardien'],
+  'gewinnt hohe Bälle, gefährlich nach Flanken': ['wins high balls, dangerous from crosses', 'gana los balones altos, peligroso tras centros', 'gagne les ballons aériens, dangereux sur centres'],
+  'präziser bei Freistößen, Ecken und Elfmetern': ['more accurate on free kicks, corners and penalties', 'más preciso en faltas, córners y penaltis', 'plus précis sur coups francs, corners et penalties'],
+  'ahnt beim Elfmeter öfter die richtige Ecke': ['guesses the right corner more often on penalties', 'adivina más a menudo el lado en los penaltis', 'devine plus souvent le bon côté sur penalty'],
+  'wird langsamer müde': ['tires more slowly', 'se cansa más despacio', 'se fatigue moins vite'],
+  'nach der Einwechslung besonders stark': ['especially strong after coming on', 'muy fuerte al salir desde el banquillo', 'très fort après son entrée'],
+  'trifft auch aus großer Entfernung': ['scores from long range too', 'marca también desde lejos', 'marque aussi de loin'],
+  'sicherer am Ball und bei Tricks': ['safer on the ball and with tricks', 'más seguro con el balón y en los regates', 'plus sûr balle au pied et dans les gestes'],
+  'stark im Zweikampf': ['strong in tackles', 'fuerte en el cuerpo a cuerpo', 'fort dans les duels'],
+  'genauere Pässe, wird oft gesucht': ['more accurate passes, often looked for', 'pases más precisos, sus compañeros lo buscan', 'passes plus précises, souvent cherché'],
+  'eiskalt im Strafraum': ['ice cold in the box', 'letal en el área', 'implacable dans la surface'],
+  'bleibt vor der Abwehr und räumt ab': ['stays in front of the defence and wins the ball', 'se queda delante de la defensa y recupera balones', 'reste devant la défense et récupère'],
+  'baut das Spiel von hinten auf': ['builds play from the back', 'construye el juego desde atrás', 'construit le jeu depuis l’arrière'],
+  'lässt sich zwischen die Linien fallen und verteilt': ['drops between the lines and distributes', 'baja entre líneas y reparte', 'décroche entre les lignes et distribue'],
+  'geht nach vorn und hinten mit': ['supports attack and defence', 'sube y baja todo el partido', 'participe à l’attaque et à la défense'],
+  'macht das Spiel breit': ['keeps the play wide', 'abre el campo', 'écarte le jeu'],
+  'Anspielstation für hohe Bälle': ['target for high balls', 'referencia para balones altos', 'point d’appui pour les ballons aériens'],
+  'lauert auf der letzten Linie': ['lurks on the last line', 'acecha en la última línea', 'rôde sur la dernière ligne'],
+  'hält den Kasten sauber': ['keeps a clean sheet', 'mantiene la portería a cero', 'garde sa cage inviolée'],
+  'Kopfballungeheuer': ['Aerial threat', 'Rematador', 'Roi des airs'],
+  'Freistoßexperte': ['Free kick expert', 'Especialista a balón parado', 'Spécialiste des coups francs'],
+  'Elfmeterkiller': ['Penalty stopper', 'Paradón de penaltis', 'Arrêteur de penalties'],
+  'Dauerläufer': ['Engine', 'Pulmón', 'Infatigable'],
+  'Joker': ['Super sub', 'Revulsivo', 'Joker'],
+  'Distanzschütze': ['Long shot taker', 'Tirador lejano', 'Frappeur de loin'],
+  'Techniker': ['Technician', 'Técnico', 'Technicien'],
+  'Zweikampfmonster': ['Ball winner', 'Muro', 'Récupérateur'],
+  'Passgenie': ['Pass master', 'Genio del pase', 'Maître de la passe'],
+  'Torjäger': ['Poacher', 'Goleador', 'Buteur'],
+  'Abräumer': ['Anchor', 'Ancla', 'Sentinelle'],
+  'Aufbauspieler': ['Ball-playing defender', 'Central constructor', 'Relanceur'],
+  'Spielmacher': ['Playmaker', 'Organizador', 'Meneur de jeu'],
+  'Box-to-Box': ['Box-to-box', 'Box to box', 'Box-to-box'],
+  'Flügelflitzer': ['Winger', 'Extremo', 'Ailier'],
+  'Zielspieler': ['Target man', 'Delantero referencia', 'Point d’appui'],
+  'Knipser': ['Finisher', 'Rematador nato', 'Finisseur'],
+  'Kader': ['Squad', 'Plantilla', 'Effectif'],
+  'Training zwischen den Spielen': ['Training between matches', 'Entrenamiento entre partidos', 'Entraînement entre les matchs'],
+  'Kader und Training': ['Squad and training', 'Plantilla y entrenamiento', 'Effectif et entraînement'],
+  'Freistöße aufs Tor': ['Free kicks on goal', 'Faltas a portería', 'Coups francs cadrés'],
+  'Ecken auf die Mitspieler': ['Corners to teammates', 'Córners a los compañeros', 'Corners vers les partenaires'],
+  'Verteidiger ausspielen': ['Beat defenders', 'Superar defensas', 'Éliminer des défenseurs'],
+  'Torwarttraining nur für Torhüter.': ['Goalkeeper training is only for goalkeepers.', 'El entrenamiento de portero es solo para porteros.', 'L’entraînement de gardien est réservé aux gardiens.'],
+  'Für Torhüter gibt es das Torwarttraining.': ['Goalkeepers use goalkeeper training.', 'Los porteros tienen su propio entrenamiento.', 'Les gardiens ont leur propre entraînement.'],
 };
 var Lang = (function () {
   'use strict';
@@ -3861,7 +4466,7 @@ var Vollbild = (function () {
   'use strict';
   const $ = id => document.getElementById(id), KEY = 'ligasol-save-v1', DT = Fb.C.DT, PL = Fb.C.PL, PW = Fb.C.PW;
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const T = Lang.T, F = Lang.F, DIFF = ['Leicht', 'Mittel', 'Schwer'], SCREENS = ['menu', 'editor', 'hub', 'friendly', 'training', 'settings', 'help', 'online'];
+  const T = Lang.T, F = Lang.F, DIFF = ['Leicht', 'Mittel', 'Schwer'], SCREENS = ['menu', 'editor', 'hub', 'friendly', 'training', 'settings', 'help', 'online', 'kader', 'train'];
   let save = load(), match = null, demo = null, paused = false, onEnd = null, kind = '', bannerT = 0, lastState = '', repWait = 0, repOn = false, repN = 0, repQ = [], popT = 0, fpsOn = false, shotT = -9, shotN = 0, nowT = 0, whT = -9, lateSaid = false;
   const TRICK = { step: 'Übersteiger', roul: 'Roulette', side: 'Körpertäuschung', drag: 'Zieher', flick: 'Lupfer', fake: 'Schussfinte' };
 
@@ -3913,10 +4518,10 @@ var Vollbild = (function () {
     View.setAmbience(ext.amb || ambienceFor(home.short + '|' + away.short + '|' + (save.season ? save.season.day : 0))); View.setMatch(match); show(null); setupHud(); Snd.unlock(); Snd.hush(); Snd.scene('match', wet()); shotT = -9; shotN = 0; lateSaid = false; $('banner').classList.remove('on'); bannerT = 0; repWait = 0; repOn = false; repQ.length = 0; $('replay').classList.add('hidden');
     $('drill').classList.add('hidden');
   }
-  function startDrill(d) {
+  function startDrill(d, tp) {
     const st = save.settings, me = save.team ? Liga.spec(save.team) : Liga.spec(Liga.CLUBS[0]), opp = Liga.spec(Liga.CLUBS[1 + Math.floor(Math.random() * 10)]);
     demo = null; kind = 'training'; onEnd = null; paused = false;
-    match = new Fb.Match({ home: me, away: opp, mode: 'training', drill: d, difficulty: st.diff, humanTeam: 0 });
+    match = new Fb.Match({ home: me, away: opp, mode: 'training', drill: d, difficulty: st.diff, humanTeam: 0, trainP: tp === undefined ? -1 : tp });
     View.setAmbience({ time: st.time && st.time !== 'auto' ? st.time : 'day', rain: st.weather === 'rain', calima: st.weather === 'calima' }); View.setMatch(match); show(null); setupHud(); Snd.unlock(); Snd.hush(); Snd.scene('training', wet()); $('banner').classList.remove('on'); bannerT = 0; repWait = 0; repOn = false; $('replay').classList.add('hidden');
     $('drill').classList.remove('hidden'); $('score').classList.add('hidden');
     $('drillName').textContent = T({ penalty: 'Elfmeter', freekick: 'Freistoß', corner: 'Eckball', free: 'Freies Training', keeper: 'Elfmeter halten', tricks: 'Trick-Training' }[d]);
@@ -3952,6 +4557,7 @@ var Vollbild = (function () {
     const sn = m.teams[0].stats.shots + m.teams[1].stats.shots; if (sn !== shotN) { if (sn > shotN) shotT = nowT; shotN = sn; }
     for (const e of m.events) {
       if (e.k === 'kick') { if (!e.throwin) Snd.kick(e.v); }
+      else if (e.k === 'sub') { const p = m.teams[e.team] && m.teams[e.team].players[e.i]; if (p) { if (p.name !== e.in) { p.name = e.in; p.num = e.num; p.skin = e.skin; p.hair = e.hair; } View.swapPlayer(m.all.indexOf(p)); } pop(F('Wechsel: {0} kommt für {1}', e.in, e.out)); popT = 2.6; Snd.crowd('applause', 0.35, 0); }
       else if (e.k === 'goal') {
         Snd.fx('net', 0.8); shotT = -9;
         if (e.drill) { if (m.drill.kind !== 'keeper') Snd.crowd('applause', 0.9, 0.4); }
@@ -3990,7 +4596,7 @@ var Vollbild = (function () {
       else if (e.k === 'tackle') { Snd.kick(e.slide ? 11 : 6); if (live && e.slide) { Snd.crowd('applause', 0.3, 0.2); if (Math.random() < 0.4) Snd.say('tackle', 1, 0.2); } else if (live && Math.random() < 0.18) Snd.say('tackle1', 1, 0.2); }
       else if (e.k === 'drill') { banner(T(e.res), '', 1.7); if (!e.good) Snd.crowd('ooh', 0.6, 0.2); else if (m.drill.kind === 'keeper') Snd.crowd('applause', 0.9, 0.3); }
       else if (e.k === 'halftime') { whistle(true); Snd.crowd('applause', 0.7, 0); Snd.scene('break', wet()); Snd.say('halftime', 3, 0.9, 8); report(T('Halbzeit'), T('Zweite Halbzeit'), function () { $('report').classList.add('hidden'); Snd.scene('match', wet()); if (kind === 'online' && on.role === 'guest') return; match.startSecondHalf(); if (kind === 'online') Net.send({ t: 'half2' }); }); }
-      else if (e.k === 'fulltime') { whistle(true); Snd.crowd('applause', 0.9, 0); Snd.scene('break', wet()); Snd.say('end', 3, 0.9, 8); report(T('Abpfiff'), T('Weiter'), function () { const r = [match.teams[0].score, match.teams[1].score], h = match.human, cb = onEnd; endMatch(); if (cb) cb(r, h); else openMenu(); }); }
+      else if (e.k === 'fulltime') { whistle(true); Snd.crowd('applause', 0.9, 0); Snd.scene('break', wet()); Snd.say('end', 3, 0.9, 8); report(T('Abpfiff'), T('Weiter'), function () { const r = [match.teams[0].score, match.teams[1].score], h = match.human, ps = h >= 0 && match.playerStats ? match.playerStats(h) : null, cb = onEnd; endMatch(); if (cb) cb(r, h, ps); else openMenu(); }); }
     }
     m.events.length = 0;
   }
@@ -4049,8 +4655,9 @@ var Vollbild = (function () {
   }
   function drawSquad() {
     const f = Fb.FORM[ed.form];
-    $('eSquad').innerHTML = ed.squad.map((p, i) => '<div class="sq"><input class="n" data-i="' + i + '" data-k="num" value="' + p.num + '" maxlength="2"><input data-i="' + i + '" data-k="name" value="' + esc(p.name) + '" maxlength="22"><span class="role r' + f[i][0] + '">' + T(Liga.ROLE_DE[f[i][0]]) + '</span><span class="ovr">' + Math.round(p.ovr * 100) + '</span></div>').join('');
+    $('eSquad').innerHTML = ed.squad.map((p, i) => '<div class="sq"><input class="n" data-i="' + i + '" data-k="num" value="' + p.num + '" maxlength="2"><input data-i="' + i + '" data-k="name" value="' + esc(p.name) + '" maxlength="22"><span class="role r' + f[i][0] + '">' + T(Liga.ROLE_DE[f[i][0]]) + '</span><span class="ovr">' + Math.round(p.ovr * 100) + '</span><button class="inf" data-c="' + i + '" title="' + T('Spielerkarte') + '">i</button></div>').join('');
     $('eSquad').querySelectorAll('input').forEach(function (inp) { inp.oninput = function () { ed.squad[+inp.dataset.i][inp.dataset.k] = inp.value; }; });
+    $('eSquad').querySelectorAll('.inf').forEach(function (b) { b.onclick = function () { playerCard(ed, +b.dataset.c); }; });
     $('eCrest').innerHTML = crest(ed, 54);
   }
   function edSync() {
@@ -4064,6 +4671,7 @@ var Vollbild = (function () {
   $('eCancel').onclick = function () { View.setPreview(null); startDemo(); if (save.team) openHub(); else openMenu(); };
   $('eSave').onclick = function () {
     edSync(); ed.squad.forEach(p => { p.name = String(p.name).trim() || T('Spieler'); }); Liga.fixNumbers(ed);
+    if (save.team && save.team.form !== ed.form) ed.chem = Math.max(0.3, (ed.chem === undefined ? 0.6 : ed.chem) - 0.2);   // neue Formation: die Abläufe sitzen noch nicht
     save.team = ed; if (!save.season) save.season = Liga.newSeason(1, save.settings.full); persist(); View.setPreview(null); startDemo(); openHub();
   };
 
@@ -4077,7 +4685,8 @@ var Vollbild = (function () {
     if (nm) {
       const opp = Liga.teamAt(save, nm.opp), A = nm.isHome ? save.team : opp, B = nm.isHome ? opp : save.team;
       h = '<div class="lbl">' + T('Nächstes Spiel') + '</div><div class="vs">' + crest(A, 50) + '<b>' + esc(A.name) + '</b><i>' + T('gegen') + '</i><b>' + esc(B.name) + '</b>' + crest(B, 50) + '</div><p class="small">' + F('{0} · Stärke des Gegners: {1} · Stufe {2}', T(nm.isHome ? 'Heimspiel' : 'Auswärtsspiel'), opp.str, T(DIFF[save.settings.diff])) + '</p>' +
-        '<div class="row"><button id="hPlay" class="primary big">' + T('Spiel starten') + '</button><button id="hSim">' + T('Nur simulieren') + '</button></div>';
+        '<div class="row"><button id="hPlay" class="primary big">' + T('Spiel starten') + '</button><button id="hSim">' + T('Nur simulieren') + '</button></div>' +
+        '<p class="small" style="margin-top:10px">' + F('Teamchemie: {0} %', Math.round((save.team.chem === undefined ? 0.6 : save.team.chem) * 100)) + (save.train && save.train.day === s.day ? ' · ' + T('Training für diesen Spieltag erledigt') : '') + '</p>';
     } else {
       const pos = tab.findIndex(r => r.i === 0) + 1;
       h = '<div class="lbl">' + T('Saison beendet') + '</div><h3>' + (pos === 1 ? F('Meister! {0} gewinnt die Liga Sol.', esc(save.team.name)) : F('Platz {0} für {1}. Meister wird {2}.', pos, esc(save.team.name), esc(tab[0].name))) + '</h3><div class="row"><button id="hNew" class="primary big">' + T('Neue Saison starten') + '</button></div>';
@@ -4089,12 +4698,68 @@ var Vollbild = (function () {
     if (nm) {
       $('hPlay').onclick = function () {
         const hs = specOf(nm.home), as = specOf(nm.away);
-        startMatch(hs, as, nm.isHome ? 0 : 1, 'liga', function (r, hi) { Liga.playDay(save, hi === 0 ? [r[0], r[1]] : [r[1], r[0]]); persist(); openHub(); });
+        startMatch(hs, as, nm.isHome ? 0 : 1, 'liga', function (r, hi, ps) { Liga.playDay(save, hi === 0 ? [r[0], r[1]] : [r[1], r[0]]); Liga.afterMatch(save, ps); persist(); openHub(); });
       };
-      $('hSim').onclick = function () { Liga.playDay(save, null); persist(); openHub(); };
-    } else $('hNew').onclick = function () { save.season = Liga.newSeason(s.n + 1, save.settings.full); persist(); openHub(); };
+      $('hSim').onclick = function () { Liga.playDay(save, null); Liga.afterMatch(save, null); persist(); openHub(); };
+    } else $('hNew').onclick = function () { Liga.seasonEnd(save); save.season = Liga.newSeason(s.n + 1, save.settings.full); persist(); openHub(); };
   }
-  $('hEdit').onclick = openEditor; $('hBack').onclick = openMenu;
+  $('hEdit').onclick = openEditor; $('hBack').onclick = openMenu; $('hKader').onclick = function () { openKader(); };
+  // ---------- Kader, Spielerkarte, Training ----------
+  const ATTR = [['spd', 'Tempo'], ['sho', 'Schuss'], ['pas', 'Passen'], ['dri', 'Dribbling'], ['def', 'Abwehr'], ['head', 'Kopfball'], ['phy', 'Zweikampf'], ['ctl', 'Ballannahme'], ['rea', 'Reaktion']];
+  const TRAIT_TXT = { kopfball: 'gewinnt hohe Bälle, gefährlich nach Flanken', freistoss: 'präziser bei Freistößen, Ecken und Elfmetern', elfer: 'ahnt beim Elfmeter öfter die richtige Ecke', ausdauer: 'wird langsamer müde', joker: 'nach der Einwechslung besonders stark', fernschuss: 'trifft auch aus großer Entfernung', techniker: 'sicherer am Ball und bei Tricks', abraeumer: 'stark im Zweikampf', spielmacher: 'genauere Pässe, wird oft gesucht', torjaeger: 'eiskalt im Strafraum' };
+  const TAC_TXT = { anchor: 'bleibt vor der Abwehr und räumt ab', libero: 'baut das Spiel von hinten auf', playmaker: 'lässt sich zwischen die Linien fallen und verteilt', b2b: 'geht nach vorn und hinten mit', winger: 'macht das Spiel breit', target: 'Anspielstation für hohe Bälle', poacher: 'lauert auf der letzten Linie', keeper: 'hält den Kasten sauber', stopper: 'verteidigt eng am Gegner' };
+  function formTag(f) { f = f || 1; return f > 1.03 ? '<span class="fu">▲</span>' : f < 0.97 ? '<span class="fd">▼</span>' : '<span class="ff">●</span>'; }
+  function playerCard(team, i) {
+    const sp = Liga.spec(team), a = sp.players[i], p = team.squad[i], gk = a.role === 'GK', v = k => Math.round(Math.min(99, (k === 'spd' ? a.spd : a[k]) * 100));
+    const rows = (gk ? [['gk', 'Torwart'], ['rea', 'Reaktion'], ['pas', 'Passen'], ['phy', 'Zweikampf'], ['spd', 'Tempo']] : ATTR).map(x => '<div class="abar"><span>' + T(x[1]) + '</span><span class="tr"><span class="fl" style="width:' + v(x[0]) + '%"></span></span><b>' + v(x[0]) + '</b></div>').join('');
+    const n5 = Math.max(1, Math.min(5, Math.round(a.wf * 5))), stars = '★★★★★'.slice(0, n5) + '☆☆☆☆☆'.slice(0, 5 - n5);
+    const avg = p.sm ? (p.sn / p.sm).toFixed(1) : '-';
+    $('pcBody').innerHTML = '<div class="top"><div class="nr">' + esc(p.num) + '</div><div><h3>' + esc(p.name) + '</h3><p class="small">' + T(Liga.ROLE_DE[a.role]) + ' · ' + T(Liga.TAC[a.tac] || '') + ' · ' + F('{0} Jahre', a.age) + '</p></div></div>' +
+      '<p class="small" style="margin:10px 0 4px">' + T(a.foot === 'L' ? 'Linksfuß' : 'Rechtsfuß') + ' · ' + T('schwacher Fuß') + ' ' + stars + ' · ' + T('Form') + ' ' + formTag(a.form) + ' ' + Math.round((a.form || 1) * 100) + ' %</p>' +
+      '<div class="lbl">' + T('Werte') + '</div>' + rows +
+      '<div class="lbl">' + T('Besondere Eigenschaften') + '</div>' + (a.traits || []).map(t => '<span class="chip t">' + T(Liga.TRAITS[t]) + '</span>').join('') +
+      '<p class="small" style="margin-top:6px">' + (a.traits || []).map(t => T(Liga.TRAITS[t]) + ': ' + T(TRAIT_TXT[t] || '')).join('<br>') + '</p>' +
+      '<div class="lbl">' + T('Spielrolle') + '</div><p class="small">' + T(Liga.TAC[a.tac] || '') + ': ' + T(TAC_TXT[a.tac] || '') + '</p>' +
+      '<div class="lbl">' + T('Diese Saison') + '</div><div class="row small"><span>' + F('{0} Spiele', p.sm || 0) + '</span><span>' + F('{0} Tore', p.sg || 0) + '</span><span>' + F('{0} Vorlagen', p.sa || 0) + '</span><span>' + T('Ø Note') + ' ' + avg + '</span></div>' +
+      '<div class="row" style="margin-top:16px"><button id="pcClose" class="primary">' + T('Schließen') + '</button></div>';
+    $('pcard').classList.remove('hidden'); $('pcClose').onclick = function () { $('pcard').classList.add('hidden'); };
+    $('pcard').onclick = function (e) { if (e.target === $('pcard')) $('pcard').classList.add('hidden'); };
+  }
+  function openKader() {
+    if (!save.team) return openEditor();
+    show('kader'); const t = save.team, sp = Liga.spec(t);
+    $('kSub').textContent = F('Teamchemie: {0} %', Math.round((t.chem === undefined ? 0.6 : t.chem) * 100)) + ' · ' + T('Tippe auf einen Spieler für seine Karte');
+    $('kBody').innerHTML = '<div class="kr h"><span>#</span><span>' + T('Name') + '</span><span>' + T('Position') + '</span><span>' + T('Spielrolle') + '</span><b>' + T('Form') + '</b><b>' + T('#Tore') + '</b><b>' + T('Vorl.') + '</b><b>' + T('Note') + '</b></div>' +
+      t.squad.map(function (p, i) { const a = sp.players[i]; return '<div class="kr" data-i="' + i + '"><b>' + esc(p.num) + '</b><span>' + esc(p.name) + ' <i>' + (a.traits || []).map(x => T(Liga.TRAITS[x])).join(', ') + '</i></span><span class="role r' + a.role + '">' + T(Liga.ROLE_DE[a.role]) + '</span><i>' + T(Liga.TAC[a.tac] || '') + '</i><b>' + formTag(a.form) + '</b><b>' + (p.sg || 0) + '</b><b>' + (p.sa || 0) + '</b><b>' + (p.sm ? (p.sn / p.sm).toFixed(1) : '-') + '</b></div>'; }).join('');
+    $('kBody').querySelectorAll('.kr[data-i]').forEach(function (r) { r.onclick = function () { playerCard(save.team, +r.dataset.i); }; });
+  }
+  $('kBack').onclick = function () { openHub(); }; $('kTrain').onclick = function () { openTrain(); };
+  let trainCtx = null;
+  const FOCUS = [['sho', 'Schuss', 'freekick', 'Freistöße aufs Tor'], ['pas', 'Passen', 'corner', 'Ecken auf die Mitspieler'], ['dri', 'Dribbling', 'tricks', 'Verteidiger ausspielen'], ['gk', 'Torwart', 'keeper', 'Elfmeter halten']];
+  function openTrain() {
+    if (!save.team || !save.season) return openHub();
+    const s = save.season, done = save.train && save.train.day === s.day, sp = Liga.spec(save.team);
+    show('train');
+    if (done) { $('trBody').innerHTML = '<h2>' + T('Training') + '</h2><p>' + T('Für diesen Spieltag ist das Training erledigt. Nach dem nächsten Spiel geht es weiter.') + '</p><div class="row" style="margin-top:16px"><button id="trBack">' + T('Zurück') + '</button></div>'; $('trBack').onclick = openKader; return; }
+    $('trBody').innerHTML = '<h2>' + T('Training') + '</h2><p class="small">' + T('Einmal pro Spieltag. Jeder Treffer im Training bringt dem Spieler ein kleines Plus. Es gibt nichts zu kaufen.') + '</p>' +
+      '<div class="lbl">' + T('Spieler') + '</div><select id="trP">' + save.team.squad.map((p, i) => '<option value="' + i + '">' + esc(p.num + ' ' + p.name) + ' (' + T(Liga.ROLE_DE[sp.players[i].role]) + ')</option>').join('') + '</select>' +
+      '<div class="lbl">' + T('Schwerpunkt') + '</div><div class="cards" id="trF">' + FOCUS.map((f, k) => '<button class="card" data-k="' + k + '"><b>' + T(f[1]) + '</b><span>' + T(f[3]) + '</span></button>').join('') + '</div><p class="small" id="trMsg"></p>' +
+      '<div class="row" style="margin-top:16px"><button id="trBack">' + T('Zurück') + '</button></div>';
+    $('trBack').onclick = openKader;
+    $('trF').querySelectorAll('.card').forEach(function (b) { b.onclick = function () {
+      const f = FOCUS[+b.dataset.k], i = +$('trP').value, role = sp.players[i].role;
+      if ((f[0] === 'gk') !== (role === 'GK')) { $('trMsg').textContent = T(f[0] === 'gk' ? 'Torwarttraining nur für Torhüter.' : 'Für Torhüter gibt es das Torwarttraining.'); return; }
+      trainCtx = { i: i, k: f[0], name: save.team.squad[i].name, label: f[1] };
+      startDrill(f[2], f[0] === 'gk' ? -1 : i);
+    }; });
+  }
+  function finishTraining(good) {
+    const c = trainCtx; trainCtx = null; if (!c) return;
+    const v = Liga.train(save, c.i, c.k, good || 0);
+    save.train = { day: save.season.day }; persist(); if (match) endMatch(); openHub();
+    const msg = T('Training beendet') + ': ' + (v > 0 ? F('{0}: {1} +{2}', c.name, T(c.label), Math.max(1, Math.round(v * 100))) : T('Diesmal kein Treffer, beim nächsten Mal klappt es.'));
+    $('hubNext').insertAdjacentHTML('afterbegin', '<p class="small fu" style="margin:0 0 10px">' + esc(msg) + '</p>');
+  }
 
   // Freundschaftsspiel
   function openFriendly() {
@@ -4127,7 +4792,7 @@ var Vollbild = (function () {
   document.querySelectorAll('[data-back]').forEach(b => { b.onclick = openMenu; });
   document.querySelectorAll('[data-drill]').forEach(b => { b.onclick = function () { startDrill(b.dataset.drill); }; });
   $('pResume').onclick = togglePause;
-  $('pQuit').onclick = function () { const k = kind; paused = false; if (k === 'online') { Net.leave(); netBadge(''); } endMatch(); if (k === 'liga') openHub(); else if (k === 'training') show('training'); else openMenu(); };
+  $('pQuit').onclick = function () { const k = kind, tg = match && match.drill ? match.drill.goals : 0; paused = false; if (k === 'online') { Net.leave(); netBadge(''); } endMatch(); if (k === 'liga') openHub(); else if (k === 'training' && trainCtx) { finishTraining(tg); } else if (k === 'training') show('training'); else openMenu(); };
 
   // ---------- Touch-Steuerung (Handy, Tablet) ----------
   const touchDev = (window.matchMedia && matchMedia('(pointer: coarse)').matches) || 'ontouchstart' in window;
@@ -4153,7 +4818,7 @@ var Vollbild = (function () {
 
   // ---------- Online zu zweit ----------
   // Der Gastgeber rechnet das Spiel. Der Gast schickt nur seine Eingaben und bekommt 30 Mal pro Sekunde den Spielstand.
-  const NF = ['x', 'z', 'vx', 'vz', 'face', 'kickT', 'kickP', 'dive', 'diveDir', 'stun', 'slide', 'slideT', 'fall', 'fallT', 'getup', 'headT', 'fooled', 'diveY', 'energy'];
+  const NF = ['x', 'z', 'vx', 'vz', 'face', 'kickT', 'kickP', 'dive', 'diveDir', 'stun', 'slide', 'slideT', 'fall', 'fallT', 'getup', 'headT', 'fooled', 'diveY', 'energy', 'actT', 'actD', 'kf', 'fdir'];
   const EDGE = ['pass', 'lob', 'act', 'through', 'flick'];
   const on = { role: '', name: '', opp: '', team: 'me', ev: [], glN: -1, sendT: 0, buf: [], rt: 0, applied: -1, edge: {}, seen: {}, inT: 0, oppPaused: false };
   try { on.name = localStorage.getItem('ligasol-name') || ''; } catch (e) { }
@@ -4164,7 +4829,7 @@ var Vollbild = (function () {
   function snap(m) {
     const pl = m.all.map(function (p) {
       const a = NF.map(k => r3(p[k])); const fl = (p.diveHigh ? 1 : 0) | (p.cele ? 2 : 0) | (p.hands ? 4 : 0) | (p.off ? 8 : 0) | (p.wall ? 16 : 0) | (p.ctrl ? 32 : 0) | (p.role === 'GK' && p.saveT > 0 ? 64 : 0);
-      a.push(fl, p.kickK || '', p.trick ? [p.trick.k, r3(p.trick.t), r3(p.trick.dur), p.trick.side] : 0, p.yellow || 0); return a;
+      a.push(fl, p.kickK || '', p.trick ? [p.trick.k, r3(p.trick.t), r3(p.trick.dur), p.trick.side] : 0, p.yellow || 0, p.act || ''); return a;
     });
     const b = m.ball, cx = m.ctxOf(1) || {}, rs = m.rs;
     const o = { t: 's', ht: r3(m.time), pl: pl, b: [r3(b.x), r3(b.y), r3(b.z), r3(b.vx), r3(b.vy), r3(b.vz), b.owner ? m.all.indexOf(b.owner) : -1], st: m.state, ck: r3(m.clock), hf: m.half, sc: [m.teams[0].score, m.teams[1].score], ps: m.poss,
@@ -4180,7 +4845,7 @@ var Vollbild = (function () {
       const p = m.all[i], a = A.pl[i], b = B.pl[i]; if (!a || !b) continue;
       for (let j = 0; j < NF.length; j++) p[NF[j]] = j < 2 ? a[j] + (b[j] - a[j]) * f : j === 4 ? lerpA(a[j], b[j], f) : b[j];
       const fl = b[NF.length]; p.diveHigh = !!(fl & 1); p.cele = !!(fl & 2); p.hands = !!(fl & 4); p.off = !!(fl & 8); p.wall = !!(fl & 16); p.ctrl = !!(fl & 32); p.saveT = fl & 64 ? 0.1 : 0;
-      p.kickK = b[NF.length + 1]; const tr = b[NF.length + 2]; p.trick = tr ? { k: tr[0], t: tr[1], dur: tr[2], side: tr[3] } : null; p.yellow = b[NF.length + 3];
+      p.kickK = b[NF.length + 1]; const tr = b[NF.length + 2]; p.trick = tr ? { k: tr[0], t: tr[1], dur: tr[2], side: tr[3] } : null; p.yellow = b[NF.length + 3]; p.act = b[NF.length + 4] || '';
     }
     const ba = A.b, bb = B.b, bl = m.ball; bl.x = ba[0] + (bb[0] - ba[0]) * f; bl.y = ba[1] + (bb[1] - ba[1]) * f; bl.z = ba[2] + (bb[2] - ba[2]) * f; bl.vx = bb[3]; bl.vy = bb[4]; bl.vz = bb[5]; bl.owner = bb[6] >= 0 ? m.all[bb[6]] : null;
     m.time = A.ht + (B.ht - A.ht) * f; m.clock = A.ck + (B.ck - A.ck) * f;
