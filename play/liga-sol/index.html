@@ -59,6 +59,9 @@
   .sq .inf { width: 26px; padding: 3px 0; font-size: 12px; } .sq { grid-template-columns: 46px 1fr 84px 34px 26px; }
   .vs { display: flex; align-items: center; gap: 12px; font-size: 17px; } .vs i { color: var(--mut); font-style: normal; font-size: 13px; }
   table.tab { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; } .tab th { color: var(--mut); font-size: 11.5px; font-weight: 600; padding: 4px 6px; } .tab td { padding: 5px 6px; text-align: center; border-top: 1px solid rgba(255,255,255,.06); } .tab .l { text-align: left; } .tab tr.me td { background: rgba(215,242,74,.14); font-weight: 700; }
+  #locker.screen { background: none; align-items: flex-end; justify-content: center; padding: 10px !important; } #lkBar { width: 900px; max-width: 100%; background: rgba(9,14,24,.88); border: 1px solid var(--line); border-radius: 16px; padding: 12px; max-height: 46vh; overflow-y: auto; margin: 0 !important; } #lkBar .row { flex-wrap: wrap; } #lkBar input, #lkBar textarea { flex: 1; min-width: 180px; width: 100%; font: inherit; font-size: 16px; color: var(--txt); background: rgba(0,0,0,.4); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; resize: vertical; }
+  .lkp { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 6px; } .lkp button { white-space: nowrap; padding: 7px 11px; } .lkp .on { border-color: #d7f24a; box-shadow: inset 0 0 0 1px #d7f24a; } .lkm { display: grid; grid-template-columns: 250px 1fr; gap: 14px; } .lkb { width: 100%; display: block; } @media (max-width: 640px) { .lkm { grid-template-columns: 1fr; } .lkm > div:first-child { order: 2; } }
+  #lkSay { position: fixed; inset: 0; pointer-events: none; } #lkSay div { position: absolute; left: 0; top: 0; max-width: 290px; background: #fff; color: #14161a; border-radius: 14px; padding: 9px 13px; font-size: 14.5px; line-height: 1.35; box-shadow: 0 6px 20px rgba(0,0,0,.35); }
   .wcg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 18px; } .sw { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 12px; } .sw button { width: 34px; height: 34px; min-width: 0; padding: 0; border-radius: 50%; border: 2px solid rgba(255,255,255,.25); } .sw button.on { border-color: #d7f24a; box-shadow: 0 0 0 2px #d7f24a; } #pcard.side { justify-content: flex-start; background: none; } @media (max-width: 700px) { .wcg { grid-template-columns: 1fr; } }
   .fx { display: grid; grid-template-columns: 1fr 56px 1fr; gap: 8px; padding: 4px 0; font-size: 13px; } .fx span:first-child { text-align: right; } .fx b { text-align: center; } .fx.me { color: var(--acc); }
   .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-top: 14px; } .card { text-align: left; padding: 16px; border-radius: 12px; } .card b { display: block; font-size: 17px; margin-bottom: 4px; } .card span { color: var(--mut); font-size: 12.5px; }
@@ -200,7 +203,7 @@
     <div class="head" id="hubHead"></div>
     <div class="cols">
       <div><div id="hubNext"></div><div id="hubLast" style="margin-top:18px"></div>
-        <div class="row" style="margin-top:20px"><button id="hMarket" class="primary">Transfermarkt</button><button id="hKader">Kader und Training</button><button id="hEdit">Mannschaft bearbeiten</button><button id="hBack">Hauptmenü</button></div></div>
+        <div class="row" style="margin-top:20px"><button id="hMarket" class="primary">Transfermarkt</button><button id="hKader">Kader und Training</button><button id="hLocker">Umkleidekabine</button><button id="hEdit">Mannschaft bearbeiten</button><button id="hBack">Hauptmenü</button></div></div>
       <div><div class="lbl" style="margin-top:0">Tabelle</div><div id="hubTable"></div></div>
     </div>
   </div>
@@ -229,6 +232,8 @@
 <div id="pcard" class="hidden"><div class="panel pc" id="pcBody"></div></div>
 
 <div id="online" class="screen hidden"><div class="box narrow panel" id="onBody"></div></div>
+
+<div id="locker" class="screen hidden"><div id="lkSay"></div><div id="lkBar"></div></div>
 
 <div id="wcup" class="screen center hidden">
   <div class="box wide panel">
@@ -424,7 +429,7 @@ var Fb = (function () {
       const s = (spec.players && spec.players[i]) || {};
       const a = k => clamp((s[k] === undefined ? 0.7 : s[k]) * boost, 0.3, 0.99);
       return {
-        t: idx, i: i, role: r[0], fx: r[1], fz: r[2], name: s.name || 'Spieler ' + (i + 1), num: s.num || i + 1, skin: s.skin || 0, hair: s.hair || 0, look: s.look,
+        t: idx, i: i, role: r[0] === 'GK' || !s.ord || s.ord.fx === undefined ? r[0] : s.ord.fx < 0.3 ? 'DF' : s.ord.fx < 0.62 ? 'MF' : 'FW', fx: r[0] !== 'GK' && s.ord && s.ord.fx !== undefined ? s.ord.fx : r[1], fz: r[0] !== 'GK' && s.ord && s.ord.fz !== undefined ? s.ord.fz : r[2], ord: r[0] !== 'GK' && s.ord ? s.ord.d || null : null, name: s.name || 'Spieler ' + (i + 1), num: s.num || i + 1, skin: s.skin || 0, hair: s.hair || 0, look: s.look,
         spd: 6.2 + 2.3 * a('spd'), sho: a('sho'), pas: a('pas'), def: a('def'), dri: a('dri'), gk: a('gk'),
         x: 0, z: 0, vx: 0, vz: 0, face: 0, tx: 0, tz: 0, sprint: false, energy: 1, kickT: 0, tackleCd: 0, stun: 0, dive: 0, diveDir: 0, diveHigh: false, saveT: 0, holdT: 0, hands: false,
         trick: null, trickCd: 0, slide: 0, slideT: 0, sux: 0, suz: 0, slideV: 0, slideHit: false, fall: 0, fallT: 0, getup: 0, burst: 0, headT: 0, fooled: 0, kickK: '', kickP: 0, slowT: 0, heat: 0,
@@ -748,7 +753,7 @@ var Fb = (function () {
       const d = hyp(q.x - b.x, q.z - b.z);
       if (q.role === 'GK') { if (d < 1.6 && this.ownBox(O, q.x, q.z) && Math.random() < (3 + 4 * q.gk) * dt) { o.stun = 0.3; b.owner = null; this.give(q); q.hands = true; q.holdT = 1.3; this.ev('save'); return; } continue; }
       if (q.ctrl && !q.auto) { if (d < 0.7 && Math.random() < 1.4 * dt * (0.6 + q.def - o.dri * 0.5) * (o.trick ? 0.3 : 1)) { o.stun = 0.4; b.owner = null; this.give(q); return; } }
-      else if (d < 1.3 && q.tackleCd <= 0 && Math.random() < (this.isH(o.t) ? this.dv([0.9, 2.0, 2.8]) : 2.5) * dt) { this.tackle(q, o, false); return; }
+      else if (d < 1.3 && q.tackleCd <= 0 && Math.random() < (this.isH(o.t) ? this.dv([0.9, 2.0, 2.8]) : 2.5) * (q.ord && q.ord.press ? 1.6 : 1) * dt) { this.tackle(q, o, false); return; }
     }
   };
   M.tackle = function (q, o, manual) {
@@ -823,16 +828,20 @@ var Fb = (function () {
         if (this.offsideOn || p.role !== 'FW') tx = Math.min(tx, Math.max(offLine - 0.9, bx - 0.5));
         if (b.owner) { const ex = tx - bx, ez = tz - bz, ed = hyp(ex, ez); if (ed < 7) { const k = ed > 0.5 ? 7 / ed : 1; tx = bx + (ed > 0.5 ? ex * k : -6); tz = bz + (ed > 0.5 ? ez * k : 4); } }
       } else if (p.mark && !p.mark.off) { const m = p.mark; tx = tx * 0.4 + (m.x * d - 2.6) * 0.6; tz = tz * 0.4 + (m.z * d + (bz - m.z * d) * 0.08) * 0.6; }
-      const chasing = p === ch || (this.passTarget === p && !b.owner);
+      // Aufgaben aus der Mannschaftsbesprechung: hinten bleiben, nach vorn laufen, dem Gegner den Ball abnehmen
+      const od = p.ord;
+      if (od) { if (att) { if (od.back) tx = Math.min(tx, -3); if (od.fwd) tx = Math.max(tx, Math.min(offLine - 1.2, bx + 18)); } else if (od.fwd) tx = Math.max(tx, -8); }
+      const hunt = od && od.press && !att && b.owner && b.owner.t !== T.idx && !b.owner.hands && hyp(b.x - p.x, b.z - p.z) < (od.press === 2 ? 8 : 18);
+      const chasing = p === ch || hunt || (this.passTarget === p && !b.owner);
       if (chasing) {
         if (!b.owner) {
           const pt = this.passTarget;
           if (pt && pt.t !== T.idx && !pt.off && pt.tb < 3 && p.tb > pt.tb - 0.12) { tx = pt.ix * d - 2.6; tz = pt.iz * d * 0.94; p.sprint = true; }
           else if (!hc || pt === p || p.tb < hc.tb - 0.15) { tx = p.ix * d; tz = p.iz * d; p.sprint = true; }
         }
-        else if (b.owner.t !== T.idx && !b.owner.hands && !(hc && p.tb > 2.2)) {
-          const o = b.owner, ox = (o.x + o.vx * 0.25) * d, oz = (o.z + o.vz * 0.25) * d, k = ox < -PL + 30 ? 0.5 : clamp(hyp(o.vx, o.vz) * 0.35, 0.4, 1.7), gv = -PL - ox, gl = hyp(gv, oz) || 1;
-          tx = ox + gv / gl * k; tz = oz - oz / gl * k; p.sprint = hyp(tx - p.x * d, tz - p.z * d) > 2.5 && !(this.isH(o.t) && this.diff < 0.5);
+        else if (b.owner.t !== T.idx && !b.owner.hands && (hunt || !(hc && p.tb > 2.2))) {
+          const o = b.owner, ox = (o.x + o.vx * 0.25) * d, oz = (o.z + o.vz * 0.25) * d, k = hunt ? 0.25 : ox < -PL + 30 ? 0.5 : clamp(hyp(o.vx, o.vz) * 0.35, 0.4, 1.7), gv = -PL - ox, gl = hyp(gv, oz) || 1;
+          tx = ox + gv / gl * k; tz = oz - oz / gl * k; p.sprint = hyp(tx - p.x * d, tz - p.z * d) > (hunt ? 0.8 : 2.5) && !(this.isH(o.t) && this.diff < 0.5);
           this.aiSlide(p, o, T, dt);
         }
       } else if (p === second && !att && b.owner && bx < 5) { const vx = -PL - bx, vz = -bz, vl = hyp(vx, vz) || 1; tx = bx + vx / vl * 7; tz = bz + vz / vl * 7; }
@@ -1931,7 +1940,7 @@ if (typeof module !== 'undefined') module.exports = Fb;
     const p = o.p, T = o.T, nb = T.bench.splice(o.bi, 1)[0]; if (!nb) return;
     T.gone.push({ name: p.name, num: p.num, goals: p.goals, ast: p.ast, rt: p.rt, tk: p.tk, sv: p.sv, pc: p.pc, mins: this.minute() });
     const oldName = p.name;
-    p.name = nb.name; p.num = nb.num; p.skin = nb.skin; p.hair = nb.hair; p.look = nb.look; p.spd = 6.2 + 2.3 * c01(nb.spd * T.boostK);
+    p.name = nb.name; p.num = nb.num; p.skin = nb.skin; p.hair = nb.hair; p.look = nb.look; p.ord = null; p.spd = 6.2 + 2.3 * c01(nb.spd * T.boostK);
     for (const k of BASEK) p[k] = c01((nb[k] === undefined ? 0.6 : nb[k]) * T.boostK);
     fill(p, nb, T.boostK); p.goals = 0; p.yellow = 0; p.energy = 1; p.subIn = true; p.act = 'subin'; p.actT = 0; p.actD = 1.2; p.subMin = this.minute();
     this.ev('sub', { team: T.idx, i: p.i, out: oldName, in: p.name, num: p.num, skin: p.skin, hair: p.hair, min: this.minute() });
@@ -2190,7 +2199,7 @@ var Liga = (function () {
     const players = sq.map(function (p, i) {
       const role = i < f.length ? f[i][0] : (p.pos || 'MF'), loss = posLoss(p.pos, role), o = p.ovr - loss, kn = p.key || p.name, a = attrs(role, o, hash(kn + (i < f.length ? i : 'r')));
       const s = applyDev(enrich(Object.assign({ name: p.name, num: p.num, skin: p.skin, hair: p.hair, look: p.look }, a), role, i < f.length ? f[i][2] : 0, o, hash(kn)), p);
-      s.pos = p.pos || role; s.out = loss > 0; s.ovr = Math.round(o * 100) / 100; s.reserve = i >= f.length; return s;
+      if (p.ord && i < f.length) s.ord = p.ord; s.pos = p.pos || role; s.out = loss > 0; s.ovr = Math.round(o * 100) / 100; s.reserve = i >= f.length; return s;
     });
     const res = players.slice(f.length, f.length + 5), gen = bench(Object.assign({}, team, { squad: sq }));
     return { name: team.name, short: team.short, formation: team.form, kit: { c1: team.c1, c2: team.c2, pat: team.pat, shorts: team.shorts, socks: team.socks },
@@ -2973,7 +2982,7 @@ var View = (function () {
   }
   function kitMaterials(av, kit, p, gk, look) {
     const tk = look.tone || 1, tone = SKIN[(p.skin || 0) % 4], skin = new THREE.Vector3(tone[0] * tk / av.skin[0], tone[1] * tk / av.skin[1], tone[2] * tk / av.skin[2]), hc = look.hair2 >= 0 ? HAIR2[look.hair2] : HAIR[(p.hair || 0) % 5];
-    const c1 = hexOf(kit.c1), c2 = hexOf(kit.c2), num = lum(c1) > 0.55 ? '#14161a' : '#ffffff', print = printTex(kit, p);
+    const c1 = hexOf(kit.c1), c2 = hexOf(kit.c2), num = lum(c1) > 0.55 ? '#14161a' : '#ffffff', print = printTex(kit, kit.plain ? {} : p);
     const crest = cdist(c2, c1) > 0.3 ? c2 : num, outl = cdist(c2, num) > 0.35 && cdist(c2, c1) > 0.3 ? c2 : (lum(num) > 0.5 ? shade(c1, 0.55) : shade(c1, 1.5)), sockTop = cdist(hexOf(kit.socks), c2) > 0.25 ? c2 : shade(hexOf(kit.socks), 0.72), boots = ['', '#f2f2f2', '#d8ff3e', '#ff7a1a', '#22c4e8', '', '#e63946', '#16181d'], bc = boots[look.boot];
     const U = { uMaskA: { value: av.tex.maskA }, uMaskB: { value: av.tex.maskB }, uPrint: { value: print }, uNoise: { value: RB.noise }, uC1: { value: lin(c1) }, uC2: { value: lin(c2) }, uShorts: { value: lin(hexOf(kit.shorts)) }, uSocks: { value: lin(hexOf(kit.socks)) }, uSockTop: { value: lin(sockTop) },
       uNum: { value: lin(num) }, uCrest: { value: lin(crest) }, uSkin: { value: skin }, uGlove: { value: lin('#eceae4') }, uBoot: { value: lin(bc || '#ffffff') }, uOpt: { value: new THREE.Vector4(kit.pat === 'stripes' ? 1 : kit.pat === 'hoops' ? 2 : 0, gk ? 1 : 0, kit.pat && kit.pat !== 'uni' ? 1 : 0, bc ? 1 : 0) }, uFx: { value: new THREE.Vector3(0, 0, 0) }, uOut: { value: lin(outl) }, uDirt: { value: new THREE.Vector4(0, 0, 0, 0) }, uWind: { value: new THREE.Vector2(0, 0) }, uRim: RIM, uBootS: { value: lin(bc && lum(bc) > 0.55 ? '#15171c' : '#f2f2f2') },
@@ -4442,6 +4451,117 @@ var View = (function () {
     scene.add(preview.root); cam.snap = true;
   }
 
+  // ---------- Umkleidekabine: eigener Raum mit Spinden, Bänken und Duschen ----------
+  let LK = null;
+  const LKW = 8.3, SHX = [4.75, 6.15, 7.5];
+  function lkTex(w, h, fn) { const t = canvasTex(w, h, fn); t.anisotropy = 4; return t; }
+  function lkBuild(team, ps) {
+    const G = new THREE.Group(), std = (o) => new THREE.MeshStandardMaterial(Object.assign({ roughness: 0.8 }, o)), add = (g, m, x, y, z, ry) => { const q = new THREE.Mesh(g, m); q.position.set(x, y, z); if (ry) q.rotation.y = ry; q.receiveShadow = true; G.add(q); return q; };
+    const c1 = hexOf(team.c1), c2 = hexOf(team.c2), box = (x, y, z) => new THREE.BoxGeometry(x, y, z), pl = (x, y) => new THREE.PlaneGeometry(x, y);
+    const fl = lkTex(256, 256, function (g) { g.fillStyle = '#7d848c'; g.fillRect(0, 0, 256, 256); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { const v = 176 + ((i * 7 + j * 13) % 5) * 5; g.fillStyle = 'rgb(' + v + ',' + (v + 3) + ',' + (v + 7) + ')'; g.fillRect(i * 64 + 2, j * 64 + 2, 60, 60); } }); fl.wrapS = fl.wrapT = THREE.RepeatWrapping; fl.repeat.set(9, 6);
+    const f = add(pl(LKW * 2, 12), std({ map: fl, roughness: 0.45 }), 0, 0, 3); f.rotation.x = -Math.PI / 2;
+    const tile = lkTex(256, 256, function (g) { g.fillStyle = '#dfe9ee'; g.fillRect(0, 0, 256, 256); for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { const v = (i * 5 + j * 11) % 4; g.fillStyle = ['#58a9c4', '#63b2cc', '#4f9fbb', '#6bbad3'][v]; g.fillRect(i * 32 + 1.5, j * 32 + 1.5, 29, 29); } }); tile.wrapS = tile.wrapT = THREE.RepeatWrapping; tile.repeat.set(3, 2);
+    // Rückwand: Spinde mit Trikot, Nummer und Name
+    const n = Math.min(11, ps.length), W = 10.9, lock = lkTex(2048, 640, function (g) {
+      g.fillStyle = '#6b4a30'; g.fillRect(0, 0, 2048, 640); const w = 2048 / 11;
+      for (let i = 0; i < 11; i++) {
+        const x = i * w, p = ps[i]; const gr = g.createLinearGradient(0, 70, 0, 640); gr.addColorStop(0, '#1d1510'); gr.addColorStop(0.5, '#3a291c'); gr.addColorStop(1, '#2a1e15'); g.fillStyle = gr; g.fillRect(x + 9, 76, w - 18, 556); g.fillStyle = '#8a6342'; g.fillRect(x + 4, 150, w - 8, 9);
+        g.fillStyle = '#0d1420'; g.fillRect(x + 8, 12, w - 16, 52); if (!p) continue;
+        g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '800 25px -apple-system, Helvetica, Arial'; g.fillText(String(p.num) + ' ' + String(p.name).split(' ').pop(), x + w / 2, 39, w - 26);
+        const cx = x + w / 2; g.strokeStyle = '#c9ccd2'; g.lineWidth = 3; g.beginPath(); g.moveTo(cx, 160); g.lineTo(cx, 182); g.moveTo(cx - 38, 200); g.lineTo(cx, 182); g.lineTo(cx + 38, 200); g.stroke();
+        g.fillStyle = c1; g.beginPath(); g.moveTo(cx - 30, 194); g.lineTo(cx + 30, 194); g.lineTo(cx + 70, 226); g.lineTo(cx + 54, 268); g.lineTo(cx + 42, 258); g.lineTo(cx + 44, 392); g.lineTo(cx - 44, 392); g.lineTo(cx - 42, 258); g.lineTo(cx - 54, 268); g.lineTo(cx - 70, 226); g.closePath(); g.fill();
+        g.fillStyle = lum(c1) > 0.55 ? '#14161a' : '#fff'; g.font = '900 72px -apple-system, Helvetica, Arial'; g.fillText(String(p.num), cx, 306); g.fillStyle = c2; g.fillRect(cx - 44, 380, 88, 9);
+      }
+    });
+    add(pl(LKW * 2, 3.4), std({ color: 0xcfd6dd }), 0, 1.7, -3.05); add(pl(W, 2.55), std({ map: lock, roughness: 0.7 }), -2.45, 1.3, -2.75);
+    const wood = std({ color: new THREE.Color(0x7a5637).convertSRGBToLinear() }), steel = std({ color: 0x9aa3ad, roughness: 0.3, metalness: 0.7 });
+    for (let i = 0; i <= 11; i++) add(box(0.05, 2.55, 0.5), wood, -2.45 - W / 2 + i * W / 11, 1.3, -2.52);
+    add(box(W, 0.06, 0.5), wood, -2.45, 2.58, -2.52); add(box(W, 0.07, 0.44), wood, -2.45, 0.44, -2.05); for (let i = 0; i < 6; i++) add(box(0.06, 0.42, 0.36), steel, -2.45 - W / 2 + 0.3 + i * (W - 0.6) / 5, 0.21, -2.05);
+    add(box(W, 0.3, 0.02), std({ color: new THREE.Color(c1).convertSRGBToLinear() }), -2.45, 2.95, -3.0);
+    // linke Wand mit Bank und Taktiktafel
+    const wall = std({ color: 0xc3cbd3 }); add(pl(12, 3.4), wall, -LKW, 1.7, 3, Math.PI / 2); add(pl(12, 3.4), std({ map: tile }), LKW, 1.7, 3, -Math.PI / 2);
+    add(box(0.44, 0.07, 5.6), wood, -LKW + 0.42, 0.44, 1.2);
+    const bd = lkTex(512, 320, function (g) { g.fillStyle = '#f4f6f7'; g.fillRect(0, 0, 512, 320); g.fillStyle = '#2f8a4a'; g.fillRect(16, 16, 480, 288); g.strokeStyle = '#fff'; g.lineWidth = 4; g.strokeRect(34, 32, 444, 256); g.beginPath(); g.moveTo(256, 32); g.lineTo(256, 288); g.stroke(); g.beginPath(); g.arc(256, 160, 42, 0, 7); g.stroke(); g.strokeRect(34, 90, 70, 140); g.strokeRect(408, 90, 70, 140); [[60, 160], [140, 70], [130, 130], [130, 190], [140, 250], [210, 100], [200, 160], [210, 220], [300, 80], [320, 160], [300, 240]].forEach(q => { g.fillStyle = '#ffd23f'; g.beginPath(); g.arc(q[0], q[1], 11, 0, 7); g.fill(); }); });
+    add(pl(2.6, 1.6), std({ map: bd }), -LKW + 0.03, 1.85, 1.2, Math.PI / 2);
+    // Duschen rechts: Fliesen, Brausen, Milchglas
+    add(pl(5.2, 3.4), std({ map: tile, roughness: 0.25 }), 5.8, 1.7, -3.0); add(box(0.1, 2.5, 2.2), std({ map: tile }), 3.62, 1.25, -2.0);
+    const wf = add(pl(4.7, 2.4), std({ map: tile, roughness: 0.15 }), 5.97, 0.006, -1.85); wf.rotation.x = -Math.PI / 2;
+    const glass = new THREE.MeshStandardMaterial({ color: 0xdff1f7, roughness: 0.9, transparent: true, opacity: 0.8, depthWrite: false }), heads = [];
+    for (const x of SHX) { add(box(0.035, 1.0, 0.035), steel, x, 1.75, -2.93); add(box(0.035, 0.035, 0.42), steel, x, 2.25, -2.73); const h = add(new THREE.CylinderGeometry(0.1, 0.12, 0.05, 16), steel, x, 2.22, -2.5); heads.push(h); const q = add(box(0.98, 1.12, 0.025), glass, x, 0.82, -1.15); q.renderOrder = 3; q.receiveShadow = false; add(box(1.0, 0.03, 0.04), steel, x, 1.39, -1.15); for (const k of [-0.49, 0.49]) add(box(0.03, 1.4, 0.04), steel, x + k, 0.7, -1.15); }
+    // Decke mit Leuchten
+    const ce = add(pl(LKW * 2, 12), new THREE.MeshBasicMaterial({ color: 0x8d959e }), 0, 3.4, 3); ce.rotation.x = Math.PI / 2; const lm = new THREE.MeshBasicMaterial({ color: hdr(1.5, 1.5, 1.45) }); for (const x of [-5.5, -1.8, 1.9, 5.8]) add(box(1.7, 0.05, 0.3), lm, x, 3.36, 0.3);
+    // Wasser und Dampf
+    const N = 420, pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 3).fill(-9), 3)); const wt = new THREE.Points(pg, new THREE.PointsMaterial({ color: 0xe9f8ff, size: 0.028, transparent: true, opacity: 0.8, depthWrite: false })); wt.frustumCulled = false; wt.renderOrder = 2; G.add(wt);
+    const st = lkTex(64, 64, function (g) { const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,.55)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); }), steam = []; for (let i = 0; i < 16; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: st, transparent: true, opacity: 0, depthWrite: false })); s.renderOrder = 4; G.add(s); steam.push({ s: s, t: i / 16 }); }
+    return { G: G, wt: wt, steam: steam, N: N };
+  }
+  const FITS = 4;
+  function lkKit(team, fit) {
+    const k = { c1: team.c1, c2: team.c2, pat: team.pat, shorts: team.shorts, socks: team.socks, short: team.short };
+    if (fit === 1) return { c1: team.c2, c2: team.c1, pat: 'uni', shorts: team.socks, socks: team.c2, short: team.short };
+    if (fit === 2) return { c1: '#2b3340', c2: team.c1, pat: 'uni', shorts: '#1d222b', socks: '#2b3340', short: team.short };
+    if (fit === 3) return { c1: '#f2efe8', c2: '#3f6fa8', pat: 'uni', shorts: '#34527c', socks: '#f2efe8', short: ' ', plain: true };
+    return k;
+  }
+  function lkFig(L, a) { const f = figure(lkKit(L.team, a.p.fit || 0), a.p, false); f.npc = true; f.root.userData.lk = true; f.root.position.set(a.s.x, 0, a.s.z); scene.add(f.root); if (a.f) { f.cur && Object.assign(f.cur, a.f.cur); disposeFig(a.f); } a.f = f; f.km.U.uFx.value.y = a.wet ? 1 : 0; }
+  function locker(team) {
+    if (LK) { LK.ps.forEach(a => disposeFig(a.f)); scene.remove(LK.room.G); LK.room.G.traverse(function (o) { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); LK.hid.forEach(function (o) { o.visible = true; }); LK = null; cam.snap = true; }
+    if (!team) return;
+    setPreview(null); setAmbience({ time: 'day', rain: false });
+    const L = LK = { team: team, ps: [], sel: -1, mode: 'room', hid: [], room: lkBuild(team, team.squad), t: 0 }; L.room.G.userData.lk = true; scene.add(L.room.G);
+    team.squad.forEach(function (p, i) {
+      const b = i < 11, h = b ? { x: -2.45 + (i - 5) * 0.99, z: -1.92, face: Math.PI / 2 } : { x: -LKW + 0.55, z: -1.1 + (i - 11) * 0.8, face: 0 };
+      const a = { i: i, p: p, home: h, s: npcState(h.x, h.z, h.face, -1), path: [], act: null, sitT: 1, wet: 0, seed: (i * 37 % 100) / 100 }; a.s.sit = 0.7 + a.seed * 0.6; lkFig(L, a); L.ps.push(a);
+    });
+    cam.snap = true;
+  }
+  const FRONT = { x: -1.0, z: 1.1 };
+  function lkGo(a, pts, then) { a.path = pts.slice(); a.then = then || null; a.s.sit = 0; }
+  function lkHome(a) { if (a.act === 'shower') return; const h = a.home; lkGo(a, [{ x: h.x + (a.i > 10 ? 0.7 : 0), z: a.i > 10 ? h.z : -1.2 }, h], function () { a.s.sit = 0.7 + a.seed * 0.6; a.turn = h.face; a.sat = true; }); }
+  // Spieler auswählen: er steht auf und kommt nach vorn
+  function lkSelect(i) {
+    const L = LK; if (!L) return; if (L.mode === 'meet') L.ps.forEach(a => { if (a.i !== i) lkHome(a); });
+    const o = L.ps[L.sel]; if (o && o.i !== i) lkHome(o); L.sel = i; L.mode = i >= 0 ? 'one' : 'room';
+    const a = L.ps[i]; if (a && a.act !== 'shower') { a.sat = false; lkGo(a, (Math.abs(a.s.z + 1.92) < 0.3 ? [{ x: a.s.x, z: -1.1 }] : []).concat([FRONT]), function () { a.turn = Math.PI / 2 - 0.12; }); }
+  }
+  function lkShower(i, done) {
+    const L = LK, a = L && L.ps[i]; if (!a || a.act === 'shower') return; const k = SHX.findIndex((x, j) => !L.ps.some(q => q.act === 'shower' && q.sh === j)); if (k < 0) return; a.act = 'shower'; a.sh = k; a.sat = false; L.mode = 'shower';
+    const x = SHX[k], gx = x - 0.7; lkGo(a, [{ x: gx, z: -0.3 }, { x: gx, z: -1.75 }, { x: x, z: -2.2 }], function () { a.turn = Math.PI / 2; a.showT = 7; a.done = function () { a.wet = 1; a.f.km.U.uFx.value.y = 1; lkGo(a, [{ x: gx, z: -1.75 }, { x: gx, z: -0.3 }, FRONT], function () { a.turn = Math.PI / 2; }); a.act = null; if (LK && LK.mode === 'shower') LK.mode = 'one'; if (done) done(); }; });
+  }
+  function lkWear(i, fit) { const a = LK && LK.ps[i]; if (!a) return; a.p.fit = fit; a.spin = 0.7; a.swap = true; a.wet = 0; }
+  function lkMeet() {
+    const L = LK; if (!L) return; L.sel = -1; L.mode = 'meet'; const M = L.ps.filter(a => a.act !== 'shower'), cols = Math.ceil(M.length / 2); L.cols = cols;
+    M.forEach(function (a, k) { const r = k % 2, c = Math.floor(k / 2), x = (c - (cols - 1) / 2) * 0.92 + (r ? 0.46 : 0) - 1.2, z = r ? -0.75 : 0.35; a.sat = false; lkGo(a, (Math.abs(a.s.z + 1.92) < 0.3 ? [{ x: a.s.x, z: -1.1 }] : []).concat([{ x: x, z: z }]), function () { a.turn = Math.PI / 2 + (x + 1.2) * 0.06; }); });
+  }
+  function lkAct(i, act, dur) { const a = LK && LK.ps[i]; if (!a || a.path.length || a.sat || a.act) return; a.s.act = act; a.s.actT = 0; a.s.actD = dur || 1.6; }
+  function lkPick(px, py) { if (!LK) return -1; let b = -1, bd = 90; LK.ps.forEach(function (a) { const q = project(a.s.x, a.s.sit ? 0.9 : 1.2, a.s.z), d = Math.hypot(q[0] - px, (q[1] - py) * 0.6); if (d < bd) { bd = d; b = a.i; } }); return b; }
+  function lkHead(i) { const a = LK && LK.ps[i]; return a ? project(a.s.x, a.s.sit && !a.path.length ? 1.45 : 2.05, a.s.z) : null; }
+  function lkStep(dt) {
+    const L = LK; L.t += dt; for (const o of scene.children) if (!o.isLight && !o.userData.lk && o.visible) { o.visible = false; if (L.hid.indexOf(o) < 0) L.hid.push(o); }
+    const cx = camera.position.x, cz = camera.position.z; let wet = null;
+    for (const a of L.ps) {
+      const s = a.s; if (s.act) { s.actT += dt; if (s.actT > s.actD) s.act = ''; }
+      if (a.path.length) { const q = a.path[0], last = a.path.length === 1; moveTo(a, q.x, q.z, 2.1, dt, false, { x: q.x, z: q.z + (last ? 0.01 : 0) }); if (Math.hypot(q.x - s.x, q.z - s.z) < (last ? 0.27 : 0.32)) { a.path.shift(); if (!a.path.length) { if (a.sat || a.home === q) { a.slip = { x: q.x, z: q.z }; } const f = a.then; a.then = null; if (f) f(); } } }
+      else { s.vx *= 0.7; s.vz *= 0.7; if (a.slip) { s.x += (a.slip.x - s.x) * Math.min(1, dt * 6); s.z += (a.slip.z - s.z) * Math.min(1, dt * 6); } if (a.turn !== undefined) turnTo(s, a.turn, Math.min(1, dt * 6)); }
+      if (a.path.length) a.slip = null;
+      if (a.showT > 0 && !a.path.length) { a.showT -= dt; wet = a; if (!s.act) { s.act = 'miss'; s.actT = 0.1 + Math.random() * 0.3; s.actD = 1.7; } if (a.showT <= 0) { s.act = ''; const d = a.done; a.done = null; if (d) d(); } }
+      let sp = 0; if (a.spin > 0) { a.spin -= dt; sp = (0.7 - a.spin) / 0.7 * Math.PI * 2; if (a.swap && a.spin < 0.35) { a.swap = false; lkFig(L, a); } }
+      const look = a.path.length ? { x: s.x + Math.cos(s.face) * 5, z: s.z + Math.sin(s.face) * 5 } : s.sit ? { x: s.x + Math.cos(s.face + Math.sin(L.t * 0.4 + a.seed * 9) * 0.6) * 4, z: s.z + Math.sin(s.face + Math.sin(L.t * 0.4 + a.seed * 9) * 0.6) * 4 } : { x: cx, z: cz };
+      pose(a.f, s, Math.max(dt, 0.001), { time: L.t + a.seed * 7, bx: look.x, bz: look.z, poss: -1, charge: 0, thrower: -1, scorer: -1, scoreT: -1, calm: true, snap: L.t < 0.05 });
+      if (!s.sit) footClamp(a.f, s, Math.max(dt, 1 / 60), true); else a.f.mesh.parent.position.y = 0;
+      a.f.root.position.set(s.x, 0, s.z); a.f.root.rotation.y = -(s.face + sp); a.f.root.visible = true;
+    }
+    const P = L.room.wt.geometry.attributes.position, A = P.array, sx = wet ? SHX[wet.sh] : 0; for (let k = 0; k < L.room.N; k++) { const j = k * 3; if (A[j + 1] < 0) { if (wet && Math.random() < 0.35) { const r = Math.random() * 0.1, an = Math.random() * 6.28; A[j] = sx + Math.cos(an) * r; A[j + 1] = 2.18 - Math.random() * 0.3; A[j + 2] = -2.5 + Math.sin(an) * r; } } else { A[j + 1] -= dt * (4.2 + (k % 7) * 0.15); A[j] += (A[j] - sx) * dt * 1.3; A[j + 2] += (A[j + 2] + 2.35) * dt * 1.3 + dt * 0.35; } } P.needsUpdate = true;
+    L.stm = (L.stm || 0) + ((wet ? 1 : 0) - (L.stm || 0)) * Math.min(1, dt * 0.8); if (wet) L.stx = sx; for (const q of L.room.steam) { q.t += dt * 0.22; if (q.t > 1) q.t -= 1; const v = q.t; q.s.position.set((L.stx || 6) + Math.sin(q.t * 6 + L.room.steam.indexOf(q)) * 0.55, 0.5 + v * 2.2, -1.9 + Math.cos(q.t * 5 + L.room.steam.indexOf(q) * 2) * 0.5); q.s.scale.setScalar(0.8 + v * 1.3); q.s.material.opacity = L.stm * 0.42 * Math.sin(v * Math.PI); }
+  }
+  function lkCam(tp, tl) {
+    const L = LK, as = camera.aspect, m = L.mode, a = L.ps[L.sel]; let x = 0, y = 1.05, z = -2, W = 16.2, H = 3.1, d = 9.6;
+    if (m === 'one' && a) { x = a.s.x; z = a.s.z; W = 1.7; H = 3.0; d = 4.8; y = 1.35; } else if (m === 'shower') { x = 6.1; z = -1.9; W = 4.4; H = 2.7; d = 6.2; y = 1.25; } else if (m === 'meet') { x = -1.0; z = 0; W = (L.cols || 8) * 0.92 + 0.8; H = 3.0; d = 7.4; y = 1.35; }
+    const free = 0.6;   // unten liegt die Bedienleiste, das Motiv kommt in den oberen Teil
+    let fov = 2 * Math.atan(Math.max(H / free / 2, W / as / 2) / d) * 180 / Math.PI; fov = clamp(fov, 18, 66); const vh = 2 * d * Math.tan(fov * Math.PI / 360);
+    tp.set(x * (m === 'room' ? 0.6 : 0.94), 1.75, Math.min(z + d, 8.6)); tl.set(x, y - vh * (0.5 - free / 2 - 0.02), z); return fov;
+  }
+
   // ---------- Bild pro Frame ----------
   const _m = new THREE.Object3D(), _q = new THREE.Quaternion(), _ax = new THREE.Vector3();
   let lastNow = 0, cheerAmt = 0, cheerWho = 0, crowdTens = 0, prevBY = 0.11;
@@ -4574,6 +4694,7 @@ var View = (function () {
     fx6Frame(dt, st, { time: time, bx: st ? st.ball.x : 0, bz: st ? st.ball.z : 0, poss: -1, charge: 0, thrower: -1, scorer: -1, scoreT: -1, calm: true, snap: false });
     if (CD.mat) CD.mat.uniforms.uChoreo.value += (((match && match.introT > 0 && !match.drill) ? 1 : 0) - CD.mat.uniforms.uChoreo.value) * Math.min(1, dt * 2);
     crowdStep(dt, cheerAmt, cheerWho, crowdTens, groan, gWho);
+    if (LK) lkStep(dt);
     if (preview) {
       const s = preview.st; if (!s.hold) s.face += dt * 0.8; s.i2 = 0; if (s.hold) time += 0;
       pose(preview, s, dt, { time: time, bx: s.bx !== undefined ? s.bx : Math.cos(s.face) * 5, bz: s.bz !== undefined ? s.bz : Math.sin(s.face) * 5, poss: 0, charge: s.charge || 0, thrower: s.thrower ? 0 : -1, scorer: s.scorer ? 0 : -1, scoreT: s.scoreT === undefined ? -1 : s.scoreT, calm: !!s.calm, snap: false });
@@ -4628,6 +4749,7 @@ var View = (function () {
   function updateCamera(dt, st) {
     let fov = 24, kp = 6, dofT = 0, focusT = fx.focusT; const P = cam.pos, L = cam.look, tp = _tp, tl = _tl, cm = CAMS[OPT.cam] || CAMS.tv;
     if (dbg) { tp.set(dbg[0], dbg[1], dbg[2]); tl.set(dbg[3], dbg[4], dbg[5]); fov = dbg[6] || 30; cam.snap = true; }
+    else if (LK) { fov = lkCam(tp, tl); kp = 3.2; }
     else if (preview) { tp.set(2.9, 1.5, 5.2); tl.set(-1.25, 0.98, 0); fov = 26; }
     else if (!match) { tp.set(0, cm[0], cm[1]); tl.set(0, 0, 2); }
     else if (rp && st) {
@@ -4665,7 +4787,7 @@ var View = (function () {
   }
   function project(x, y, z) { const v = new THREE.Vector3(x, y, z).project(camera); return [(v.x + 1) / 2 * window.innerWidth, (1 - v.y) / 2 * window.innerHeight, v.z < 1]; }
   return { init: init, setMatch: setMatch, swapPlayer: swapPlayer, setPreview: setPreview, frame: frame, project: project, cut: function () { cam.snap = true; }, record: record, replay: replayStart, replayStop: replayStop, replaying: function () { return !!rp; },
-    setOptions: setOptions, stats: function () { return { fps: Math.round(Q.fps), cost: Math.round(Q.cost || 0), level: Q.level, post: post.on, auto: Q.auto, pr: renderer.getPixelRatio(), size: post.size ? post.size[0] + 'x' + post.size[1] : '' }; }, faces: function () { initRB(); return RB.av ? RB.av.length : 1; }, lookNow: function (p) { initRB(); return lookOf(p); }, debugCam: function (a) { dbg = a; cam.snap = true; }, figs: function () { return figs; }, preview: function () { return preview; },
+    setOptions: setOptions, stats: function () { return { fps: Math.round(Q.fps), cost: Math.round(Q.cost || 0), level: Q.level, post: post.on, auto: Q.auto, pr: renderer.getPixelRatio(), size: post.size ? post.size[0] + 'x' + post.size[1] : '' }; }, locker: locker, inLocker: function () { return !!LK; }, lockerSel: lkSelect, lockerShower: lkShower, lockerWear: lkWear, lockerMeet: lkMeet, lockerAct: lkAct, lockerPick: lkPick, lockerHead: lkHead, lockerAllHome: function () { if (LK) LK.ps.forEach(lkHome); }, faces: function () { initRB(); return RB.av ? RB.av.length : 1; }, lookNow: function (p) { initRB(); return lookOf(p); }, debugCam: function (a) { dbg = a; cam.snap = true; }, figs: function () { return figs; }, preview: function () { return preview; },
     dbg: function () { return { F6: F6, camera: camera, scene: scene, renderer: renderer, CD: CD, cam: cam, amb: amb, wear: wear, led: led }; }, setAmbience: setAmbience, ambience: ambienceNow, acts: function () { return acts; }, shot: function (s) { if (s !== undefined) shot = s; return shot; }, directing: function () { return !!(shot && shot.on && shot.kind !== 'intro' && shot.kind !== 'orbit') || !!rp; }, fx: fx, ready: function () { return RB.ok && RB.loaded >= RB.want; } };
 })();
 </script>
@@ -5178,6 +5300,56 @@ var I18N = {
   "Haarfarbe": ["Hair colour", "Color de pelo", "Couleur des cheveux"],
   "Andere Frisur und anderes Gesicht": ["Next hairstyle and face", "Otro peinado y otra cara", "Autre coiffure et autre visage"],
   "Name und Haare ändern": ["Change name and hair", "Cambiar nombre y pelo", "Changer le nom et les cheveux"],
+  "Umkleidekabine": ["Locker room", "Vestuario", "Vestiaire"],
+  "Heimtrikot": ["Home kit", "Primera equipación", "Tenue domicile"],
+  "Auswärtstrikot": ["Away kit", "Segunda equipación", "Tenue extérieur"],
+  "Trainingsanzug": ["Training kit", "Ropa de entreno", "Tenue d’entraînement"],
+  "Freizeit": ["Casual", "Ropa de calle", "Tenue de ville"],
+  "links hinten": ["left back", "atrás a la izquierda", "derrière à gauche"],
+  "hinten in der Mitte": ["centre back", "atrás en el centro", "derrière au centre"],
+  "rechts hinten": ["right back", "atrás a la derecha", "derrière à droite"],
+  "links im Mittelfeld": ["left midfield", "a la izquierda en el mediocampo", "au milieu à gauche"],
+  "im Mittelfeld": ["midfield", "en el mediocampo", "au milieu"],
+  "rechts im Mittelfeld": ["right midfield", "a la derecha en el mediocampo", "au milieu à droite"],
+  "links vorne": ["left wing", "delante a la izquierda", "devant à gauche"],
+  "vorne in der Mitte": ["centre forward", "delante en el centro", "devant au centre"],
+  "rechts vorne": ["right wing", "delante a la derecha", "devant à droite"],
+  "ich nehme dem Gegner den Ball weg": ["I’ll win the ball back", "le quito el balón al rival", "je prends le ballon à l’adversaire"],
+  "ich bleibe hinten": ["I’ll stay back", "me quedo atrás", "je reste derrière"],
+  "ich laufe nach vorn und suche das Tor": ["I’ll run forward and look for goal", "corro hacia delante y busco el gol", "je monte et je cherche le but"],
+  "Alles klar, ich spiele wieder wie immer.": ["All right, I’ll play as usual again.", "Vale, vuelvo a jugar como siempre.", "D’accord, je rejoue comme d’habitude."],
+  "Ich bin der Torwart. Ich bleibe im Tor und halte alles!": ["I’m the keeper. I’ll stay in goal and save everything!", "Soy el portero. ¡Me quedo en la portería y lo paro todo!", "Je suis le gardien. Je reste dans le but et j’arrête tout !"],
+  "Verstanden, Trainer! Ich sitze noch auf der Bank. Stell mich im Kader auf, dann mache ich das.": ["Got it, coach! I’m still on the bench. Put me in the line-up and I’ll do it.", "¡Entendido, míster! Todavía estoy en el banquillo. Ponme en el once y lo hago.", "Compris, coach ! Je suis encore sur le banc. Mets-moi dans le onze et je le fais."],
+  "Verstanden, Trainer! Ich spiele {0}": ["Got it, coach! I’ll play {0}", "¡Entendido, míster! Juego {0}", "Compris, coach ! Je joue {0}"],
+  "Verstanden, Trainer!": ["Got it, coach!", "¡Entendido, míster!", "Compris, coach !"],
+  "Den Pass machst du am Ball. Ich halte mich bereit!": ["You make the pass on the ball. I’ll be ready!", "El pase lo das tú con el balón. ¡Yo estoy listo!", "La passe, c’est toi qui la fais. Je suis prêt !"],
+  "Danke, Trainer! Wir geben alles!": ["Thanks, coach! We’ll give it everything!", "¡Gracias, míster! ¡Lo daremos todo!", "Merci, coach ! On va tout donner !"],
+  "Das tut gut zu hören. Heute gewinnen wir!": ["Good to hear. We’ll win today!", "Qué bueno oírlo. ¡Hoy ganamos!", "Ça fait plaisir. Aujourd’hui on gagne !"],
+  "Wir schaffen das zusammen!": ["We’ll do it together!", "¡Juntos lo logramos!", "On va y arriver ensemble !"],
+  "Tut mir leid, Trainer. Ich mache es besser.": ["Sorry, coach. I’ll do better.", "Lo siento, míster. Lo haré mejor.", "Désolé, coach. Je ferai mieux."],
+  "Ich trainiere noch mehr, versprochen.": ["I’ll train harder, I promise.", "Entrenaré más, lo prometo.", "Je m’entraînerai plus, promis."],
+  "Hallo Trainer!": ["Hello coach!", "¡Hola, míster!", "Bonjour coach !"],
+  "Hallo Trainer, ich bin bereit!": ["Hello coach, I’m ready!", "¡Hola, míster, estoy listo!", "Bonjour coach, je suis prêt !"],
+  "Gute Frage, Trainer. Ich bin auf jeden Fall bereit!": ["Good question, coach. I’m ready in any case!", "Buena pregunta, míster. ¡Yo estoy listo!", "Bonne question, coach. En tout cas, je suis prêt !"],
+  "Ja, Trainer!": ["Yes, coach!", "¡Sí, míster!", "Oui, coach !"],
+  "Okay, Trainer!": ["Okay, coach!", "¡Vale, míster!", "D’accord, coach !"],
+  "Ich habe zugehört, Trainer. Sag mir zum Beispiel: links hinten, vorne, oder nimm ihm den Ball weg.": ["I’m listening, coach. Tell me for example: left back, up front, or win the ball.", "Te escucho, míster. Dime por ejemplo: atrás a la izquierda, delante, o quítale el balón.", "Je t’écoute, coach. Dis-moi par exemple : derrière à gauche, devant, ou récupère le ballon."],
+  "Unten ist dein Tor. Gelb: Spieler mit einer Aufgabe von dir.": ["Your goal is at the bottom. Yellow: players with a task from you.", "Abajo está tu portería. Amarillo: jugadores con una tarea tuya.", "Ton but est en bas. Jaune : joueurs avec une consigne."],
+  "Schreib deiner Mannschaft": ["Write to your team", "Escribe a tu equipo", "Écris à ton équipe"],
+  "{0}, du gehst links hinten und nimmst dem Gegner den Ball weg.": ["{0}, go left at the back and take the ball from the opponent.", "{0}, ve atrás a la izquierda y quítale el balón al rival.", "{0}, va derrière à gauche et récupère le ballon."],
+  "Sagen": ["Say it", "Decir", "Dire"],
+  "Alle Aufgaben löschen": ["Clear all tasks", "Borrar todas las tareas", "Effacer toutes les consignes"],
+  "Sag {0} etwas": ["Say something to {0}", "Dile algo a {0}", "Dis quelque chose à {0}"],
+  "Duschen": ["Shower", "Ducharse", "Douche"],
+  "Umziehen": ["Change clothes", "Cambiarse", "Se changer"],
+  "Reden": ["Talk", "Hablar", "Parler"],
+  "Reunion": ["Team meeting", "Reunión", "Réunion"],
+  "Raus": ["Leave", "Salir", "Sortir"],
+  "Tippe einen Spieler an.": ["Tap a player.", "Toca a un jugador.", "Touche un joueur."],
+  "Ah, das tut gut! Frisch geduscht.": ["Ah, that feels good! Fresh and clean.", "¡Ah, qué bien! Recién duchado.", "Ah, ça fait du bien ! Tout propre."],
+  "Wen meinst du, Trainer? Schreib den Namen dazu.": ["Who do you mean, coach? Add the name.", "¿A quién te refieres, míster? Escribe el nombre.", "De qui parles-tu, coach ? Écris le nom."],
+  "Alles klar, Trainer! Das machen wir alle zusammen.": ["All right, coach! We’ll all do it together.", "¡Claro, míster! Lo hacemos todos juntos.", "D’accord, coach ! On le fait tous ensemble."],
+  "Dann tauschen wir. Ich gehe {0}.": ["Then we’ll swap. I’ll go {0}.", "Entonces cambiamos. Yo voy {0}.", "Alors on échange. Je vais {0}."],
   "Dein Torwart hält": ["Your keeper saves", "Tu portero para", "Ton gardien arrête"],
   "Vereinslos": ["Free agent", "Sin club", "Sans club"],
   "Für ihn rückt ein Spieler aus der Jugend nach.": ["A youth player will step up for him.", "Un jugador de la cantera ocupará su lugar.", "Un jeune du centre de formation prendra sa place."],
@@ -5190,7 +5362,7 @@ var Lang = (function () {
   'use strict';
   const LIST = ['de', 'en', 'es', 'fr'], NAMES = { de: 'Deutsch', en: 'English', es: 'Español', fr: 'Français' };
   let cur = 'de', idx = -1;
-  const DYN = '#hubHead,#hubNext,#hubTable,#hubLast,#repBody,#eSquad,#score,#drill,#banner,#label,#pop,#who,#hint,#fps,#sStat,#mCareerBtn,select';
+  const DYN = '#hubHead,#hubNext,#hubTable,#hubLast,#repBody,#eSquad,#score,#drill,#banner,#label,#pop,#who,#hint,#fps,#sStat,#mCareerBtn,#lkBar,#lkSay,select';
   // Übersetzt einen deutschen Text. Leerzeichen am Rand bleiben erhalten, unbekannte Texte (Namen) bleiben, wie sie sind.
   function T(s) {
     if (typeof s !== 'string' || !s) return s;
@@ -5571,7 +5743,7 @@ var Vollbild = (function () {
   'use strict';
   const $ = id => document.getElementById(id), KEY = 'ligasol-save-v1', DT = Fb.C.DT, PL = Fb.C.PL, PW = Fb.C.PW;
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const T = Lang.T, F = Lang.F, DIFF = ['Leicht', 'Mittel', 'Schwer'], SCREENS = ['menu', 'editor', 'hub', 'friendly', 'training', 'settings', 'help', 'online', 'kader', 'train', 'market', 'wcup'];
+  const T = Lang.T, F = Lang.F, DIFF = ['Leicht', 'Mittel', 'Schwer'], SCREENS = ['menu', 'editor', 'hub', 'friendly', 'training', 'settings', 'help', 'online', 'kader', 'train', 'market', 'wcup', 'locker'];
   let save = load(), match = null, demo = null, paused = false, onEnd = null, kind = '', bannerT = 0, lastState = '', repWait = 0, repOn = false, repN = 0, repQ = [], popT = 0, fpsOn = false, shotT = -9, shotN = 0, nowT = 0, whT = -9, lateSaid = false;
   const TRICK = { step: 'Übersteiger', roul: 'Roulette', side: 'Körpertäuschung', drag: 'Zieher', flick: 'Lupfer', fake: 'Schussfinte' };
 
@@ -6027,6 +6199,119 @@ var Vollbild = (function () {
   }
   $('mWC').onclick = openWC; $('wcBack').onclick = openMenu;
 
+  // ---------- Umkleidekabine: Bedienung, Gespräche und Mannschaftsbesprechung ----------
+  let LX = null;
+  const norm = x => String(x).toLowerCase().replace(/ß/g, 'ss').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ');
+  const FITN = ['Heimtrikot', 'Auswärtstrikot', 'Trainingsanzug', 'Freizeit'];
+  const CMD = {
+    left: /\b(links|linke\w*|izquierd\w*|left|gauche)\b/, right: /\b(rechts|rechte\w*|derech\w*|right|droite?)\b/, mid: /\b(mitte|zentrum|zentral|centro|en medio|middle|cent(?:re|er)|au milieu)\b/,
+    back: /\b(unten|hinten|abwehr|verteidig\w*|zuruck|abajo|atras|defen[sd]\w*|defiend\w*|behind|bottom|down|stay back|at the back|derriere|arriere|en bas)\b/, front: /\b(oben|vorne?|sturm\w*|angriff|arriba|adelante|delante|ataque|ataca\w*|front|forward|top|attack\w*|devant|avant|en haut|attaque\w*)\b/, half: /\b(mittelfeld|mediocampo|centro del campo|midfield|milieu de terrain)\b/,
+    press: /(wegnehm|wegnimm|abnehm|abjag|klau|erober|press|gratsch|bewach|\bdeck|entgegenkomm|\bstor(?:e|en|st)?\b|quita|robar?\b|presion|\bmarca|steal|tackl|win the ball|take the ball|\bmark\b|\bvole|recuper|harcel|\bnimm\b.*\bball\b.*\b(?:weg|ab)\b)/, stay: /\b(bleib\w*|stay|quedate|reste\w*)\b/, run: /\b(renn\w*|lauf\w*|corre\w*|run|sprint\w*|cours|schiess\w*|schuss|tore?|gol(?:es)?|goals?|score|shoot|dispara\w*|tira\w*|remata\w*|marque\w*|tire\w*|but)\b/,
+    pass: /\b(pass\w*|abspiel\w*|pasa\w*|pase)\b/, reset: /\b(normal|wie immer|vergiss|olvida\w*|como siempre|forget|as usual|oublie|comme d.habitude)\b/, all: /\b(alle|jeder|ihr|manner|jungs|todos|chicos|equipo|vosotros|everyone|everybody|all|team|guys|tous|les gars)\b/,
+    good: /\b(gut\w*|super|toll\w*|stark\w*|klasse|bravo|stolz|gewinn\w*|schaff\w*|danke|bien|genial|vamos|animo|ganar\w*|gracias|great|good|win|proud|thanks|allez|gagn\w*|merci|fort)\b/, bad: /\b(schlecht\w*|mies\w*|faul\w*|mal|malo|peor|bad|lazy|terrible|nul|mauvais)\b/, hi: /\b(hallo|hi|hey|hola|hello|salut|bonjour|servus|moin)\b/
+  };
+  function lev1(a, b) { if (a === b) return true; if (Math.abs(a.length - b.length) > 1 || a.length < 5) return false; let i = 0, j = 0, e = 0; while (i < a.length && j < b.length) { if (a[i] === b[j]) { i++; j++; } else { if (++e > 1) return false; if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; } } } return e + (a.length - i) + (b.length - j) <= 1; }
+  // Text in Abschnitte je angesprochenem Spieler zerlegen
+  function splitTalk(txt, sq) {
+    const s = norm(txt), hits = [], re = /[a-z0-9']+/g; let m, skip = -1; const N = sq.map(p => norm(p.name).split(' '));
+    while ((m = re.exec(s))) {
+      if (m.index < skip) continue; const w = m[0], c = []; if (w.length < 3) continue; N.forEach((n, i) => { if (n.some(x => x.length > 2 && lev1(x, w))) c.push(i); }); if (!c.length) continue;
+      const nx = (/^\s+([a-z0-9']+)/.exec(s.slice(m.index + w.length)) || [])[1]; let who = c; if (c.length > 1 && nx) { const f = c.filter(i => N[i].some(x => lev1(x, nx) && x !== w)); if (f.length) who = f; } const ex = who.filter(i => N[i].indexOf(w) >= 0); if (ex.length) who = ex;
+      let end = m.index + w.length; if (nx && N[who[0]].some(x => x !== w && lev1(x, nx))) end = s.indexOf(nx, end) + nx.length;
+      const pre = s.slice(0, m.index).trim(), addr = !pre || /[.!?,;:]$/.test(pre) || /\b(und|y|e|and|et|hallo|hey|hola|hi|hello|salut)$/.test(pre), post = /^\s*([,:!]|du\b|tu\b|you\b)/.test(s.slice(end));
+      skip = end; if (addr || post) hits.push({ i: who[0], a: m.index, b: end });
+    }
+    const out = []; if (!hits.length) return [{ i: -1, s: s }]; if (hits[0].a > 3 && /[a-z]{3}/.test(s.slice(0, hits[0].a))) out.push({ i: -1, s: s.slice(0, hits[0].a) });
+    hits.forEach((h, k) => { let t = s.slice(h.b, k + 1 < hits.length ? hits[k + 1].a : s.length); if (k + 1 < hits.length && !/[a-z]{4}/.test(t)) t = s.slice(hits[k + 1].b, k + 2 < hits.length ? hits[k + 2].a : s.length); out.push({ i: h.i, s: t }); }); return out;   // "Leo und Pablo, bleibt hinten" gilt für beide
+  }
+  function readOrder(s) {
+    const o = { d: {} }; let any = false; const t = s.replace(/\bback\b/g, 'behind'), L = CMD.left.test(t), R = CMD.right.test(t);
+    if (CMD.reset.test(t)) return { reset: true, any: true };
+    if (L !== R) { o.fz = L ? -0.72 : 0.72; any = true; } else if (CMD.mid.test(t) && !CMD.half.test(t)) { o.fz = 0; any = true; }
+    const pr = CMD.press.test(t); if (pr) { o.d.press = 1; any = true; }
+    if (CMD.half.test(t)) { o.fx = 0.42; any = true; } else if (CMD.back.test(t)) { o.fx = 0.2; o.d.back = CMD.stay.test(t) ? 1 : 0; any = true; } else if (CMD.front.test(t)) { o.fx = 0.7; any = true; }
+    if (CMD.run.test(t) && !o.d.back && o.fx !== 0.2) { o.d.fwd = 1; any = true; }
+    if (!any && CMD.stay.test(t)) { o.d.back = 1; any = true; } if (!o.d.back) delete o.d.back; o.any = any; return o;
+  }
+  function placeName(fx, fz) { const v = fx < 0.3 ? 0 : fx < 0.62 ? 1 : 2, h = fz < -0.4 ? 0 : fz > 0.4 ? 2 : 1; return T([['links hinten', 'hinten in der Mitte', 'rechts hinten'], ['links im Mittelfeld', 'im Mittelfeld', 'rechts im Mittelfeld'], ['links vorne', 'vorne in der Mitte', 'rechts vorne']][v][h]); }
+  function spotOf(t, i) { const f = Fb.FORM[t.form][i], o = t.squad[i].ord; return f ? [o && o.fx !== undefined ? o.fx : f[1], o && o.fz !== undefined ? o.fz : f[2]] : null; }
+  function dutyTxt(d) { const a = []; if (d.press) a.push(T('ich nehme dem Gegner den Ball weg')); if (d.back) a.push(T('ich bleibe hinten')); if (d.fwd) a.push(T('ich laufe nach vorn und suche das Tor')); return a.join(', '); }
+  function swapSpot(i, was) {
+    const t = save.team, a = spotOf(t, i), F0 = Fb.FORM[t.form]; if (!a || !was || Math.hypot(a[0] - was[0], a[1] - was[1]) < 0.12) return -1;
+    for (let j = 1; j < F0.length; j++) { if (j === i) continue; const p = t.squad[j], q = spotOf(t, j); if (p.ord && p.ord.fx !== undefined && !p.ord.sw) continue; if (Math.abs(a[0] - q[0]) < 0.14 && Math.abs(a[1] - q[1]) < 0.24) { p.ord = { fx: was[0], fz: was[1], sw: 1, d: p.ord ? p.ord.d : {} }; return j; } }
+    return -1;
+  }
+  // Anweisung für einen Spieler speichern und seine Antwort liefern
+  function giveOrder(i, s) {
+    const t = save.team, p = t.squad[i], o = readOrder(s), first = p.name.split(' ')[0];
+    if (o.reset) { delete p.ord; return T('Alles klar, ich spiele wieder wie immer.'); }
+    if (o.any) {
+      const f = Fb.FORM[t.form][i]; if (f && f[0] === 'GK') return T('Ich bin der Torwart. Ich bleibe im Tor und halte alles!');
+      const n = p.ord ? { fx: p.ord.fx, fz: p.ord.fz, d: Object.assign({}, p.ord.d) } : { d: {} }; if (o.fx !== undefined) { n.fx = o.fx; delete n.d.back; if (o.fx < 0.5) delete n.d.fwd; } if (o.fz !== undefined) n.fz = o.fz; Object.assign(n.d, o.d); if (o.d.back) delete n.d.fwd; if (o.d.fwd) delete n.d.back; const was = f && spotOf(t, i); delete n.sw; p.ord = n; const sj = f && (o.fx !== undefined || o.fz !== undefined) ? swapSpot(i, was) : -1; if (sj >= 0) { const w = spotOf(t, sj); lkBubble(sj, F('Dann tauschen wir. Ich gehe {0}.', placeName(w[0], w[1])), 9); }
+      if (!f) return T('Verstanden, Trainer! Ich sitze noch auf der Bank. Stell mich im Kader auf, dann mache ich das.');
+      const q = spotOf(t, i), du = dutyTxt(n.d); return (o.fx !== undefined || o.fz !== undefined ? F('Verstanden, Trainer! Ich spiele {0}', placeName(q[0], q[1])) : T('Verstanden, Trainer!')) + (du ? (o.fx !== undefined || o.fz !== undefined ? T(' und ') : ' ') + du : '') + '.';
+    }
+    if (CMD.pass.test(s)) return T('Den Pass machst du am Ball. Ich halte mich bereit!');
+    return chat(s, first);
+  }
+  function chat(s, first) {
+    const pick = a => T(a[Math.floor(Math.random() * a.length)]);
+    if (CMD.good.test(s)) { const k = save.season ? save.season.n * 100 + save.season.day : 0; if (save.team.talk !== k) { save.team.talk = k; save.team.chem = Math.min(0.95, (save.team.chem === undefined ? 0.6 : save.team.chem) + 0.02); } return pick(['Danke, Trainer! Wir geben alles!', 'Das tut gut zu hören. Heute gewinnen wir!', 'Wir schaffen das zusammen!']); }
+    if (CMD.bad.test(s)) return pick(['Tut mir leid, Trainer. Ich mache es besser.', 'Ich trainiere noch mehr, versprochen.']);
+    if (CMD.hi.test(s)) return pick(['Hallo Trainer!', 'Hallo Trainer, ich bin bereit!']);
+    if (/\?/.test(s)) return pick(['Gute Frage, Trainer. Ich bin auf jeden Fall bereit!', 'Ja, Trainer!']);
+    return pick(['Okay, Trainer!', 'Ich habe zugehört, Trainer. Sag mir zum Beispiel: links hinten, vorne, oder nimm ihm den Ball weg.']);
+  }
+  function openLocker() {
+    if (!save.team) return openEditor(); Liga.migrate(save); demo = null; show('locker'); View.locker(save.team); LX = { sel: -1, mode: '', say: [] }; lkDraw();
+  }
+  function closeLocker(next) { persist(); LX = null; $('lkSay').innerHTML = ''; View.locker(null); startDemo(); (next || openHub)(); }
+  function lkBubble(i, txt, sec) { LX.say = LX.say.filter(b => b.i !== i); if (LX.say.length > 2) LX.say.shift(); LX.say.push({ i: i, txt: txt, t: sec || 6 }); $('lkSay').innerHTML = LX.say.map(b => '<div data-i="' + b.i + '"><b>' + esc(save.team.squad[b.i].name.split(' ')[0]) + '</b> ' + esc(b.txt) + '</div>').join(''); }
+  function lkTick(dt) {
+    if (!LX) return; let ch = false; for (const b of LX.say) b.t -= dt; if (LX.say.some(b => b.t <= 0)) { LX.say = LX.say.filter(b => b.t > 0); ch = true; } if (ch) { const k = LX.say; $('lkSay').querySelectorAll('div').forEach(e => { if (!k.some(b => b.i === +e.dataset.i)) e.remove(); }); }
+    $('lkSay').querySelectorAll('div').forEach(function (e, n) { const q = View.lockerHead(+e.dataset.i); if (!q) return; const w = e.offsetWidth, h = e.offsetHeight; e.style.transform = 'translate(' + Math.round(Math.max(8, Math.min(window.innerWidth - w - 8, q[0] - w / 2))) + 'px,' + Math.round(Math.max(56 + n * (LX.mode === 'meet' ? h + 6 : 0), q[1] - h - 8)) + 'px)'; });
+  }
+  function boardSvg() {
+    const t = save.team; let h = '<svg viewBox="0 0 220 150" class="lkb"><rect width="220" height="150" rx="8" fill="#23713d"/><g fill="none" stroke="#fff" stroke-opacity=".55"><rect x="8" y="6" width="204" height="138"/><path d="M8 75h204M75 144v-22h70v22M75 6v22h70V6"/><circle cx="110" cy="75" r="17"/></g>';
+    Fb.FORM[t.form].forEach(function (f, i) { const q = spotOf(t, i), o = t.squad[i].ord, x = 110 + q[1] * 92, y = 140 - q[0] * 165; h += '<circle cx="' + x.toFixed(0) + '" cy="' + y.toFixed(0) + '" r="8.5" fill="' + (o && !o.sw ? '#d7f24a' : o ? '#ffd9a0' : '#fff') + '"/><text x="' + x.toFixed(0) + '" y="' + (y + 3.2).toFixed(0) + '" font-size="9" font-weight="800" text-anchor="middle" fill="#111">' + esc(t.squad[i].num) + '</text>' + (o && o.d.press ? '<text x="' + (x + 9).toFixed(0) + '" y="' + (y - 4).toFixed(0) + '" font-size="9">⚔️</text>' : '') + (o && o.d.fwd ? '<text x="' + (x + 9).toFixed(0) + '" y="' + (y - 4).toFixed(0) + '" font-size="9">⬆️</text>' : ''); });
+    return h + '</svg>';
+  }
+  function lkDraw() {
+    const t = save.team, p = t.squad[LX.sel], m = LX.mode; let h = '';
+    if (m === 'meet') {
+      const L = t.squad.map((q, i) => [q, i]).filter(x => x[0].ord && Fb.FORM[t.form][x[1]]);
+      h = '<div class="lkm"><div>' + boardSvg() + '<p class="small">' + T('Unten ist dein Tor. Gelb: Spieler mit einer Aufgabe von dir.') + '</p></div><div><label class="fld">' + T('Schreib deiner Mannschaft') + '<textarea id="lkTxt" rows="3" maxlength="400" placeholder="' + esc(F('{0}, du gehst links hinten und nimmst dem Gegner den Ball weg.', t.squad[1].name.split(' ')[0])) + '"></textarea></label><div class="row" style="margin-top:8px"><button id="lkSend" class="primary">' + T('Sagen') + '</button><button id="lkClr"' + (t.squad.some(q => q.ord) ? '' : ' disabled') + '>' + T('Alle Aufgaben löschen') + '</button><button id="lkUp">' + T('Zurück') + '</button></div><div class="small" style="margin-top:8px">' + L.map(x => { const q = spotOf(t, x[1]), d = dutyTxt(x[0].ord.d); return '<div><b>' + esc(x[0].name) + ':</b> ' + placeName(q[0], q[1]) + (d ? ', ' + d : '') + '</div>'; }).join('') + '</div></div></div>';
+    } else {
+      h = '<div class="lkp">' + t.squad.map((q, i) => '<button data-i="' + i + '" class="' + (i === LX.sel ? 'on' : '') + '"><b>' + esc(q.num) + '</b> ' + esc(q.name.split(' ')[0]) + '</button>').join('') + '</div>';
+      if (m === 'talk' && p) h += '<div class="row"><input id="lkTxt" maxlength="200" placeholder="' + esc(F('Sag {0} etwas', p.name.split(' ')[0])) + '"><button id="lkSend" class="primary">' + T('Sagen') + '</button><button id="lkUp">' + T('Zurück') + '</button></div>';
+      else if (m === 'wear' && p) h += '<div class="row">' + FITN.map((n, k) => '<button data-f="' + k + '"' + ((p.fit || 0) === k ? ' class="primary"' : '') + '>' + T(n) + '</button>').join('') + '<button id="lkUp">' + T('Zurück') + '</button></div>';
+      else h += '<div class="row"><button id="lkSh"' + (p ? '' : ' disabled') + '>🚿 ' + T('Duschen') + '</button><button id="lkWe"' + (p ? '' : ' disabled') + '>👕 ' + T('Umziehen') + '</button><button id="lkTa"' + (p ? '' : ' disabled') + '>💬 ' + T('Reden') + '</button><button id="lkMe" class="primary">📣 ' + T('Reunion') + '</button><button id="lkEx">' + T('Raus') + '</button></div>' + (p ? '' : '<p class="small" style="margin-top:8px">' + T('Tippe einen Spieler an.') + '</p>');
+    }
+    $('lkBar').innerHTML = h; const go = (id, fn) => { if ($(id)) $(id).onclick = fn; }, mode = x => { LX.mode = x; lkDraw(); if ($('lkTxt')) $('lkTxt').focus(); };
+    $('lkBar').querySelectorAll('.lkp button').forEach(b => { b.onclick = function () { lkSel(+b.dataset.i); }; }); const on = $('lkBar').querySelector('.lkp .on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'center' });
+    $('lkBar').querySelectorAll('[data-f]').forEach(b => { b.onclick = function () { View.lockerWear(LX.sel, +b.dataset.f); persist(); lkDraw(); }; });
+    go('lkSh', function () { const i = LX.sel; View.lockerShower(i, function () { if (LX) lkBubble(i, T('Ah, das tut gut! Frisch geduscht.'), 5); }); Snd.unlock(); }); go('lkWe', () => mode('wear')); go('lkTa', () => mode('talk')); go('lkEx', () => closeLocker());
+    go('lkMe', function () { LX.sel = -1; View.lockerMeet(); mode('meet'); }); go('lkUp', function () { if (LX.mode === 'meet') View.lockerSel(-1), View.lockerAllHome(); mode(''); });
+    go('lkClr', function () { t.squad.forEach(q => { delete q.ord; }); persist(); lkDraw(); });
+    go('lkSend', lkSend); if ($('lkTxt')) $('lkTxt').onkeydown = function (e) { e.stopPropagation(); if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); lkSend(); } };
+  }
+  function lkSel(i) { if (!LX) return; LX.sel = i; if (LX.mode === 'meet') LX.mode = ''; View.lockerSel(i); lkDraw(); }
+  function lkSend() {
+    const v = $('lkTxt').value.trim(); if (!v) return; const t = save.team;
+    if (LX.mode === 'talk') { const i = LX.sel; lkBubble(i, giveOrder(i, norm(v)), 7); View.lockerAct(i, CMD.good.test(norm(v)) ? 'five' : 'argue'); $('lkTxt').value = ''; persist(); return; }
+    LX.say = []; const parts = splitTalk(v, t.squad), nf = Fb.FORM[t.form].length; let q = 0;
+    for (const a of parts) {
+      if (a.i >= 0) { lkBubble(a.i, giveOrder(a.i, a.s), 9); View.lockerAct(a.i, 'five'); q++; continue; }
+      const o = readOrder(a.s), sp = 1 + Math.floor(Math.random() * (nf - 1));
+      if (o.reset) t.squad.forEach(p => { delete p.ord; }); else if (o.any && (o.d.press || o.d.back || o.d.fwd)) for (let i = 1; i < nf; i++) { const p = t.squad[i], n = p.ord || { d: {} }; if (o.d.press) n.d.press = n.d.press || 2; if (o.d.back && Fb.FORM[t.form][i][0] === 'DF') n.d.back = 1; if (o.d.fwd && Fb.FORM[t.form][i][0] === 'FW') n.d.fwd = 1; if (Object.keys(n.d).length || p.ord) p.ord = n; }
+      lkBubble(sp, o.any && !o.reset && !Object.keys(o.d).length ? T('Wen meinst du, Trainer? Schreib den Namen dazu.') : o.any ? T('Alles klar, Trainer! Das machen wir alle zusammen.') : chat(a.s, ''), 8);
+      for (let i = 0; i < t.squad.length; i++) if (Math.random() < 0.7) View.lockerAct(i, CMD.good.test(a.s) ? (i % 2 ? 'clap' : 'five') : 'clap');
+    }
+    persist(); const keep = LX.say; lkDraw(); LX.say = keep; if (keep.length) lkBubble(keep[keep.length - 1].i, keep[keep.length - 1].txt, 9);
+  }
+  $('locker').onclick = function (e) { if (!LX || e.target !== $('locker') || LX.mode === 'meet') return; const i = View.lockerPick(e.clientX, e.clientY); if (i >= 0) lkSel(i); };
+  $('hLocker').onclick = openLocker;
+
   // Freundschaftsspiel
   function openFriendly() {
     show('friendly'); const own = save.team ? [['me', save.team.name + ' ' + T('(dein Team)')]] : [], cl = Liga.CLUBS.map(c => [c.id, c.name + ' (' + c.str + ')']).concat(natOpts().map(o => ['n:' + o[0], o[1]]));
@@ -6364,7 +6649,7 @@ var Vollbild = (function () {
       if (match && kind === 'online' && on.role === 'host') { for (const e of m.events) on.ev.push(Object.assign({}, e)); on.sendT += dt; if (on.sendT >= 1 / 30 - 0.002) { on.sendT = 0; Net.send(snap(m)); } }
       if (match) { events(); if (match) ambient(dt); } else { m.events.length = 0; if (m.state === 'halftime') m.startSecondHalf(); else if (m.state === 'fulltime') startDemo(); }
     }
-    View.frame(run || repOn ? dt : 0); Snd.tick(dt);
+    View.frame(run || repOn || View.inLocker() ? dt : 0); lkTick(dt); Snd.tick(dt);
     padPoll(); if (match) { hud(repOn ? 0 : dt); tutStep(dt); } touchVis();
     statT -= dt; if (statT <= 0) { statT = 0.5; if (!$('settings').classList.contains('hidden')) { const q = View.stats(); $('sStat').textContent = F('Im Moment: {0} Bilder pro Sekunde, Rechenzeit {1} ms pro Bild, Qualitätsstufe {2} von 3.', q.fps, q.cost, q.level) + (q.fps < 40 && q.cost < 12 ? ' ' + T('macOS begrenzt gerade die Bildrate, zum Beispiel im Stromsparmodus oder wenn das Fenster im Hintergrund liegt.') : ''); } }
   }
