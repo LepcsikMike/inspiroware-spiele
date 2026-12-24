@@ -1,0 +1,46 @@
+/* desktop version for children: assistant, parent settings, play time */
+.kids-ov{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 20%,rgba(76,29,149,.92),rgba(10,13,20,.97) 70%);-webkit-user-select:text;user-select:text;overflow:auto;padding:24px;box-sizing:border-box;font-family:"Segoe UI",system-ui,-apple-system,sans-serif}
+.kids-card{width:min(640px,100%);max-height:calc(100vh - 48px);overflow:auto;background:linear-gradient(180deg,#161a2e,#0f111a);color:#e5e7f5;border:1px solid rgba(168,85,247,.35);border-radius:22px;padding:28px 30px;box-shadow:0 24px 70px rgba(0,0,0,.55),0 0 0 1px rgba(59,130,246,.12) inset;box-sizing:border-box}
+.kids-card h2{margin:6px 0 10px;font-size:28px;font-weight:800;background:linear-gradient(90deg,#60a5fa,#c084fc);-webkit-background-clip:text;background-clip:text;color:transparent}
+.kids-card h3{margin:20px 0 8px;font-size:15px;color:#c4b5fd;letter-spacing:.02em}
+.kids-card p{line-height:1.55;font-size:15px;margin:8px 0;color:#c9cde4}
+.kids-logo{display:block;height:52px;margin:0 0 6px}
+#kidsLogo{display:block;width:min(420px,80%);margin:4px auto 10px;filter:drop-shadow(0 10px 24px rgba(0,0,0,.45))}
+.kids-steps{float:right;margin-top:-42px;font-size:12px;color:#8b90b0}
+.kids-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.kids-row.nav{justify-content:flex-end;margin-top:22px}
+.kids-card button{font:600 15px "Segoe UI",system-ui,sans-serif;border:1px solid #2e3555;background:#1c2138;color:#e5e7f5;border-radius:12px;padding:10px 16px;cursor:pointer;transition:border-color .15s,background .15s}
+.kids-card button:hover{border-color:#a855f7;background:#232a47}
+.kids-card button.sel{background:linear-gradient(90deg,#3b82f6,#a855f7);border-color:transparent;color:#fff}
+.kids-card button.go{background:linear-gradient(90deg,#3b82f6,#a855f7);border-color:transparent;color:#fff;box-shadow:0 6px 18px rgba(124,58,237,.35)}
+.kids-card button.lnk{border:none;background:none;color:#93c5fd;text-decoration:underline;padding:4px 0;box-shadow:none}
+.kids-f{display:block;margin:10px 0}
+.kids-f span{display:block;font-size:13px;color:#9aa0c0;margin-bottom:4px}
+.kids-f input,.kids-f select{width:100%;box-sizing:border-box;font:16px "Segoe UI",system-ui,sans-serif;padding:10px 12px;border:1px solid #2e3555;border-radius:10px;background:#0b0e18;color:#e5e7f5}
+.kids-f input:focus,.kids-f select:focus{outline:none;border-color:#a855f7;box-shadow:0 0 0 3px rgba(168,85,247,.25)}
+.kids-chk{display:flex;gap:10px;align-items:center;font-weight:600;margin:8px 0}
+.kids-chk input{width:20px;height:20px}
+.kids-msg{min-height:20px;color:#fb7185;font-size:14px;margin-top:6px}
+.kids-msg.ok{color:#4ade80}
+.kids-note{font-size:13px;color:#8b90b0}
+.kids-code{font:700 34px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.12em;text-align:center;background:#0b0e18;border:2px dashed #a855f7;border-radius:14px;padding:16px;margin:14px 0;color:#fde68a}
+.kids-ov.lock .kids-card{text-align:center}
+.kids-moon{font-size:64px;line-height:1}
+.kids-par{margin-top:22px;text-align:left;border-top:1px solid #2e3555;padding-top:12px}
+.kids-par summary{cursor:pointer;color:#93c5fd;font-size:14px}
+.kids-banner{position:fixed;left:50%;top:70px;transform:translate(-50%,-20px);opacity:0;z-index:8000;background:linear-gradient(90deg,rgba(59,130,246,.95),rgba(168,85,247,.95));color:#fff;padding:14px 22px;border-radius:16px;font:600 17px "Segoe UI",system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35);transition:all .4s;pointer-events:none;max-width:80vw;text-align:center}
+.kids-banner.on{opacity:1;transform:translate(-50%,0)}
+.kids-dict{font:13px "Segoe UI",system-ui,sans-serif;color:#c4b5fd;margin:6px 2px 0;opacity:.9}
+.kids-warn{border:1px solid #fb7185;border-radius:8px;padding:8px 10px;margin:6px 0 10px;min-height:0}
+.demo-bar{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:7;pointer-events:none;padding:5px 14px;border-radius:999px;background:rgba(76,29,149,.88);color:#fff;font:600 13px system-ui,-apple-system,"Segoe UI",sans-serif;white-space:nowrap}
+.demo-note{color:#d6c7ff!important}
+.demo-logo{display:block;width:min(320px,80%);margin:0 auto 8px}
+.demo-end .kids-card{text-align:center}
+.demo-code{color:#fde68a!important;font-weight:700}
+.demo-acts{display:flex;flex-direction:column;gap:10px;margin:18px auto 4px;max-width:360px}
+.demo-acts a{display:block;padding:13px 16px;border-radius:12px;border:1px solid #2e3555;background:#1c2138;color:#e5e7f5;font:600 16px system-ui,-apple-system,"Segoe UI",sans-serif;text-decoration:none}
+.demo-acts a.go{background:linear-gradient(90deg,#3b82f6,#a855f7);border-color:transparent;color:#fff}
+.demo-acts a:focus-visible{outline:3px solid #fde68a;outline-offset:2px}
+#intro .card>.de p:nth-of-type(n+4),#intro .card>.es p:nth-of-type(n+4),#intro .card>.en p:nth-of-type(n+4),#ptitle,#pname,#players,#sstate{display:none!important}
+#go{font-size:20px!important;padding:14px 34px!important;border-radius:14px!important;background:linear-gradient(90deg,#3b82f6,#a855f7)!important;border-color:transparent!important;color:#fff!important;font-family:system-ui,-apple-system,"Segoe UI",sans-serif!important;font-weight:700}
+@media (max-width:760px){.demo-bar{left:12px;top:66px;transform:none}}

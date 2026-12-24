@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>H.R.P Big Luxus Hause: kostenlose Demo im Browser</title>
+<meta name="description" content="10 Minuten kostenlos im Browser ausprobieren: das friedliche 3D-Spiel für Kinder ab 10. Ohne Anmeldung, ohne Werbung, ohne Installation.">
+<link rel="canonical" href="https://www.inspiroware.com/de/hrp-big-luxus-hause">
+<meta name="robots" content="noindex, follow">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="H.R.P Big Luxus Hause: kostenlose Demo">
+<meta property="og:image" content="https://www.inspiroware.com/hrp/hrp-hotel.jpg">
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#140c3a;font-family:Georgia,"Times New Roman",serif;color:#fff;-webkit-user-select:none;user-select:none}
+  #talk,#meet,#desk,#quiz,#talk *,#meet *,#desk *,#quiz *{-webkit-user-select:text;user-select:text}#talk button,#meet button,#desk button{-webkit-user-select:none;user-select:none}
+  canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+  .gold{color:#ffd76a;text-shadow:0 2px 6px rgba(0,0,0,.6)}
+  #hud{position:fixed;left:12px;top:12px;pointer-events:none}
+  #hud .t{font-size:18px;font-weight:bold;letter-spacing:2px}
+  #zone{margin-top:6px;display:inline-block;padding:5px 12px;border:1px solid #c9a23a;border-radius:8px;background:rgba(10,8,30,.72);font-size:15px}
+  #map{cursor:pointer;z-index:6;position:fixed;right:12px;top:12px;width:190px;height:140px;border:1px solid #c9a23a;border-radius:8px;background:rgba(10,8,30,.72)}
+  #places{position:fixed;left:0;right:0;bottom:10px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:0 150px;pointer-events:none}
+  #places button,#acts button,#go,#help,#wbtn,#tbtn,#fbtn,#sbtn{pointer-events:auto;font-family:inherit;cursor:pointer;border:1px solid #c9a23a;border-radius:8px;background:rgba(10,8,30,.78);color:#ffe9a8}
+  #places button{font-size:13px;padding:6px 10px}
+  #places button:hover,#acts button:hover,#go:hover{background:#3a2a10}
+  #acts{position:fixed;left:0;right:0;bottom:92px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:0 10px;pointer-events:none}
+  #acts button{font-size:16px;padding:10px 16px;box-shadow:0 6px 18px rgba(0,0,0,.5)}
+  #acts button.main{font-size:18px;padding:12px 22px;background:rgba(58,42,16,.92)}
+  #info{position:fixed;left:50%;top:64px;transform:translateX(-50%);display:none;padding:6px 14px;border:1px solid #c9a23a;border-radius:8px;background:rgba(10,8,30,.78);font-size:16px;color:#ffe9a8;pointer-events:none;white-space:normal;width:max-content;max-width:92vw;text-align:center;box-sizing:border-box}
+  #help{position:fixed;right:12px;top:162px;font-size:13px;padding:6px 10px}
+  #wbtn,#tbtn,#fbtn,#sbtn{position:fixed;right:12px;font-size:13px;padding:6px 10px}#wbtn{top:196px}#tbtn{top:230px}#fbtn{top:264px}#sbtn{top:298px}
+  #wbtn:hover,#tbtn:hover,#fbtn:hover,#sbtn:hover{background:#3a2a10}
+  #fig{position:fixed;right:12px;top:336px;display:none;border:1px solid #c9a23a;border-radius:12px;background:rgba(10,8,30,.92);padding:10px 12px;max-width:290px;box-sizing:border-box;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+  #fig .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}#fig .row+.row{margin-top:8px}#fig span{font-size:13px;color:#ffe9a8;width:100%}
+  #fig button{font-family:inherit;cursor:pointer;border:1px solid #c9a23a;border-radius:8px;background:rgba(40,30,70,.9);color:#ffe9a8;font-size:13px;padding:7px 10px}
+  #fig button.sw{width:26px;height:26px;padding:0;border-radius:50%;border:2px solid rgba(255,255,255,.35)}#fig button.sw.sel{border:3px solid #fff}
+  body.ck #acts{bottom:auto;top:104px}
+  #sky{display:inline-block;margin-top:6px;padding:5px 12px;border:1px solid #c9a23a;border-radius:8px;background:rgba(10,8,30,.72);font-size:15px;color:#ffe9a8}
+  #fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .25s}
+  #intro{position:fixed;inset:0;display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;box-sizing:border-box;padding:max(12px,env(safe-area-inset-top)) 0 max(28px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at center,rgba(10,6,30,.35),rgba(10,6,30,.82))}
+  #intro .card{max-width:520px;width:calc(100% - 32px);min-width:0;overflow-wrap:break-word;margin:auto 16px;box-sizing:border-box;flex-shrink:0;padding:22px 26px;border:1px solid #c9a23a;border-radius:14px;background:rgba(10,8,30,.86);text-align:center}
+  #intro h1{margin:0;font-size:34px;letter-spacing:3px}
+  #intro h2{margin:2px 0 14px;font-size:17px;letter-spacing:8px;font-weight:normal;color:#fff}
+  #intro .newp{flex-wrap:wrap}#intro .newp input{min-width:0;max-width:100%}
+#intro p{font-family:system-ui,sans-serif;font-size:14px;line-height:1.5;color:#e9e2ff;margin:8px 0}
+  #intro kbd{font-family:system-ui,sans-serif;border:1px solid #887;border-radius:4px;padding:0 5px;background:#221a3a}
+  #go{font-size:17px;padding:9px 16px}
+  #who{display:none;margin-top:6px;padding:5px 12px;border:1px solid #c9a23a;border-radius:8px;background:rgba(10,8,30,.72);font-size:15px;color:#ffe9a8}
+  #players{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0 10px}
+  .prow{display:flex}
+  .prow button{font-family:inherit;cursor:pointer;border:1px solid #c9a23a;background:rgba(40,30,70,.9);color:#ffe9a8;font-size:17px;padding:9px 14px}
+  .prow .pl{border-radius:8px 0 0 8px}.prow .pl.sel{background:#c9a23a;color:#1a1030}
+  .prow .del{border-radius:0 8px 8px 0;border-left:0;font-size:13px;color:#ffb0b0;padding:9px 9px}
+  .newp{display:flex;gap:8px;justify-content:center;margin-top:6px}
+  #pname{font-family:system-ui,sans-serif;font-size:16px;padding:9px 10px;border-radius:8px;border:1px solid #c9a23a;background:#1a1338;color:#fff;width:150px}
+  #sstate{font-size:12px !important;color:#b9b0d8 !important}
+  #friends{display:none;margin-top:6px;padding:5px 12px;border:1px solid #c9a23a;border-radius:8px;background:rgba(10,8,30,.72);font-size:15px;color:#ffb0c8}
+  body.es .de,body.es .en,body.de .es,body.de .en,body.en .es,body.en .de{display:none}
+  #talk,#build,#meet,#desk{position:fixed;left:50%;transform:translateX(-50%);display:none;border:1px solid #c9a23a;border-radius:12px;background:rgba(10,8,30,.9);padding:12px 14px;max-width:min(640px,94vw);box-sizing:border-box;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+  #talk{bottom:96px;width:640px}
+  #talk .who{color:#ffd76a;font-weight:bold;font-size:17px}
+  #talk .line{font-family:system-ui,sans-serif;font-size:16px;line-height:1.4;margin:6px 0 10px;color:#fff}
+  #talk .opts,#build .row{display:flex;flex-wrap:wrap;gap:6px}
+  #build{bottom:96px;left:12px;transform:none;max-width:372px;max-height:62vh;overflow:auto}
+  #build .row+.row{margin-top:8px}
+  #talk button,#build button{font-family:inherit;cursor:pointer;border:1px solid #c9a23a;border-radius:8px;background:rgba(40,30,70,.9);color:#ffe9a8;font-size:14px;padding:8px 11px}
+  #talk button:hover,#build button:hover{background:#3a2a10}
+  #build button.sel{background:#c9a23a;color:#1a1030}
+  #build .row span{font-size:13px;color:#ffe9a8;align-self:center}
+  #build .pc button{font-size:12.5px;padding:6px 8px}
+  #build button.sw{width:30px;height:30px;padding:0;border-radius:50%;border:2px solid rgba(255,255,255,.35)}
+  #build button.sw.sel{border:3px solid #fff}
+  #places button.ybtn{background:#c9a23a;color:#1a1030;font-weight:bold}
+  #cross{position:fixed;left:50%;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border:2px solid #fff;border-radius:50%;display:none;pointer-events:none}
+  .lang{display:flex;gap:8px;justify-content:center;margin-bottom:10px}
+  .lang button{font-family:inherit;cursor:pointer;border:1px solid #c9a23a;border-radius:8px;background:rgba(40,30,70,.9);color:#ffe9a8;font-size:14px;padding:6px 12px}
+  #joy{position:fixed;width:120px;height:120px;border-radius:50%;border:2px solid rgba(255,215,106,.6);background:rgba(10,8,30,.3);display:none;pointer-events:none}
+  #joy i{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(255,215,106,.7)}
+  #mbtn{position:fixed;right:12px;top:162px;font-size:14px;padding:7px 12px;pointer-events:auto;font-family:inherit;cursor:pointer;border:1px solid #c9a23a;border-radius:8px;background:rgba(10,8,30,.78);color:#ffe9a8}
+  #mbtn:hover{background:#3a2a10}
+  #menu{position:fixed;right:12px;top:200px;display:none;flex-direction:column;gap:6px;padding:8px;border:1px solid #c9a23a;border-radius:12px;background:rgba(10,8,30,.92);box-shadow:0 8px 24px rgba(0,0,0,.5)}
+  #menu.on{display:flex}
+  #menu{max-height:calc(100vh - 212px);overflow:auto}
+  @media (max-height:520px){#menu.on{display:grid;grid-template-columns:1fr 1fr}}
+  #menu button{position:static;font-family:inherit;cursor:pointer;border:1px solid #c9a23a;border-radius:8px;background:rgba(40,30,70,.9);color:#ffe9a8;font-size:14px;padding:8px 12px;text-align:left;pointer-events:auto}
+  #menu button:hover{background:#3a2a10}
+  #fig{top:200px}
+  #plist{position:fixed;left:50%;transform:translateX(-50%);bottom:54px;display:none;flex-wrap:wrap;gap:6px;justify-content:center;width:max-content;max-width:min(600px,94vw);padding:10px;border:1px solid #c9a23a;border-radius:12px;background:rgba(10,8,30,.92);box-shadow:0 8px 24px rgba(0,0,0,.5)}
+  #plist.on{display:flex}
+  #bag{position:fixed;left:50%;transform:translateX(-50%);bottom:54px;display:none;flex-wrap:wrap;gap:6px;justify-content:center;width:max-content;max-width:min(560px,94vw);padding:10px;border:1px solid #c9a23a;border-radius:12px;background:rgba(10,8,30,.92);box-shadow:0 8px 24px rgba(0,0,0,.5)}
+  #bag.on{display:flex}
+  #bag .bh{width:100%;text-align:center;color:#ffd76a;font-weight:bold;font-size:15px}
+  #bag .be{width:100%;text-align:center;color:#d8d2ee;font-family:system-ui,sans-serif;font-size:14px;padding:4px 8px}
+  #bag button{font-family:inherit;cursor:pointer;border:1px solid #c9a23a;border-radius:8px;background:rgba(40,30,70,.9);color:#ffe9a8;font-size:14px;padding:8px 12px}
+  #bag button:hover{background:#3a2a10}
+  #diary{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);display:none;width:min(540px,92vw);max-height:78vh;overflow:auto;box-sizing:border-box;padding:16px 20px;border:1px solid #c9a23a;border-radius:14px;background:rgba(10,8,30,.95);color:#f3ecd8;box-shadow:0 10px 30px rgba(0,0,0,.6);font-size:15px;line-height:1.45;pointer-events:auto}
+  #diary.on{display:block}
+  #home,#bigmap,#mp,#quiz{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);display:none;width:min(560px,94vw);max-height:86vh;overflow:auto;box-sizing:border-box;padding:14px 18px;border:1px solid #c9a23a;border-radius:14px;background:rgba(10,8,30,.95);color:#f3ecd8;box-shadow:0 10px 30px rgba(0,0,0,.6);font-size:14px;line-height:1.4;pointer-events:auto}
+  #bigmap{width:min(960px,96vw);max-height:94vh;padding:10px 14px;z-index:40}
+  body:has(#bigmap.on) #map{visibility:hidden}
+  #bigmap .hd{flex-wrap:wrap}
+  #home.on,#bigmap.on,#mp.on,#quiz.on{display:block}
+  #quiz{width:min(640px,94vw);z-index:6}
+  #quiz .q{font-size:19px;color:#fff;margin:8px 0 12px;font-family:system-ui,sans-serif;line-height:1.4}
+  #quiz .fb{margin:10px 0 6px;padding:8px 10px;border-radius:8px;font-family:system-ui,sans-serif;font-size:15px}
+  #quiz .fb.ok{background:rgba(40,120,60,.6)}
+  #quiz .fb.no{background:rgba(150,90,20,.6)}
+  #quiz input{font-size:17px;padding:7px 10px;border-radius:8px;border:1px solid #c9a23a;background:#16122e;color:#fff;min-width:160px;flex:1}
+  #quiz .opts button{font-size:16px;text-align:left;padding:9px 14px}
+  #quiz button.wr{opacity:.45;text-decoration:line-through}
+  #quiz button:disabled{cursor:default}
+  #talk .line{max-height:36vh;overflow:auto}
+  #talk .vst{font-family:system-ui,sans-serif;font-size:13px;color:#ffd27a;margin-top:6px}
+  #talk button.lis,#quiz button.lis{background:#8a1f2e;color:#fff;border-color:#ff9aa8}
+  #mp{width:min(520px,94vw);z-index:6}
+  #mp h3,#quiz h3{margin:0 0 6px;color:#ffe9a8;font-size:20px;letter-spacing:1px}
+  #mp h4,#quiz h4{margin:10px 0 4px;color:#ffd27a;font-size:14px;text-transform:uppercase;letter-spacing:1px}
+  #mp p,#quiz p{margin:8px 0 6px;font-family:system-ui,sans-serif}
+  #mp .row,#quiz .row{display:flex;flex-wrap:wrap;gap:6px}
+  #mp button,#quiz button{font-family:inherit;cursor:pointer;border:1px solid #c9a23a;border-radius:8px;background:rgba(40,30,70,.9);color:#ffe9a8;font-size:14px;padding:7px 12px;margin-top:4px}
+  #mp button.sel,#quiz button.sel{border-color:#ffd76a;background:#5a4a1a;color:#fff}
+  #home h3,#bigmap h3{margin:0 0 6px;color:#ffe9a8;font-size:20px;letter-spacing:1px}
+  #home h4{margin:10px 0 4px;color:#ffd27a;font-size:14px;text-transform:uppercase;letter-spacing:1px}
+  #home p,#bigmap p{margin:8px 0 6px;font-family:system-ui,sans-serif}
+  #home .row,#bigmap .row{display:flex;flex-wrap:wrap;gap:6px}
+  #home button,#bigmap button{font-family:inherit;cursor:pointer;border:1px solid #c9a23a;border-radius:8px;background:rgba(40,30,70,.9);color:#ffe9a8;font-size:14px;padding:7px 12px;margin-top:4px}
+  #home .sw{width:30px;height:30px;padding:0;margin:0;border-radius:50%;border:2px solid rgba(255,255,255,.35)}
+  #home .sw.sel{border-color:#ffd76a;box-shadow:0 0 0 2px #ffd76a}
+  #bigmap canvas{width:auto;height:auto;max-width:100%;max-height:62vh;display:block;margin:0 auto;border-radius:14px;cursor:pointer;box-shadow:0 8px 30px rgba(0,0,0,.45)}
+  #bigmap .hd{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+  #bigmap .hd h3{flex:1;margin:0}
+  #bigmap .hd button{margin:0}
+  #bigmap .seg{display:flex;gap:4px;padding:3px;border-radius:999px;background:rgba(255,255,255,.07)}#bigmap .seg button{border-radius:999px!important;border-color:transparent!important;background:transparent!important}#bigmap .seg button.on{background:linear-gradient(135deg,#3fd0a8,#3a8cf0)!important;color:#06121c!important;font-weight:700}
+  @media (max-width:760px){#bigmap .hd{flex-wrap:wrap}#bigmap .seg{order:3;width:100%;overflow:auto}#bigmap .seg button{font-size:12px;padding:6px 8px}}
+  #bigmap .row button{font-size:13px;padding:5px 9px}
+  #meet{bottom:96px;width:640px;max-height:70vh;overflow:auto;z-index:5}
+  #meet.on{display:block}
+  body.meeton #acts{display:none}#desk{bottom:96px;width:640px;max-height:72vh;overflow:auto;z-index:5;font-family:system-ui,sans-serif;color:#fff}#desk.on{display:block}#desk .who{color:#ffd76a;font-weight:bold;font-size:17px;margin-bottom:4px;font-family:Georgia,serif}#desk .lvl{display:flex;align-items:center;gap:6px;font-size:11px;opacity:.8;margin:2px 0 6px}#desk .sum{font-size:15px;line-height:1.4;margin:4px 0 8px;color:#f3eeff}#desk .dim{opacity:.6;font-style:italic}#desk .dr{border-top:1px solid rgba(201,162,58,.35);padding:6px 0}#desk .dr b{color:#ffd27a;font-size:15px}#desk .role{color:#cfc6ef;font-size:13px}#desk .ts{font-size:13px;color:#e4defa;margin:2px 0 0 10px;line-height:1.35}#desk .qq{color:#9fd3ff}#desk .tsk{background:rgba(80,140,230,.1);border:1px solid #5a8ad0;border-radius:8px;padding:6px 9px;margin:6px 0;font-size:14px}#desk .tsk b{color:#ffd27a}#desk .opts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}#desk button,#desk a.btn{font-family:inherit;cursor:pointer;border:1px solid #c9a23a;border-radius:8px;background:rgba(40,30,70,.9);color:#ffe9a8;font-size:14px;padding:6px 11px;text-decoration:none;display:inline-block}#desk .lvl button{padding:0 6px;font-size:12px;line-height:18px}#desk .sec{color:#ffd76a;font-size:13px;letter-spacing:.06em;text-transform:uppercase;margin:10px 0 2px}#desk .tsk.fr{background:rgba(255,215,106,.08);border-color:#8a7330}#desk .cp{padding:2px 9px;font-size:12px;margin:0 0 4px}#desk .desc{font-size:13px;color:#e4defa;margin:5px 0;max-height:260px;overflow:auto;background:rgba(0,0,0,.2);padding:6px;border-radius:6px}#desk textarea{width:100%;box-sizing:border-box;font:inherit;font-size:14px;border-radius:8px;border:1px solid #c9a23a;background:#16122e;color:#fff;padding:6px 8px;margin-top:4px;resize:vertical}#desk .ask{display:flex;gap:6px;margin-top:6px}#desk .ask input{flex:1;min-width:0;font-size:16px;padding:7px 10px;border-radius:8px;border:1px solid #c9a23a;background:#16122e;color:#fff}#desk button.sel{border-color:#ffd76a;background:#5a4a1a;color:#fff}#desk button.lis{background:#8a1f2e;color:#fff;border-color:#ff9aa8}#desk .pick{cursor:pointer;border-radius:8px;padding:6px 8px}#desk .pick:hover,#desk .pick:focus{background:rgba(255,215,106,.08);outline:none}#desk .go{color:#9fd3ff;opacity:.8}#desk .flag{color:#9fd3ff;font-size:13px}#desk .log{max-height:30vh;overflow:auto;font-size:15px;line-height:1.4;margin:8px 0}#desk .ml{margin:4px 0}#desk .ml b{color:#ffd27a}#desk .ml.you b{color:#9fd3ff}#desk .ml.sys{color:#bfe3ff;font-size:13px;font-style:italic}#desk .ml.hint{color:#cfc6ef;font-style:italic;font-size:14px}#desk .vst{font-size:13px;color:#ffd27a;margin-top:6px}#desk .bk{padding:2px 8px;font-size:13px;margin-right:6px;vertical-align:middle}#desk .who .role{font-family:system-ui,sans-serif;font-size:13px;color:#cfc6ef;font-weight:normal}#meet .tsk{background:rgba(255,215,106,.08);border:1px solid #6a5a2a;border-radius:8px;padding:6px 9px;margin:6px 0;font-family:system-ui,sans-serif;font-size:14px;color:#fff;line-height:1.35}#meet .tsk b{color:#ffd27a}#meet .tsk.q{border-color:#5a8ad0;background:rgba(80,140,230,.1)}#meet .tsk .ts{color:#d9d2f5;margin-top:4px;font-size:13px}#meet .lks{margin:4px 0 6px;font-family:system-ui,sans-serif}#meet .lks a{display:block;color:#9fd3ff;font-size:13px;margin:3px 0;text-decoration:underline}#meet .lvl{display:flex;align-items:center;gap:6px;font-size:11px;opacity:.8;margin:2px 0 4px}#meet .lvl button{padding:0 6px;font-size:12px;line-height:18px;min-height:0}
+  #meet .who{color:#ffd76a;font-weight:bold;font-size:17px;margin-bottom:6px}
+  #meet .log{max-height:32vh;overflow:auto;font-family:system-ui,sans-serif;font-size:15px;line-height:1.4;color:#fff;margin-bottom:8px}
+  #meet .ml{margin:4px 0}
+  #meet .ml b{color:#ffd27a}
+  #meet .ml.you b{color:#9fd3ff}
+  #meet .ml.hint{color:#cfc6ef;font-style:italic}
+  #meet .ml.live{white-space:pre-line;color:#e9e2ff}
+  #meet .opts{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+  #meet .ask{display:flex;gap:6px;margin-top:6px}
+  #meet .ask input{flex:1;min-width:0;font-size:16px;padding:7px 10px;border-radius:8px;border:1px solid #c9a23a;background:#16122e;color:#fff}
+  #meet button{font-family:inherit;cursor:pointer;border:1px solid #c9a23a;border-radius:8px;background:rgba(40,30,70,.9);color:#ffe9a8;font-size:14px;padding:6px 11px}
+  #meet button.sel{border-color:#ffd76a;background:#5a4a1a;color:#fff}
+  #meet button.lis{background:#8a1f2e;color:#fff;border-color:#ff9aa8}
+  #meet .vx{float:right;padding:2px 8px;font-size:15px}
+  #meet .vst{font-family:system-ui,sans-serif;font-size:13px;color:#ffd27a;margin-top:6px}
+  #talk .vx{float:right;padding:2px 8px;font-size:15px}
+  #talk .ask{display:flex;gap:6px;margin-top:9px}
+  #talk .ask input{flex:1;min-width:0;font-family:system-ui,sans-serif;font-size:15px;padding:8px 10px;border-radius:8px;border:1px solid #c9a23a;background:#1a1338;color:#fff}
+  #talk .you{font-family:system-ui,sans-serif;font-size:13px;color:#b9b3d6;margin-top:4px}
+  #sport{font-family:system-ui,sans-serif;position:fixed;left:50%;top:86px;transform:translateX(-50%);display:none;padding:6px 14px;border:1px solid #c9a23a;border-radius:16px;background:rgba(10,8,30,.82);color:#ffe9a8;font-size:14px;white-space:nowrap;pointer-events:none}
+  #sport{top:64px;white-space:normal;width:max-content;max-width:92vw;text-align:center;box-sizing:border-box}
+  #info{max-width:max(280px,calc(100vw - 460px))}
+  body.sporton #info{top:106px}
+  @media (max-width:760px){#info{top:152px;max-width:92vw}#sport{top:152px}body.sporton #info{top:204px}}
+  #diary h3{margin:0 0 6px;color:#ffe9a8;font-size:21px;letter-spacing:1px}
+  #diary h4{margin:14px 0 4px;color:#ffd27a;font-size:15px;text-transform:uppercase;letter-spacing:1px}
+  #diary p{margin:3px 0}
+  #diary button{margin-top:14px;font-family:inherit;cursor:pointer;border:1px solid #c9a23a;border-radius:8px;background:rgba(40,30,70,.9);color:#ffe9a8;font-size:14px;padding:8px 14px}
+  #plist button{font-family:inherit;cursor:pointer;border:1px solid #c9a23a;border-radius:8px;background:rgba(40,30,70,.9);color:#ffe9a8;font-size:14px;padding:8px 12px}
+  #plist button:hover{background:#3a2a10}
+  #build .tabs button{font-size:13px;padding:6px 10px;border-radius:8px 8px 0 0}
+  #build input[type=text]{font-family:system-ui,sans-serif;font-size:14px;padding:7px 8px;border-radius:8px;border:1px solid #c9a23a;background:#1a1338;color:#fff;width:150px}
+  #build input[type=color]{width:34px;height:30px;padding:0;border:2px solid rgba(255,255,255,.35);border-radius:8px;background:none}
+  #build .tp{display:flex}#build .tp button:first-child{border-radius:8px 0 0 8px}#build .tp button+button{border-radius:0 8px 8px 0;border-left:0;color:#ffb0b0;padding:8px 8px}
+  @media (max-width:760px){#mbtn{top:116px}#menu{top:152px;max-height:calc(100vh - 164px);overflow:auto}#menu.on{display:grid;grid-template-columns:1fr 1fr}#fig{top:152px}#places{padding:0 6px}#places button{font-size:12px;padding:6px 8px}#map{width:130px;height:96px}body.ck #acts{bottom:auto;top:136px}#help{top:116px}#wbtn{top:150px}#tbtn{top:184px}#fbtn{top:218px}#sbtn{top:252px}#fig{top:288px}#hud .t{font-size:14px}#acts{bottom:124px}#talk,#build{bottom:124px}#build{left:6px;max-width:94vw}#acts button{font-size:14px;padding:9px 12px}#info{top:96px;font-size:14px}}
+  /* ===== modern life-sim look: glass panels, soft shadows, rounded controls, icons ===== */
+  :root{--g-bg:rgba(14,18,32,.58);--g-bg2:rgba(26,32,54,.72);--g-bd:rgba(255,255,255,.16);--acc:#56e3ad;--acc2:#3aa7ff;--txt:#f3f6ff;--mut:#b7c1d8}
+  html,body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif}
+  .gold{color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.55)}
+  #hud .t{font-family:inherit;font-size:12px;letter-spacing:3px;font-weight:800;opacity:.92}
+  #hud .t::before{content:'';display:inline-block;width:10px;height:15px;margin-right:8px;background:linear-gradient(#8dffc4,#1fbf7a);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);vertical-align:-3px;filter:drop-shadow(0 0 4px rgba(86,227,173,.8))}
+  #zone,#sky,#who,#friends,#cash{font-family:inherit;display:inline-flex;align-items:center;gap:6px;margin:8px 4px 0 0;padding:6px 13px 6px 10px;border:1px solid var(--g-bd)!important;border-radius:999px!important;background:var(--g-bg)!important;-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);color:var(--txt)!important;font-size:13.5px!important;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.28)}
+  #zone::before{content:'📍'}#who::before{content:'👤'}#cash::before{content:'💶'}
+  #cash{color:#bfffe2!important}
+  #map{border:1px solid rgba(255,255,255,.28)!important;border-radius:22px!important;box-shadow:0 12px 32px rgba(0,0,0,.38),inset 0 0 0 3px rgba(255,255,255,.06)}
+  #mbtn{top:164px!important;border-radius:14px!important;padding:9px 14px!important;font-weight:700}
+  #places button,#acts button,#mbtn,#menu button,#talk button,#build button,#meet button,#desk button,#fig button,#plist button,#bag button,#bigmap button,#mp button,#quiz button,#sport button,#shop button,#diary button,#home button,#go,.prow button{font-family:inherit!important;border:1px solid var(--g-bd)!important;background:var(--g-bg2)!important;color:var(--txt)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 4px 14px rgba(0,0,0,.25);transition:transform .12s ease,background .15s ease}
+  #places button,#acts button,#menu button,#talk button,#build button,#meet button,#desk button,#fig button,#plist button,#bag button,#bigmap button,#mp button,#quiz button,#sport button,#shop button,#diary button,#home button{border-radius:12px!important}
+  #places button:hover,#acts button:hover,#mbtn:hover,#menu button:hover,#talk button:hover,#build button:hover,#meet button:hover,#desk button:hover,#fig button:hover,#plist button:hover,#bag button:hover,#bigmap button:hover,#mp button:hover,#quiz button:hover,#sport button:hover,#shop button:hover,#diary button:hover,#home button:hover,#go:hover{background:rgba(86,227,173,.28)!important;transform:translateY(-1px)}
+  #acts button{font-weight:600;padding:11px 18px!important}
+  #acts button.main,#go,.prow .pl.sel{background:linear-gradient(135deg,#46dba0,#2c9df2)!important;color:#05131f!important;font-weight:800;border-color:transparent!important}
+  #places{gap:10px!important}
+  #places button{font-size:13px!important;padding:9px 16px!important;border-radius:999px!important;font-weight:600}
+  #talk,#build,#meet,#desk,#fig,#menu,#plist,#bag,#bigmap,#mp,#quiz,#sport,#diary,#home,#info,#shop,#intro .card{background:var(--g-bg)!important;border:1px solid var(--g-bd)!important;border-radius:20px!important;-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 20px 60px rgba(0,0,0,.42)!important;color:var(--txt)}
+  #info{border-radius:999px!important;font-weight:600;color:var(--txt)!important}
+  #talk .who,#bigmap h3,#shop h3,#diary h3,#home h3,#quiz h3,#mp h3{color:var(--acc)!important}
+  #intro h1{font-family:inherit;font-weight:800;letter-spacing:2px}
+  #intro h2{font-family:inherit;letter-spacing:6px;color:var(--mut)}
+  #intro .lang button,.lang button{font-family:inherit!important;border:1px solid var(--g-bd)!important;border-radius:999px!important;background:var(--g-bg2)!important;color:var(--txt)!important}
+  #intro kbd{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25);border-radius:6px}
+  #pname{border-radius:12px!important;border:1px solid var(--g-bd)!important;background:rgba(255,255,255,.08)!important}
+  #menu{display:none;grid-template-columns:1fr 1fr;gap:8px;padding:12px!important;width:290px;top:208px!important}
+  #menu.on{display:grid!important}
+  #menu button{font-size:12.5px!important;padding:10px 10px!important;display:flex;align-items:center;gap:8px;line-height:1.2;min-height:46px}
+  #menu button::before{font-size:18px;flex:none}
+  #sbtn::before{content:none}#help::before{content:'❓'}#wbtn::before{content:'🌦️'}#tbtn::before{content:'🕒'}#fbtn::before{content:'🧍'}#sbtn::before{content:'🔊'}#cbtn::before{content:'🎥'}#gbtn::before{content:'✨'}#jbtn::before{content:'🍂'}#dbtn::before{content:'📔'}#kbtn::before{content:'🗺️'}#obtn::before{content:'🤝'}
+  @media (max-width:760px){#menu{width:auto;left:8px;right:8px;top:152px!important}#zone,#sky,#who,#friends,#cash{font-size:12px!important;padding:4px 10px 4px 8px;margin-top:5px}}
+  #cc{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:radial-gradient(ellipse at 30% 40%,rgba(30,44,70,.82),rgba(6,8,16,.94));backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-family:var(--ui,system-ui,sans-serif);color:#eef3fa}
+  #cc .ccbox{width:min(1080px,96vw);height:min(680px,92vh);display:flex;border-radius:22px;overflow:hidden;background:rgba(18,24,38,.72);border:1px solid rgba(255,255,255,.12);box-shadow:0 30px 80px rgba(0,0,0,.55)}
+  #cc .ccview{position:relative;flex:1.15;min-width:0;background:radial-gradient(ellipse at 50% 35%,#3b5274 0%,#1c2638 60%,#111826 100%)}
+  #cc canvas{width:100%;height:100%;display:block;cursor:grab;touch-action:none}#cc canvas:active{cursor:grabbing}
+  #cc .cchint{position:absolute;left:0;right:0;bottom:16px;text-align:center;font-size:12px;opacity:.7;pointer-events:none}
+  #cc .ccname{position:absolute;left:20px;top:18px;font-size:22px;font-weight:700;letter-spacing:.3px;text-shadow:0 2px 10px rgba(0,0,0,.5);pointer-events:none}
+  #cc .ccside{flex:1;min-width:0;display:flex;flex-direction:column;padding:20px 20px 16px;gap:12px}
+  #cc .cct{font-size:22px;font-weight:700}#cc .ccsub{font-size:13px;opacity:.65;margin-top:2px}
+  #cc .cctabs{display:flex;gap:6px;flex-wrap:wrap}
+  #cc .cctab{display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:inherit;font:inherit;font-size:13px;cursor:pointer}
+  #cc .cctab.sel{background:linear-gradient(135deg,#3fd0a8,#3a8cf0);border-color:transparent;color:#06121c;font-weight:700}
+  #cc .ccbody{flex:1;overflow:auto;padding-right:4px}
+  #cc .ccsec{margin:4px 0 16px}#cc .ccst{font-size:12px;text-transform:uppercase;letter-spacing:1px;opacity:.6;margin-bottom:8px}
+  #cc .ccgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+  #cc .cccard{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;border-radius:14px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);color:inherit;font:inherit;cursor:pointer;transition:transform .12s,background .12s}
+  #cc .cccard:hover{transform:translateY(-2px);background:rgba(255,255,255,.1)}
+  #cc .cccard.sel{border-color:#5fe0c0;background:rgba(63,208,168,.18);box-shadow:0 0 0 2px rgba(95,224,192,.35) inset}
+  #cc .ccic{font-size:24px;line-height:1}#cc .cctab .ccic{font-size:15px}#cc .cclb{font-size:12px;text-align:center}
+  #cc .ccrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+  #cc .ccsw{width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.25);cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+  #cc .ccsw.orig{background:rgba(255,255,255,.08);color:#fff;font-size:16px}
+  #cc .ccsw.sel{border-color:#fff;box-shadow:0 0 0 3px #5fe0c0}
+  #cc .ccnote{font-size:12px;opacity:.6;margin-top:4px}
+  #cc .ccfoot{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+  #cc .ccbtn{padding:10px 18px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.08);color:inherit;font:inherit;font-size:14px;cursor:pointer}
+  #cc .ccbtn.main{background:linear-gradient(135deg,#3fd0a8,#3a8cf0);border-color:transparent;color:#06121c;font-weight:700}
+  #cc .ccbtn.ghost{background:transparent}
+  @media (max-width:760px){#cc .ccbox{flex-direction:column;height:96vh;width:100vw;border-radius:0}#cc .ccview{flex:0 0 42%}#cc .ccside{padding:12px}#cc .ccname{font-size:17px}}
+</style>
+</head>
+<body class="es">
+<canvas id="gl"></canvas>
+<div id="hud"><div class="t gold">H.R.P BIG LUXUS HAUSE</div><div id="zone">Plaza</div> <div id="sky"></div> <div id="who"></div> <div id="friends"></div> <div id="cash"></div></div>
+<canvas id="map" width="380" height="280"></canvas>
+<button id="mbtn"></button>
+<div id="menu">
+<button id="help"><span class="de">Hilfe</span><span class="es">Ayuda</span><span class="en">Help</span></button>
+<button id="wbtn"><span class="de">Wetter</span><span class="es">Tiempo</span><span class="en">Weather</span></button>
+<button id="tbtn"><span class="de">Uhrzeit</span><span class="es">Hora</span><span class="en">Time</span></button>
+<button id="fbtn"><span class="de">Figur</span><span class="es">Figura</span><span class="en">Character</span></button>
+<button id="sbtn" aria-label="Sound"></button>
+<button id="cbtn"></button>
+<button id="gbtn"></button>
+<button id="jbtn"></button>
+<button id="dbtn"></button>
+<button id="kbtn"></button>
+<button id="obtn"></button>
+</div>
+<div id="fig"></div>
+<div id="acts"></div>
+<div id="info"></div>
+<div id="talk"></div>
+<div id="build"></div>
+<div id="cross"></div>
+<div id="places"></div>
+<div id="plist"></div>
+<div id="bag"></div>
+<div id="diary"></div>
+<div id="home"></div>
+<div id="bigmap"></div>
+<div id="mp"></div>
+<div id="quiz"></div>
+<div id="meet"></div>
+<div id="desk"></div>
+<div id="sport"></div>
+<div id="joy"><i></i></div>
+<div id="fade"></div>
+<div id="intro"><div class="card">
+  <div class="lang"><button id="les">Español</button><button id="lde">Deutsch</button><button id="len">English</button></div>
+  <h1 class="gold">H.R.P BIG</h1><h2>LUXUS HAUSE</h2>
+  <div class="es">
+  <p>Pasea por el hotel, habla con la gente, haz amigos, construye cosas, acaricia al perro y al gato, conduce el coche y sube a la montaña rusa.</p>
+  <p><b>Ordenador:</b> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> o flechas para andar, arrastra el ratón para mirar, <kbd>Shift</kbd> correr, <kbd>Espacio</kbd> saltar, <kbd>E</kbd> usar o coger, <kbd>Q</kbd> soltar, <kbd>R</kbd> lanzar, <kbd>Y</kbd> construir.</p>
+  <p><b>Móvil / tablet:</b> desliza abajo a la izquierda para andar y a la derecha para mirar.</p>
+  <p>Cuando estás cerca de algo aparece un botón. Abajo puedes saltar a cada zona.</p>
+  <p><b>Nuevo:</b> arriba a la derecha está el <b>Menú</b> (ayuda, tiempo, hora, figura, sonido, cámara, gráficos, estación y diario). Con <kbd>B</kbd> guardas en la bolsa lo que llevas o lo vuelves a sacar. Quien tiene un signo de interrogación encima tiene un deseo. Al hablar puedes escribir lo que quieras o proponer un juego.</p>
+  <p><b>Deportes</b> (al sur de la plaza): ping-pong, tenis, fútbol y billar. <kbd>E</kbd> golpea o chuta, <kbd>R</kbd> cambia entre jugar juntos y partido, <kbd>Q</kbd> termina. Con <kbd>C</kbd> cambias la cámara y en el coche con <kbd>V</kbd>. La avenida detrás de la plaza lleva al circuito, al lago, a la granja y a la playa.</p>
+  <p><b>Muy nuevo:</b> Al este de la plaza está el <b>parque deportivo</b> con baloncesto, bowling y minigolf, y detrás del hotel el <b>campo de golf</b>. Con <kbd>M</kbd> abres el mapa grande. En Mi casa decoras tu habitación en el caballete. Las figuras leen sus respuestas en voz alta y con el micrófono puedes hablar en vez de escribir. Si hay alguien más en el juego, invítalo a cualquier deporte con <kbd>V</kbd> o en el menú con <b>Jugar juntos</b>.</p>
+  <p><b>En la playa</b>, junto al faro, están la <b>Escuela del Mar</b> (ejercicios de 5º y 6º de matemáticas, lengua, alemán y ciencias) y la oficina de <b>Inspiroware</b> con tu equipo. Al hablar pulsas una vez <kbd>Espacio</kbd> o el micrófono y hablas sin más: la figura responde en voz alta y luego vuelve a escuchar. Una carretera lleva desde el circuito hasta las dos casas. Por la escalera exterior llegas al <b>despacho</b> con balcón. Siéntate en la cabecera de la mesa grande y tu equipo viene a la reunión.</p>
+  </div>
+  <div class="de">
+  <p>Lauf durch das Hotel, rede mit den Leuten, finde Freunde, bau Sachen, streichle Hund und Katze, fahr Auto und Achterbahn.</p>
+  <p><b>Computer:</b> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> oder Pfeiltasten laufen, Maus ziehen zum Umsehen, <kbd>Shift</kbd> rennen, <kbd>Leertaste</kbd> springen, <kbd>E</kbd> benutzen oder aufheben, <kbd>Q</kbd> ablegen, <kbd>R</kbd> werfen, <kbd>Y</kbd> bauen.</p>
+  <p><b>Handy / Tablet:</b> links unten wischen zum Laufen, rechts wischen zum Umsehen.</p>
+  <p>Wenn du nah an etwas dran bist, erscheint ein Knopf. Unten kannst du direkt zu jedem Bereich springen.</p>
+  <p><b>Neu:</b> Rechts oben ist das <b>Menü</b> (Hilfe, Wetter, Uhrzeit, Figur, Ton, Kamera, Grafik, Jahreszeit und Tagebuch). Mit <kbd>B</kbd> steckst du in die Tasche, was du trägst, oder holst es wieder heraus. Wer ein Fragezeichen über dem Kopf hat, hat einen Wunsch. Im Gespräch kannst du frei schreiben oder ein Spiel vorschlagen.</p>
+  <p><b>Sportplatz</b> (südlich der Plaza): Tischtennis, Tennis, Fußball und Billard. <kbd>E</kbd> schlägt oder schießt, <kbd>R</kbd> wechselt zwischen Zusammen und Match, <kbd>Q</kbd> beendet. Mit <kbd>C</kbd> wechselst du die Kamera, im Auto mit <kbd>V</kbd>. Die Allee hinter der Plaza führt zur Rennstrecke, zum See, zum Bauernhof und zum Strand.</p>
+  <p><b>Ganz neu:</b> Östlich der Plaza liegt der <b>Sportpark</b> mit Basketball, Bowling und Minigolf, hinter dem Hotel der <b>Golfplatz</b>. Mit <kbd>M</kbd> öffnest du die große Karte. In deinem Zuhause gestaltest du an der Staffelei dein Zimmer. Figuren lesen ihre Antworten vor, und mit dem Mikrofon kannst du sprechen statt tippen. Ist noch jemand im Spiel, lädst du ihn mit <kbd>V</kbd> oder im Menü unter <b>Zusammen spielen</b> zu jedem Sport ein.</p>
+  <p><b>Am Strand</b> beim Leuchtturm stehen die <b>Schule am Meer</b> (Aufgaben für die 5. und 6. Klasse in Mathe, Spanisch, Deutsch und Naturkunde) und das Büro von <b>Inspiroware</b> mit deinem Team. Im Gespräch drückst du einmal die <kbd>Leertaste</kbd> oder das Mikrofon und sprichst einfach, die Figur antwortet laut und hört danach wieder zu. Eine Straße führt von der Rennstrecke zu den beiden Häusern. Über die Außentreppe kommst du ins <b>Chefbüro</b> mit Balkon. Setz dich dort an den Kopf des großen Tisches, dann kommt dein Team zum Meeting.</p>
+  </div>
+  <div class="en">
+  <p>Walk around the hotel, talk to people, make friends, build things, pet the dog and the cat, drive the car and ride the roller coaster.</p>
+  <p><b>Computer:</b> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrow keys to walk, drag the mouse to look around, <kbd>Shift</kbd> run, <kbd>Space</kbd> jump, <kbd>E</kbd> use or pick up, <kbd>Q</kbd> put down, <kbd>R</kbd> throw, <kbd>Y</kbd> build.</p>
+  <p><b>Phone / tablet:</b> swipe bottom left to walk, swipe on the right to look around.</p>
+  <p>When you are close to something, a button appears. Below you can jump straight to every area.</p>
+  <p><b>New:</b> top right is the <b>Menu</b> (help, weather, time, character, sound, camera, graphics, season and diary). With <kbd>B</kbd> you put what you are carrying into your bag or take it out again. Anyone with a question mark above their head has a wish. In a conversation you can write freely or suggest a game.</p>
+  <p><b>Sports ground</b> (south of the plaza): table tennis, tennis, football and pool. <kbd>E</kbd> hits or shoots, <kbd>R</kbd> switches between together and match, <kbd>Q</kbd> ends. <kbd>C</kbd> changes the camera, in the car <kbd>V</kbd>. The avenue behind the plaza leads to the race track, the lake, the farm and the beach.</p>
+  <p><b>Brand new:</b> east of the plaza is the <b>sports park</b> with basketball, bowling and mini golf, behind the hotel the <b>golf course</b>. <kbd>M</kbd> opens the big map. In My home you decorate your room at the easel. Characters read their answers aloud, and with the microphone you can speak instead of typing. If someone else is in the game, invite them to any sport with <kbd>V</kbd> or in the menu under <b>Play together</b>.</p>
+  <p><b>On the beach</b> by the lighthouse are the <b>School by the Sea</b> (exercises for years 5 and 6 in maths, Spanish, German and science) and the office of <b>Inspiroware</b> with your team. In a conversation press <kbd>Space</kbd> or the microphone once and just speak, the character answers aloud and then listens again. A road leads from the race track to both buildings. The outside stairs take you to the <b>boss's office</b> with a balcony. Sit at the head of the big table and your team comes to the meeting.</p>
+  </div>
+  <p id="ptitle"><b><span class="es">¿Quién juega? Elige tu nombre:</span><span class="de">Wer spielt? Wähle deinen Namen:</span><span class="en">Who is playing? Choose your name:</span></b></p>
+  <div id="players"></div>
+  <div class="newp"><input id="pname" maxlength="16" autocomplete="off"><button id="go"><span class="es">Nuevo jugador</span><span class="de">Neuer Spieler</span><span class="en">New player</span></button></div>
+  <p id="sstate"></p>
+</div></div>
+
+<script src="start.js?v=my1596sm"></script>
+<link rel="stylesheet" href="kids/kids.css">
+<script src="three.min.js"></script>
+<script src="people/gltf.js"></script>
+<!-- Aufbau des Codes: alle Dateien in js/ teilen sich einen gemeinsamen Bereich und muessen in dieser Reihenfolge geladen werden.
+     lang.js Sprachen und Woerterbuch | core.js Grundlagen, Helfer, Materialien | systems.js Funktionen der Spielsysteme, die das Hotel beim Aufbau braucht
+     hotel.js das Hotel und seine Umgebung | office.js Buero, Schule, Besprechung | city.js Villa Marina | islands.js Inseln | north.js Valle Grande und Flughafen
+     vehicles.js Fahrzeuge | people.js echte Figuren, Himmelslicht | game.js Spielsysteme, Schleife, Wetter | gameplay.js Spielideen | graphics.js Pflanzen, Grafik | faraway.js ferne Inseln und Linienflüge | interiors.js begehbare Läden, Cafés und Wohnungen | main.js Start
+     Neue Gegenden bekommen eine eigene Datei vor main.js. -->
+<script src="spiel.js?v=my1596sm"></script>
+</body>
+</html>
