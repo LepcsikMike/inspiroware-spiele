@@ -142,6 +142,8 @@
   }
   .on2 { margin-top: 10px }
   @media (min-width: 480px) { .split2.on2 { grid-template-columns: 1fr 1fr } }
+  .lgh { color: var(--mut); font-weight: 400; font-size: 12px; } .lgwarn { color: #ffb4a2; font-size: 13px; margin: 6px 0; } .fx b.lglive { color: #ff9d7a; } .fx b.lglive::after { content: ' ●'; font-size: 9px; vertical-align: middle; } .fx b.lgwait { color: var(--mut); font-weight: 400; }
+  .cols.lgc .vs { flex-wrap: wrap; } @media (max-width: 760px) { .cols.lgc { grid-template-columns: 1fr; gap: 14px; } }
 </style>
 </head>
 <body>
@@ -171,7 +173,7 @@
     <button class="mbtn primary" id="mCareerBtn"><b id="mCareer">Mannschaft erstellen</b><span id="mCareerSub"></span></button>
     <button class="mbtn" id="mWC"><b>Welt-Cup</b><span>Wähle dein Land und hol den Pokal</span></button>
     <button class="mbtn" id="mFriendly"><b>Freundschaftsspiel</b><span>Ein einzelnes Spiel gegen einen Verein deiner Wahl</span></button>
-    <button class="mbtn" id="mOnline"><b>Online zu zweit</b><span>Gegen einen Freund auf seinem eigenen Gerät, auch am Handy</span></button>
+    <button class="mbtn" id="mOnline"><b>Online spielen</b><span>Gegen Freunde auf ihren eigenen Geräten: ein Spiel oder eine gemeinsame Liga</span></button>
     <button class="mbtn" id="mTraining"><b>Training</b><span>Elfmeter, Freistoß, Eckball, Tricks, Torwart und freies Spiel</span></button>
     <button class="mbtn" id="mSettings"><b>Einstellungen</b><span>Sprache, Schwierigkeit, Spiellänge, Ton und Musik</span></button>
     <button class="mbtn" id="mHelp"><b>Steuerung</b><span>Alle Tasten auf einen Blick</span></button>
@@ -5424,6 +5426,47 @@ var I18N = {
   "Wen meinst du, Trainer? Schreib den Namen dazu.": ["Who do you mean, coach? Add the name.", "¿A quién te refieres, míster? Escribe el nombre.", "De qui parles-tu, coach ? Écris le nom."],
   "Alles klar, Trainer! Das machen wir alle zusammen.": ["All right, coach! We’ll all do it together.", "¡Claro, míster! Lo hacemos todos juntos.", "D’accord, coach ! On le fait tous ensemble."],
   "Dann tauschen wir. Ich gehe {0}.": ["Then we’ll swap. I’ll go {0}.", "Entonces cambiamos. Yo voy {0}.", "Alors on échange. Je vais {0}."],
+  "Gegen Freunde auf ihren eigenen Geräten: ein Spiel oder eine gemeinsame Liga": ["Against friends on their own devices: one match or a shared league", "Contra amigos en sus propios dispositivos: un partido o una liga compartida", "Contre des amis sur leurs propres appareils : un match ou une ligue commune"],
+  "Spielt auf euren eigenen Geräten gegeneinander, zum Beispiel Handy gegen Computer: ein einzelnes Spiel oder zu zweit und zu dritt in derselben Liga.": ["Play each other on your own devices, for example phone against computer: a single match, or two or three of you in the same league.", "Jugad uno contra otro en vuestros propios dispositivos, por ejemplo móvil contra ordenador: un solo partido, o dos o tres en la misma liga.", "Jouez l'un contre l'autre sur vos propres appareils, par exemple téléphone contre ordinateur : un seul match, ou à deux ou à trois dans la même ligue."],
+  "Du bekommst einen Code für deine Freunde.": ["You get a code for your friends.", "Recibirás un código para tus amigos.", "Tu reçois un code pour tes amis."],
+  "Einzelnes Spiel": ["Single match", "Un partido", "Un match"],
+  "Liga": ["League", "Liga", "Ligue"],
+  "Liga fortsetzen (Spieltag {0} von {1})": ["Continue league (matchday {0} of {1})", "Continuar la liga (jornada {0} de {1})", "Continuer la ligue (journée {0} sur {1})"],
+  "Online-Liga": ["Online league", "Liga online", "Ligue en ligne"],
+  "Schick deinen Freunden den Code oder den Link. Wer beitritt, erscheint hier.": ["Send your friends the code or the link. Whoever joins shows up here.", "Envía a tus amigos el código o el enlace. Quien se una aparecerá aquí.", "Envoie le code ou le lien à tes amis. Ceux qui rejoignent apparaissent ici."],
+  "Verbunden! Warte, bis {0} die Liga startet.": ["Connected! Wait until {0} starts the league.", "¡Conectado! Espera a que {0} empiece la liga.", "Connecté ! Attends que {0} lance la ligue."],
+  "Spieler ({0} von {1})": ["Players ({0} of {1})", "Jugadores ({0} de {1})", "Joueurs ({0} sur {1})"],
+  "du": ["you", "tú", "toi"],
+  "Vereine in der Liga": ["Clubs in the league", "Clubes en la liga", "Clubs dans la ligue"],
+  "Runden": ["Rounds", "Vueltas", "Tours"],
+  "Jeder gegen jeden": ["Each team once", "Todos contra todos", "Chacun contre chacun"],
+  "Hin- und Rückrunde": ["Home and away", "Ida y vuelta", "Aller et retour"],
+  "{0} Vereine, {1} Spieltage. Die übrigen Vereine spielt der Computer.": ["{0} clubs, {1} matchdays. The computer plays the other clubs.", "{0} clubes, {1} jornadas. El ordenador juega con los demás clubes.", "{0} clubs, {1} journées. L'ordinateur joue les autres clubs."],
+  "Gegen Mitspieler spielt ihr online gegeneinander.": ["When two of you meet, you play each other online.", "Cuando os toca entre vosotros, jugáis online uno contra otro.", "Quand vous vous rencontrez, vous jouez en ligne l'un contre l'autre."],
+  "Liga starten": ["Start league", "Empezar la liga", "Lancer la ligue"],
+  "Warte auf Mitspieler": ["Waiting for players", "Esperando jugadores", "En attente de joueurs"],
+  "Spieltag {0} von {1}": ["Matchday {0} of {1}", "Jornada {0} de {1}", "Journée {0} sur {1}"],
+  "Code {0}": ["Code {0}", "Código {0}", "Code {0}"],
+  "Meister! {0} gewinnt die Liga.": ["Champions! {0} win the league.", "¡Campeón! {0} gana la liga.", "Champion ! {0} remporte la ligue."],
+  "Dein Spiel": ["Your match", "Tu partido", "Ton match"],
+  "Dein Spiel ist gespielt. Warte auf die anderen Spiele dieses Spieltags.": ["Your match is done. Waiting for the other matches of this matchday.", "Tu partido ha terminado. Esperando los demás partidos de esta jornada.", "Ton match est terminé. En attente des autres matchs de cette journée."],
+  "{0} · Stärke des Gegners: {1}": ["{0} · Opponent strength: {1}", "{0} · Fuerza del rival: {1}", "{0} · Force de l'adversaire : {1}"],
+  "Gegen {0}: Ihr spielt online gegeneinander. Das Spiel beginnt, sobald beide bereit sind.": ["Against {0}: you play each other online. The match starts as soon as both of you are ready.", "Contra {0}: jugáis online uno contra otro. El partido empieza cuando los dos estéis listos.", "Contre {0} : vous jouez en ligne l'un contre l'autre. Le match commence dès que vous êtes prêts tous les deux."],
+  "{0} ist gerade nicht verbunden.": ["{0} is not connected right now.", "{0} no está conectado ahora.", "{0} n'est pas connecté en ce moment."],
+  "{0} ist bereit.": ["{0} is ready.", "{0} está listo.", "{0} est prêt."],
+  "{0} ist noch nicht bereit.": ["{0} is not ready yet.", "{0} aún no está listo.", "{0} n'est pas encore prêt."],
+  "Du bist bereit": ["You are ready", "Estás listo", "Tu es prêt"],
+  "Bereit": ["Ready", "Listo", "Prêt"],
+  "Spieltag {0}": ["Matchday {0}", "Jornada {0}", "Journée {0}"],
+  "Computer entscheidet": ["Let the computer decide", "Que decida el ordenador", "L'ordinateur décide"],
+  "Neue Liga": ["New league", "Nueva liga", "Nouvelle ligue"],
+  "Liga unterbrechen": ["Pause league", "Pausar la liga", "Mettre la ligue en pause"],
+  "Liga verlassen": ["Leave league", "Salir de la liga", "Quitter la ligue"],
+  "Spiel abgebrochen": ["Match cancelled", "Partido cancelado", "Match annulé"],
+  "{0} hat das Spiel verlassen.": ["{0} left the match.", "{0} ha salido del partido.", "{0} a quitté le match."],
+  "Diese Liga ist schon voll oder läuft bereits. Wer schon dabei war, tritt mit demselben Namen wieder bei.": ["This league is already full or under way. If you were already in it, join again with the same name.", "Esta liga ya está llena o ya ha empezado. Si ya estabas dentro, vuelve a entrar con el mismo nombre.", "Cette ligue est déjà complète ou a déjà commencé. Si tu en faisais partie, rejoins-la avec le même nom."],
+  "Die Liga ist gerade nicht erreichbar. Sobald der Gastgeber sie fortsetzt, kommst du mit dem Code {0} wieder hinein.": ["The league cannot be reached right now. As soon as the host continues it, you can get back in with the code {0}.", "Ahora no se puede acceder a la liga. En cuanto el anfitrión la continúe, podrás volver a entrar con el código {0}.", "La ligue est injoignable pour le moment. Dès que l'hôte la reprend, tu peux y revenir avec le code {0}."],
+  "Zurück in die Liga (Code {0})": ["Back to the league (code {0})", "Volver a la liga (código {0})", "Retour à la ligue (code {0})"],
   "Dein Torwart hält": ["Your keeper saves", "Tu portero para", "Ton gardien arrête"],
   "Vereinslos": ["Free agent", "Sin club", "Sans club"],
   "Für ihn rückt ein Spieler aus der Jugend nach.": ["A youth player will step up for him.", "Un jugador de la cantera ocupará su lugar.", "Un jeune du centre de formation prendra sa place."],
@@ -5731,7 +5774,7 @@ var Net = (function () {
       if (t - L.pingT > (direct(L) || game === 'ligasol' ? 1900 : 2900)) ping(L);
       if (L.v2 && L.out.length && t - L.outT > 1500) flush(L);
       if (!L.lost && t - L.seen > (game === 'ligasol' ? 4000 : 8000)) { L.lost = true; fire('lost', L); }
-      if (t - L.seen > (game === 'ligasol' ? 30000 : 90000)) { bye(L); drop(L); }
+      if (!L.peer && t - L.seen > (game === 'ligasol' ? 30000 : 90000)) { bye(L); drop(L); }
     });
   }, 1000);
   function wake() {
@@ -5746,8 +5789,8 @@ var Net = (function () {
   function keepOn() { try { if (role && !lock && !document.hidden && navigator.wakeLock) { lock = 1; navigator.wakeLock.request('screen').then(function (l) { if (!role) { l.release(); lock = null; return; } lock = l; l.addEventListener('release', function () { if (lock === l) lock = null; }); }, function () { lock = null; }); } } catch (e) { lock = null; } }
 
   // ---------- Gastgeber: Raum anlegen. cb(code), sobald der Raum erreichbar ist, fail() wenn gar nichts geht ----------
-  function host(g, cb, mx, fail) {
-    leave(); game = g; role = 'host'; me = 'h'; max = mx || 1; code = rnd(5); var s = sess, told = false; status('connecting'); keepOn();
+  function host(g, cb, mx, fail, fixed) {   // fixed: einen früheren Raumcode wieder öffnen (Liga fortsetzen)
+    leave(); game = g; role = 'host'; me = 'h'; max = mx || 1; code = clean(fixed) || rnd(5); var s = sess, told = false; status('connecting'); keepOn();
     function ready() { if (told || s !== sess) return; told = true; status('waiting', code); if (cb) cb(code); }
     function enter(id, v2) {   // neuer Mitspieler oder ein bekannter auf einem zweiten Weg
       var L = find(id); if (L) return L; if (links.length >= max) return null;
@@ -5771,7 +5814,7 @@ var Net = (function () {
       });
       p.on('error', function (e) {
         if (s !== sess || p !== peer) return;
-        if (e.type === 'unavailable-id' && !told) { host(g, cb, mx, fail); return; }
+        if (e.type === 'unavailable-id' && !told && !fixed) { host(g, cb, mx, fail); return; }
         if (p.destroyed) setTimeout(function () { if (p === peer) open(); }, 5000);
       });
       p.on('disconnected', function () { setTimeout(function () { if (s === sess && p === peer && p.disconnected && !p.destroyed) try { p.reconnect(); } catch (x) { } }, 2500); });
@@ -5786,6 +5829,7 @@ var Net = (function () {
     function link() { var L = find('h'); if (!L) { L = mk('h', false); links.push(L); } return L; }
     rl = relay('realtime:iw-' + g + '-' + code, function (m) {
       if (s !== sess || !m || m.to !== me) return; net = true;
+      if (m.from && m.from !== 'h') { var P = find(m.from); if (P && P.peer) recv(P, m.d, false); return; }   // ein Mitspieler, nicht der Gastgeber
       if (m.k === 'ok') { if (done && !find('h')) return; var L = link(); L.v2 = true; L.seen = now(); fin(true); return; }
       if (m.k === 'full') { fin(false, 'full'); return; }
       var H = find('h'); if (H) recv(H, m.d, false);
@@ -5809,7 +5853,11 @@ var Net = (function () {
       if (t > (seenHost ? 22000 : 13000)) fin(false, !net ? 'network' : seenHost ? 'timeout' : 'notfound');
     }, 600);
   }
-  function send(d, only) { (only ? [only] : links.slice()).forEach(function (L) { if (L.open) post(L, d); }); }
+  function send(d, only) { (only ? [only] : links.filter(function (L) { return !L.peer; })).forEach(function (L) { if (L.open) post(L, d); }); }
+  // Liga: Mitspieler im selben Raum schicken sich Spieldaten über den Vermittler direkt, ohne Umweg über den Gastgeber.
+  // Beide Seiten legen die Leitung an, sobald der Gastgeber den Mitspieler meldet. Sie endet erst, wenn er sie abmeldet.
+  function mate(id) { var L = find(id); if (!L && role === 'guest' && id && id !== me && id !== 'h') { L = mk(id, true); L.peer = true; links.push(L); } return L || null; }
+  function unmate(id) { var L = find(id); if (!L || !L.peer) return; L.open = false; clearTimeout(L.ackT); links.splice(links.indexOf(L), 1); }
   function leave() {
     sess++; var p = peer, r = rl, ls = links; ls.forEach(bye); ls.forEach(function (L) { L.open = false; clearTimeout(L.ackT); }); links = []; peer = null; rl = null; role = ''; code = '';
     setTimeout(function () { ls.forEach(function (L) { if (L.dc) try { L.dc.close(); } catch (e) { } }); if (p) try { p.destroy(); } catch (e) { } if (r) r.close(); }, ls.length ? 250 : 0);
@@ -5825,8 +5873,8 @@ var Net = (function () {
   }
   function on(k, f) { handlers[k].push(f); }
   function off(k) { handlers[k] = []; }
-  return { host: host, join: join, send: send, leave: leave, on: on, off: off, link: link, share: share, joinParam: joinParam, clean: clean,
-    get role() { return role; }, get code() { return code; }, get count() { return links.length; }, get rtt() { return links[0] && links[0].rtt || 0; }, get mode() { return !links[0] ? '' : direct(links[0]) ? 'direct' : 'relay'; }, conns: function () { return links.slice(); } };
+  return { host: host, join: join, send: send, leave: leave, on: on, off: off, link: link, share: share, joinParam: joinParam, clean: clean, mate: mate, unmate: unmate, modeOf: function (L) { return direct(L) ? 'direct' : 'relay'; },
+    get role() { return role; }, get code() { return code; }, get count() { return links.filter(function (L) { return !L.peer; }).length; }, get rtt() { return links[0] && links[0].rtt || 0; }, get mode() { return !links[0] ? '' : direct(links[0]) ? 'direct' : 'relay'; }, conns: function () { return links.slice(); } };
 })();
 
 // Knopf im Hauptmenü: zurück zur Spieleseite von Inspiroware (im Browser im selben Tab, in den Apps im normalen Browser)
@@ -6023,7 +6071,7 @@ var Vollbild = (function () {
   window.addEventListener('keyup', function (e) { const k = MAP[e.code]; if (k) keys[k] = false; });
   window.addEventListener('blur', function () { for (const k in keys) keys[k] = false; });
   function readInput() { const i = match.input; i.x = (keys.r ? 1 : 0) - (keys.l ? 1 : 0); i.z = (keys.d ? 1 : 0) - (keys.u ? 1 : 0); if (typeof tv !== 'undefined' && tv.on && (tv.x || tv.z)) { i.x = tv.x; i.z = tv.z; } i.sprint = !!keys.sprint; i.shoot = !!keys.shoot; i.curve = (keys.cr ? 1 : 0) - (keys.cl ? 1 : 0); padInput(i); }
-  function togglePause() { $('subs').classList.add('hidden'); $('pSubs').classList.toggle('hidden', !canSub()); if (kind === 'online' && on.role === 'guest') { $('pause').classList.toggle('hidden'); return; } paused = !paused; if (kind === 'online') Net.send({ t: 'pause', on: paused }); Snd.hold(paused); $('pause').classList.toggle('hidden', !paused); for (const k in keys) keys[k] = false; }
+  function togglePause() { $('subs').classList.add('hidden'); $('pSubs').classList.toggle('hidden', !canSub()); if (kind === 'online' && on.role === 'guest') { $('pause').classList.toggle('hidden'); return; } paused = !paused; if (kind === 'online') msend({ t: 'pause', on: paused }); Snd.hold(paused); $('pause').classList.toggle('hidden', !paused); for (const k in keys) keys[k] = false; }
 
   // ---------- Anzeige ----------
   function banner(big, small, dur, card) { $('bBig').textContent = big; $('bSmall').textContent = small || ''; if (card) $('bSmall').insertAdjacentHTML('afterbegin', '<i class="pcard ' + card + '"></i>'); $('banner').classList.add('on'); bannerT = dur || 1.8; }
@@ -6073,7 +6121,7 @@ var Vollbild = (function () {
       else if (e.k === 'tackle') { Snd.kick(e.slide ? 11 : 6); if (live && e.slide) { Snd.crowd('applause', 0.3, 0.2); if (Math.random() < 0.8) Snd.say('tackle', 1, 0.2); } else if (live && Math.random() < 0.35) Snd.say('tackle1', 1, 0.2); }
       else if (e.k === 'shootout') { const win = e.us > e.them; banner(T(win ? 'Gewonnen!' : 'Verloren'), F('Elfmeterschießen {0} : {1}', e.us, e.them), 2.8); Snd.crowd(win ? 'goal' : 'ooh', 0.9, 0.5); const cb = soDone; soDone = null; setTimeout(function () { endMatch(); if (cb) cb([e.us, e.them]); }, 3000); }
       else if (e.k === 'drill') { banner(T(e.res), '', 1.7); if (!e.good) Snd.crowd('ooh', 0.6, 0.2); else if (m.drill.kind === 'keeper') Snd.crowd('applause', 0.9, 0.3); }
-      else if (e.k === 'halftime') { whistle(true); Snd.crowd('applause', 0.7, 0); Snd.scene('break', wet()); Snd.say('halftime', 3, 0.9, 8); report(T('Halbzeit'), T('Zweite Halbzeit'), function () { $('report').classList.add('hidden'); Snd.scene('match', wet()); if (kind === 'online' && on.role === 'guest') return; match.startSecondHalf(); if (kind === 'online') Net.send({ t: 'half2' }); }); }
+      else if (e.k === 'halftime') { whistle(true); Snd.crowd('applause', 0.7, 0); Snd.scene('break', wet()); Snd.say('halftime', 3, 0.9, 8); report(T('Halbzeit'), T('Zweite Halbzeit'), function () { $('report').classList.add('hidden'); Snd.scene('match', wet()); if (kind === 'online' && on.role === 'guest') return; match.startSecondHalf(); if (kind === 'online') msend({ t: 'half2' }); }); }
       else if (e.k === 'fulltime') { adaptAfter(); whistle(true); Snd.crowd('applause', 0.9, 0); Snd.scene('break', wet()); Snd.say('end', 3, 0.9, 8); report(T('Abpfiff'), T('Weiter'), function () { const r = [match.teams[0].score, match.teams[1].score], h = match.human, ps = h >= 0 && match.playerStats ? match.playerStats(h) : null, cb = onEnd; endMatch(); if (cb) cb(r, h, ps); else openMenu(); }); }
     }
     m.events.length = 0;
@@ -6547,15 +6595,15 @@ var Vollbild = (function () {
     $('subBody').querySelectorAll('.sr[data-b]').forEach(r => { r.onclick = function () { subSel.b = +r.dataset.b; openSubs(); }; });
     $('subAuto').onchange = function () { T0.autoSub = this.checked; };
     $('subGo').onclick = function () {
-      if (kind === 'online' && on.role === 'guest') { const b = T0.bench[subSel.b]; if (b && T0.subs + T0.subQ.length < 3) { Net.send({ t: 'sub', i: subSel.i, name: b.name }); T0.subQ.push({ i: subSel.i, bi: subSel.b, name: b.name }); } subSel = { i: -1, b: -1 }; return openSubs(); }   // Gast: der Gastgeber führt den Wechsel aus
+      if (kind === 'online' && on.role === 'guest') { const b = T0.bench[subSel.b]; if (b && T0.subs + T0.subQ.length < 3) { msend({ t: 'sub', i: subSel.i, name: b.name }); T0.subQ.push({ i: subSel.i, bi: subSel.b, name: b.name }); } subSel = { i: -1, b: -1 }; return openSubs(); }   // Gast: der Gastgeber führt den Wechsel aus
       if (match.requestSub(match.human, subSel.i, subSel.b)) { subSel = { i: -1, b: -1 }; } openSubs();
     };
-    if ($('subUndo')) $('subUndo').onclick = function () { if (kind === 'online' && on.role === 'guest') Net.send({ t: 'subx' }); match.cancelSubs(match.human); openSubs(); };
+    if ($('subUndo')) $('subUndo').onclick = function () { if (kind === 'online' && on.role === 'guest') msend({ t: 'subx' }); match.cancelSubs(match.human); openSubs(); };
     $('subBack').onclick = function () { $('subs').classList.add('hidden'); $('pause').classList.remove('hidden'); };
   }
   $('pSubs').onclick = function () { subSel = { i: -1, b: -1 }; openSubs(); };
 
-  $('pQuit').onclick = function () { const k = kind, tg = match && match.drill ? match.drill.goals : 0; paused = false; if (k === 'online') { Net.leave(); netBadge(''); } endMatch(); if (k === 'shootout' && soDone) { const cb = soDone; soDone = null; cb(null); } else if (k === 'liga') openHub(); else if (k === 'training' && trainCtx) { finishTraining(tg); } else if (k === 'training') show('training'); else openMenu(); };
+  $('pQuit').onclick = function () { const k = kind, tg = match && match.drill ? match.drill.goals : 0; paused = false; if (lg && (k === 'online' || k === 'oliga')) { lgQuit(); return; } if (k === 'online') { Net.leave(); netBadge(''); } endMatch(); if (k === 'shootout' && soDone) { const cb = soDone; soDone = null; cb(null); } else if (k === 'liga') openHub(); else if (k === 'training' && trainCtx) { finishTraining(tg); } else if (k === 'training') show('training'); else openMenu(); };
 
   // ---------- Touch-Steuerung (Handy, Tablet) ----------
   // ---------- Schwierigkeit, die sich anpasst ----------
@@ -6676,7 +6724,7 @@ var Vollbild = (function () {
   function myTeamSpec() { const id = on.team; const t = id === 'me' && save.team ? save.team : Liga.CLUBS.find(c => c.id === id) || Liga.CLUBS[0]; return Liga.spec(t); }
   function netBadge(txt) { const b = $('netBadge'); b.classList.toggle('hidden', !txt); if (txt) b.textContent = txt; }
   function snap(m) {
-    const far = Net.mode === 'relay', q = far ? v => Math.round((+v || 0) * 100) / 100 : r3;
+    const far = nmode() === 'relay', q = far ? v => Math.round((+v || 0) * 100) / 100 : r3;
     const pl = m.all.map(function (p) {
       const a = NF.map(k => q(p[k])); const fl = (p.diveHigh ? 1 : 0) | (p.cele ? 2 : 0) | (p.hands ? 4 : 0) | (p.off ? 8 : 0) | (p.wall ? 16 : 0) | (p.ctrl ? 32 : 0) | (p.role === 'GK' && p.saveT > 0 ? 64 : 0);
       a.push(fl, p.kickK || '', p.trick ? [p.trick.k, r3(p.trick.t), r3(p.trick.dur), p.trick.side] : 0, p.yellow || 0, p.act || ''); return a;
@@ -6712,7 +6760,7 @@ var Vollbild = (function () {
     const m = match, buf = on.buf; if (!buf.length) return;
     const latest = buf[buf.length - 1].ht;
     // etwas hinter dem Neuesten bleiben und sanft aufholen, über den Vermittler mit mehr Vorrat
-    const D = Net.mode === 'relay' ? 0.16 : 0.09, lag = latest - on.rt;
+    const D = nmode() === 'relay' ? 0.16 : 0.09, lag = latest - on.rt;
     if (lag > D + 0.6 || lag < -1) on.rt = latest - D; else on.rt += dt * Math.max(0.85, Math.min(1.3, 1 + (lag - D) * 1.6)); if (on.rt > latest) on.rt = latest;
     while (buf.length > 2 && buf[1].ht <= on.rt) buf.shift();
     const A = buf[0], B = buf.length > 1 ? buf[1] : buf[0], f = B.ht > A.ht ? Math.min(1, Math.max(0, (on.rt - A.ht) / (B.ht - A.ht))) : 1;
@@ -6722,8 +6770,8 @@ var Vollbild = (function () {
   function sendInput() {
     const i = match.input; for (const k of EDGE) if (i[k]) { on.edge[k] = (on.edge[k] || 0) + 1; i[k] = false; }
     const d = { t: 'in', x: r3(i.x), z: r3(i.z), sp: i.sprint, sh: i.shoot, cv: i.curve, e: on.edge };
-    if (Net.mode === 'relay') { const k = JSON.stringify(d), t = performance.now(); if (k === on.lastIn && t - on.lastInT < 300) return; on.lastIn = k; on.lastInT = t; }   // über den Vermittler nur Änderungen schicken
-    Net.send(d);
+    if (nmode() === 'relay') { const k = JSON.stringify(d), t = performance.now(); if (k === on.lastIn && t - on.lastInT < 300) return; on.lastIn = k; on.lastInT = t; }   // über den Vermittler nur Änderungen schicken
+    msend(d);
   }
   function hostInput(d) {
     const m = match; if (!m || m.h2 < 0) return; const inp = m.human === 1 ? m.input : m.hcx[1] && m.hcx[1].input; if (!inp) return;
@@ -6731,30 +6779,32 @@ var Vollbild = (function () {
     for (const k of EDGE) { const n = (d.e && d.e[k]) || 0; if (n > (on.seen[k] || 0)) { on.seen[k] = n; inp[k] = true; } }
   }
   function onlineScreen(code) {
-    show('online'); const own = save.team ? [['me', save.team.name + ' ' + T('(dein Team)')]] : [], cl = Liga.CLUBS.map(c => [c.id, c.name + ' (' + c.str + ')']);
+    show('online'); lgBox(false); const sv = lgSaved(), gj = sv && sv.lg.code === lgJoinGet() ? '' : lgJoinGet(), own = save.team ? [['me', save.team.name + ' ' + T('(dein Team)')]] : [], cl = Liga.CLUBS.map(c => [c.id, c.name + ' (' + c.str + ')']);
     if (on.team === 'me' && !save.team) on.team = 'sol';
     const opts = own.concat(cl).map(o => '<option value="' + esc(o[0]) + '"' + (o[0] === on.team ? ' selected' : '') + '>' + esc(o[1]) + '</option>').join('');
-    $('onBody').innerHTML = '<h2>' + T('Online zu zweit') + '</h2><p class="small">' + T('Spiele gegen einen Freund auf seinem eigenen Gerät, zum Beispiel Handy gegen Computer.') + '</p>' +
-      '<div class="split2 on2"><div><b>' + T('Spiel erstellen') + '</b><p class="small">' + T('Du bekommst einen Code für deinen Freund.') + '</p><div class="row"><button id="oHost" class="primary">' + T('Erstellen') + '</button></div></div>' +
-      '<div><b>' + T('Beitreten') + '</b><input id="oCode" class="field code" maxlength="5" value="' + esc(code || '') + '" placeholder="ABCDE" autocapitalize="characters" autocomplete="off" style="margin:8px 0"><div class="row"><button id="oJoin" class="primary">' + T('Beitreten') + '</button></div></div></div>' +
+    $('onBody').innerHTML = '<h2>' + T('Online spielen') + '</h2><p class="small">' + T('Spielt auf euren eigenen Geräten gegeneinander, zum Beispiel Handy gegen Computer: ein einzelnes Spiel oder zu zweit und zu dritt in derselben Liga.') + '</p>' +
+      '<div class="split2 on2"><div><b>' + T('Spiel erstellen') + '</b><p class="small">' + T('Du bekommst einen Code für deine Freunde.') + '</p><div class="row"><button id="oHost" class="primary">' + T('Einzelnes Spiel') + '</button><button id="oLiga" class="primary">' + T('Liga') + '</button></div>' + (sv ? '<div class="row" style="margin-top:8px"><button id="oLgRes">' + F('Liga fortsetzen (Spieltag {0} von {1})', sv.lg.day + 1, sv.lg.rounds.length) + '</button></div>' : '') + '</div>' +
+      '<div><b>' + T('Beitreten') + '</b><input id="oCode" class="field code" maxlength="5" value="' + esc(code || '') + '" placeholder="ABCDE" autocapitalize="characters" autocomplete="off" style="margin:8px 0"><div class="row"><button id="oJoin" class="primary">' + T('Beitreten') + '</button></div>' + (gj ? '<div class="row" style="margin-top:8px"><button id="oLgBack">' + F('Zurück in die Liga (Code {0})', esc(gj)) + '</button></div>' : '') + '</div></div>' +
       '<label class="fld" style="margin-top:12px">' + T('Dein Name') + '<input id="oName" class="field" maxlength="16" value="' + esc(on.name) + '" placeholder="' + T('Spieler') + '"></label>' +
       '<label class="fld" style="margin-top:10px">' + T('Du spielst mit') + '<select id="oTeam" class="field">' + opts + '</select></label>' +
       '<p class="small" style="margin-top:10px">' + T('Ihr braucht nur den Code: keine Anmeldung, keine E-Mail. Es werden keine Daten gespeichert.') + '</p><div class="row" style="margin-top:12px"><button id="oBack">' + T('Zurück') + '</button></div>';
     $('oName').oninput = function (e) { on.name = e.target.value.slice(0, 16); try { localStorage.setItem('ligasol-name', on.name); } catch (x) { } };
     $('oTeam').onchange = function (e) { on.team = e.target.value; };
     $('oBack').onclick = function () { Net.leave(); openMenu(); };
-    $('oHost').onclick = hostGame; $('oJoin').onclick = function () { joinGame($('oCode').value); };
+    $('oHost').onclick = hostGame; $('oLiga').onclick = function () { lgCreate(null); }; if ($('oLgRes')) $('oLgRes').onclick = function () { lgCreate(lgSaved()); };
+    $('oJoin').onclick = function () { joinGame($('oCode').value); }; if ($('oLgBack')) $('oLgBack').onclick = function () { joinGame(gj); };
     $('oCode').onkeydown = function (e) { if (e.key === 'Enter') joinGame($('oCode').value); };
     if (code) joinGame(code);
   }
-  function onMsg(html) { show('online'); $('onBody').innerHTML = html; }
+  function onMsg(html) { show('online'); lgBox(false); $('onBody').innerHTML = html; }
   function wireNet() {
     Net.off('msg'); Net.off('join'); Net.off('leave'); Net.off('lost'); Net.off('back'); on.hold = false;
     // Kurzer Aussetzer: das Spiel wartet, bis der andere wieder da ist
-    Net.on('lost', function () { if (!match || kind !== 'online' || match.state === 'fulltime') return; on.hold = true; netBadge(T('Ich verbinde neu') + ' …'); banner(T('Verbindung unterbrochen'), T('Ich verbinde neu') + ' …', 99); if (on.role === 'host') hostInput({ x: 0, z: 0 }); });
-    Net.on('back', function () { if (!on.hold) return; on.hold = false; if (!match || kind !== 'online') return; netBadge(F('Online mit {0}', on.opp)); unban(); toast(T('Wieder verbunden')); });
-    Net.on('msg', function (d) {
+    Net.on('lost', function (L) { if (lg && L !== on.peerL) return; if (!match || kind !== 'online' || match.state === 'fulltime') return; on.hold = true; netBadge(T('Ich verbinde neu') + ' …'); banner(T('Verbindung unterbrochen'), T('Ich verbinde neu') + ' …', 99); if (on.role === 'host') hostInput({ x: 0, z: 0 }); });
+    Net.on('back', function (L) { if (lg && L !== on.peerL) return; if (!on.hold) return; on.hold = false; if (!match || kind !== 'online') return; netBadge(F('Online mit {0}', on.opp)); unban(); toast(T('Wieder verbunden')); });
+    Net.on('msg', function (d, L) {
       if (!d || !d.t) return;
+      if (lgMsg(d, L)) return;   // Online-Liga
       if (d.t === 's') { if (on.role === 'guest' && match && kind === 'online') { on.buf.push(d); if (on.buf.length > 12) on.buf.shift(); } return; }
       if (d.t === 'in') { if (on.role === 'host') hostInput(d); return; }
       if (d.t === 'sub' && on.role === 'host' && match) { const T1 = match.teams[1], bi = T1.bench.findIndex(b => b.name === d.name); if (bi >= 0) match.requestSub(1, d.i | 0, bi); return; }
@@ -6764,18 +6814,19 @@ var Vollbild = (function () {
       if (d.t === 'pause') { on.oppPaused = d.on; if (d.on) banner(T('Pause'), F('{0} hat pausiert', on.opp), 99); else { $('banner').classList.remove('on'); bannerT = 0; } return; }
       if (d.t === 'half2' && on.role === 'guest') { $('report').classList.add('hidden'); Snd.scene('match', wet()); return; }
       if (d.t === 'key' && on.role === 'guest') { setTimeout(function () { if (match && kind === 'online' && !on.keys[d.k]) { on.keys[d.k] = 1; match.state = d.k; match.events.push({ k: d.k }); } }, 1500); return; }   // Halbzeit und Abpfiff gehen nie verloren
-      if (d.t === 'full') { toast(T('Dieses Spiel ist schon voll.')); }
+      if (d.t === 'full') { if (on.role === 'guest' && !match) { const c = Net.code; Net.leave(); onFail(d.lg ? 'lgfull' : 'full', c); } else toast(T('Dieses Spiel ist schon voll.')); }
     });
-    Net.on('leave', function () {
+    Net.on('leave', function (L) {
+      if (lg) return lgLeft(L);
       on.hold = false; netBadge(T('Verbindung getrennt'));
       if (match && kind === 'online' && match.state !== 'fulltime') { banner(T('Verbindung getrennt'), F('{0} ist nicht mehr verbunden.', on.opp || T('Dein Gegner')), 99); setTimeout(function () { if (kind === 'online') { endMatch(); openMenu(); } }, 3500); }
     });
   }
   function toast(t) { banner(t, '', 2.4); }
   function unban() { $('banner').classList.remove('on'); bannerT = 0; }
-  function onFail(why, code) {
-    onMsg('<h2>' + T('Das hat nicht geklappt') + '</h2><p>' + (why === 'notfound' ? T('Kein offenes Spiel mit diesem Code gefunden. Prüfe den Code oder lass deinen Freund ein neues Spiel erstellen.') : why === 'full' ? T('Dieses Spiel ist schon voll.') : why === 'timeout' ? T('Das Spiel deines Freundes antwortet nicht. Lasst beide das Spiel offen und versucht es noch einmal.') : T('Keine Verbindung zum Internet oder zum Verbindungsdienst.')) + '</p><div class="row"><button id="oAgain" class="primary">' + T('Nochmal versuchen') + '</button><button id="oCancel">' + T('Zurück') + '</button></div>');
-    $('oAgain').onclick = function () { if (code) onlineScreen(code); else hostGame(); }; $('oCancel').onclick = function () { Net.leave(); onlineScreen(); };
+  function onFail(why, code, again) {
+    onMsg('<h2>' + T('Das hat nicht geklappt') + '</h2><p>' + (why === 'notfound' ? T('Kein offenes Spiel mit diesem Code gefunden. Prüfe den Code oder lass deinen Freund ein neues Spiel erstellen.') : why === 'full' ? T('Dieses Spiel ist schon voll.') : why === 'lgfull' ? T('Diese Liga ist schon voll oder läuft bereits. Wer schon dabei war, tritt mit demselben Namen wieder bei.') : why === 'timeout' ? T('Das Spiel deines Freundes antwortet nicht. Lasst beide das Spiel offen und versucht es noch einmal.') : T('Keine Verbindung zum Internet oder zum Verbindungsdienst.')) + '</p><div class="row"><button id="oAgain" class="primary">' + T('Nochmal versuchen') + '</button><button id="oCancel">' + T('Zurück') + '</button></div>');
+    $('oAgain').onclick = function () { if (code) onlineScreen(code); else if (again) again(); else hostGame(); }; $('oCancel').onclick = function () { Net.leave(); onlineScreen(); };
   }
   function hostGame() {
     wireNet(); on.role = 'host';
@@ -6793,7 +6844,7 @@ var Vollbild = (function () {
     wireNet(); on.role = 'guest';
     onMsg('<h2>' + T('Verbinde') + ' …</h2><div class="codeBig">' + esc(code) + '</div><div class="netState">' + T('Suche das Spiel deines Freundes') + ' …</div>');
     Net.join('ligasol', code, function (ok, why) {
-      if (ok) { Net.send({ t: 'hello', name: myName(), spec: myTeamSpec() }); onMsg('<h2>' + T('Verbunden!') + '</h2><div class="netState">' + T('Das Spiel beginnt gleich') + ' …</div>'); return; }
+      if (ok) { Net.send(helloMsg()); onMsg('<h2>' + T('Verbunden!') + '</h2><div class="netState">' + T('Das Spiel beginnt gleich') + ' …</div>'); return; }
       onFail(why, code);
     });
   }
@@ -6812,11 +6863,300 @@ var Vollbild = (function () {
     netBadge(F('Online mit {0}', on.opp));
   }
 
+  // ---------- Online-Liga: zwei oder drei Spieler in derselben Liga ----------
+  // Der Gastgeber führt die Liga (Spielplan, Ergebnisse, Tabelle) und schickt den Stand an alle Mitspieler.
+  // Gegen Computer-Vereine spielt jeder auf seinem eigenen Gerät. Treffen zwei Mitspieler aufeinander, spielen sie online, das Heimteam rechnet.
+  const LGK = 'ligasol-oliga-v1', LGJ = 'ligasol-oliga-join', LGMAX = 3, LGSIZES = [4, 6, 8, 12, 18], lgOpt = { size: 6, dbl: false };
+  let lg = null, lgHost = false, lgMe = -1, lgSpecs = {}, lgCur = null, lgAuto = 0, lgPend = null, lgBack = false;
+  let lgPid = ''; try { lgPid = localStorage.getItem('ligasol-pid') || ''; } catch (e) { }
+  if (!lgPid) { lgPid = Math.random().toString(36).slice(2, 12); try { localStorage.setItem('ligasol-pid', lgPid); } catch (e) { } }
+  function msend(d) { if (on.peerL) Net.send(d, on.peerL); else Net.send(d); }   // Spieldaten gehen in der Liga nur an den eigenen Gegner
+  function nmode() { return on.peerL ? Net.modeOf(on.peerL) : Net.mode; }
+  const lgCol = c => /^#[0-9a-fA-F]{3,8}$/.test(c) ? c : '#888888';
+  function lgCrest(t, size) { return crest({ c1: lgCol(t.c1), c2: lgCol(t.c2), short: String(t.s || '').slice(0, 4) }, size); }
+  function myTeamInfo() { const own = on.team === 'me' && save.team, c = own ? save.team : Liga.CLUBS.find(x => x.id === on.team) || Liga.CLUBS[0]; return { n: c.name, s: c.short, c1: c.c1, c2: c.c2, str: own ? Liga.strOf(save.team) : c.str, club: own ? '' : c.id }; }
+  function helloMsg() { return { t: 'hello', v: 3, name: myName(), spec: myTeamSpec(), pid: lgPid, team: myTeamInfo() }; }
+  function lgSaved() { try { const o = JSON.parse(localStorage.getItem(LGK)); return o && o.lg && o.lg.phase === 'run' && o.lg.seats[0].pid === lgPid && o.lg.code ? o : null; } catch (e) { return null; } }
+  function lgStore() { if (!lgHost || !lg || lg.phase === 'lobby') return; try { localStorage.setItem(LGK, JSON.stringify({ lg: lg, specs: lgSpecs })); } catch (e) { } }
+  // Mitspieler merken sich den Code ihrer Liga, damit sie nach dem Neuladen mit einem Tipp wieder hineinkommen
+  function lgJoinSet(code) { try { if (code) localStorage.setItem(LGJ, JSON.stringify({ c: code, t: Date.now() })); else localStorage.removeItem(LGJ); } catch (e) { } }
+  function lgJoinGet() { try { const o = JSON.parse(localStorage.getItem(LGJ)); return o && o.c && Date.now() - o.t < 14 * 864e5 ? String(o.c) : ''; } catch (e) { return ''; } }
+  function lgReset() { clearTimeout(lgAuto); lgAuto = 0; lg = null; lgHost = false; lgMe = -1; lgSpecs = {}; lgCur = null; lgPend = null; lgBack = false; on.peerL = null; on.role = ''; on.hold = false; netBadge(''); }
+  function lgRounds(n, dbl) {
+    const ids = [], out = []; for (let i = 0; i < n; i++) ids.push(i);
+    for (let r = 0; r < n - 1; r++) { const m = []; for (let i = 0; i < n / 2; i++) { const a = ids[i], b = ids[n - 1 - i]; m.push((r + i) % 2 ? [a, b] : [b, a]); } out.push(m); ids.splice(1, 0, ids.pop()); }
+    return dbl ? out.concat(out.map(d => d.map(m => [m[1], m[0]]))) : out;
+  }
+  // Mein Spiel am aktuellen Spieltag
+  function lgFix() {
+    if (!lg || lg.phase !== 'run' || !lg.seats[lgMe]) return null;
+    const t = lg.seats[lgMe].team, d = lg.rounds[lg.day] || [], k = d.findIndex(m => m[0] === t || m[1] === t); if (k < 0) return null;
+    const m = d[k], o = m[0] === t ? m[1] : m[0]; return { k: k, home: m[0] === t, oppT: o, opp: lg.teams[o].seat, done: !!lg.res[lg.day][k] };
+  }
+  function lgFixOf(i) { const t = lg.seats[i] ? lg.seats[i].team : -9, d = lg.rounds[lg.day] || []; return d.findIndex(m => m[0] === t || m[1] === t); }
+  function lgLink(i) { const s = lg.seats[i]; if (!s || !s.on || !s.id) return null; if (lgHost) return Net.conns().find(L => L.id === s.id) || null; return i === 0 ? Net.conns().find(L => !L.peer) || null : Net.mate(s.id); }
+  function lgSpecOf(t) { const x = lg.teams[t]; return x.seat >= 0 ? lgSpecs[x.seat] || (x.seat === lgMe ? myTeamSpec() : null) : Liga.spec(Liga.CLUBS.find(c => c.id === x.club) || Liga.CLUBS[0]); }
+
+  // ---------- Gastgeber ----------
+  function lgCreate(old) {
+    wireNet(); lgReset(); lgHost = true; lgMe = 0;
+    if (old) { lg = old.lg; lgSpecs = old.specs || {}; lg.seats.forEach(function (s, i) { s.on = i === 0; if (i) s.id = ''; }); lg.rdy = []; lg.live = {}; }
+    else { lg = { v: 1, phase: 'lobby', code: '', size: lgOpt.size, dbl: lgOpt.dbl, seats: [{ pid: lgPid, id: 'h', name: myName(), on: true, t: myTeamInfo(), team: -1 }], teams: [], rounds: [], res: [], day: 0, rdy: [], live: {} }; lgSpecs[0] = myTeamSpec(); }
+    onMsg('<h2>' + T('Raum wird erstellt') + ' …</h2>');
+    Net.host('ligasol', function (code) { if (!lg || !lgHost) return; lg.code = code; lgStore(); lgShow(); }, 6, function (why) { lgReset(); onFail(why, '', function () { lgCreate(old); }); }, old ? lg.code : '');
+  }
+  // Zwei Spieler mit demselben Verein: der spätere bekommt einen freien Verein
+  function lgSeatTeam(i, t, spec) {
+    const taken = n => lg.seats.some((s, k) => k !== i && s.t && s.t.n === n);
+    if (!t || !spec || !spec.players || taken(t.n)) { const c = Liga.CLUBS.find(x => !taken(x.name)); t = { n: c.name, s: c.short, c1: c.c1, c2: c.c2, str: c.str, club: c.id }; spec = Liga.spec(c); }
+    lg.seats[i].t = { n: String(t.n).slice(0, 30), s: String(t.s || '').slice(0, 4), c1: lgCol(t.c1), c2: lgCol(t.c2), str: Math.max(40, Math.min(99, +t.str || 75)), club: String(t.club || '') }; lgSpecs[i] = spec;
+  }
+  function lgHello(d, L) {
+    if (!(d.v >= 3) || !d.pid) { Net.send({ t: 'full', lg: 1 }, L); return; }
+    const pid = String(d.pid).slice(0, 24), dup = pid === lg.seats[0].pid, nm = String(d.name || T('Spieler')).slice(0, 16);
+    let i = lg.seats.findIndex((s, k) => k > 0 && (dup ? s.pid.indexOf(pid + '#') === 0 && (!s.on || s.id === L.id) : s.pid === pid));
+    if (i < 0 && lg.phase !== 'lobby') {   // anderes Gerät oder Browser: wer mit seinem Namen wiederkommt, bekommt seinen freien Platz zurück
+      i = lg.seats.findIndex((s, k) => k > 0 && !s.on && s.name.toLowerCase() === nm.toLowerCase());
+      if (i > 0) lg.seats[i].pid = dup ? pid + '#' + L.id : pid;
+    }
+    if (i < 0) {
+      if (lg.phase !== 'lobby' || lg.seats.length >= LGMAX) { Net.send({ t: 'full', lg: 1 }, L); return; }
+      i = lg.seats.length; lg.seats.push({ pid: dup ? pid + '#' + L.id : pid, id: L.id, name: nm, on: true, t: null, team: -1 });
+    }
+    const s = lg.seats[i]; s.id = L.id; s.on = true;
+    if (lg.phase === 'lobby') { s.name = nm; lgSeatTeam(i, d.team, d.spec); } else lgSpecsTo(L);
+    lgPush();
+  }
+  function lgSpecsTo(L) { lg.seats.forEach(function (s, i) { if (lgSpecs[i]) Net.send({ t: 'lgspec', i: i, spec: lgSpecs[i] }, L); }); }
+  // Stand speichern und an alle Mitspieler schicken
+  function lgPush() {
+    lgStore();
+    Net.conns().forEach(function (L) { const i = lg.seats.findIndex(s => s.on && s.id === L.id); if (i > 0) Net.send({ t: 'lg', s: lg, me: i }, L); });
+    lgApply();
+  }
+  function lgStart() {
+    if (!lgHost || lg.phase !== 'lobby' || lg.seats.length < 2) return;
+    const st = save.settings, sh = function (a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
+    const hum = lg.seats.map((s, i) => Object.assign({}, s.t, { seat: i })), n = Math.max(lg.size, 4, hum.length + hum.length % 2);
+    const cpu = sh(Liga.CLUBS.filter(c => !hum.some(h => h.club === c.id || h.n === c.name))).slice(0, n - hum.length).map(c => ({ n: c.name, s: c.short, c1: c.c1, c2: c.c2, str: c.str, club: c.id, seat: -1 }));
+    if ((hum.length + cpu.length) % 2) cpu.pop();   // immer eine gerade Zahl von Vereinen
+    lg.teams = sh(hum.concat(cpu)); lg.size = lg.teams.length; lg.seats.forEach(function (s, i) { s.team = lg.teams.findIndex(t => t.seat === i); });
+    lg.rounds = lgRounds(lg.teams.length, lg.dbl); lg.res = lg.rounds.map(d => d.map(() => null)); lg.day = 0; lg.rdy = []; lg.live = {};
+    lg.half = st.half; lg.offside = st.offside; lg.assist = st.assist; lg.phase = 'run';
+    Net.conns().forEach(lgSpecsTo); lgPush();
+  }
+  function lgClear(k) { const m = (lg.rounds[lg.day] || [])[k]; if (!m) return; delete lg.live[k]; lg.rdy = lg.rdy.filter(i => lg.seats[i].team !== m[0] && lg.seats[i].team !== m[1]); }
+  // Sind alle Spiele mit Menschen gespielt, rechnet der Computer die übrigen aus und der nächste Spieltag beginnt
+  function lgAdvance() {
+    while (lg.phase === 'run') {
+      const d = lg.rounds[lg.day], r = lg.res[lg.day];
+      if (d.some((m, k) => !r[k] && (lg.teams[m[0]].seat >= 0 || lg.teams[m[1]].seat >= 0))) return;
+      d.forEach(function (m, k) { if (!r[k]) r[k] = Liga.simScore(lg.teams[m[0]].str, lg.teams[m[1]].str); });
+      lg.day++; lg.rdy = []; lg.live = {}; if (lg.day >= lg.rounds.length) lg.phase = 'done';
+    }
+  }
+  // Meldungen der Spieler (i: Platz des Absenders): bereit, Spiel läuft, abgebrochen, Ergebnis
+  function lgHostMsg(d, i) {
+    if (!lg || lg.phase !== 'run' || d.day !== lg.day) return;
+    const k = lgFixOf(i), sc = Array.isArray(d.r) ? [Math.max(0, Math.min(99, d.r[0] | 0)), Math.max(0, Math.min(99, d.r[1] | 0))] : [0, 0]; if (k < 0 || lg.res[lg.day][k]) return;
+    if (d.t === 'lgready') { lg.rdy = lg.rdy.filter(x => x !== i); if (d.on) lg.rdy.push(i); }
+    else if (d.t === 'lglive') { lgClear(k); lg.live[k] = sc; }
+    else if (d.t === 'lgabort') lgClear(k);
+    else if (d.t === 'lgres') { lgClear(k); lg.res[lg.day][k] = sc; lgAdvance(); }
+    else return;
+    lgPush();
+  }
+  function lgDecide(k) { const m = lg.rounds[lg.day][k]; if (!lgHost || !m || lg.res[lg.day][k]) return; lgClear(k); lg.res[lg.day][k] = Liga.simScore(lg.teams[m[0]].str, lg.teams[m[1]].str); lgAdvance(); lgPush(); }
+  function lgAgain() {
+    if (!lgHost) return; const keep = [], sp = {};
+    lg.seats.forEach(function (s, i) { if (s.on) { sp[keep.length] = lgSpecs[i]; s.team = -1; keep.push(s); } }); lg.seats = keep; lgSpecs = sp;
+    lg.phase = 'lobby'; lg.teams = []; lg.rounds = []; lg.res = []; lg.day = 0; lg.rdy = []; lg.live = {}; try { localStorage.removeItem(LGK); } catch (e) { } lgPush();
+  }
+
+  // ---------- alle Spieler ----------
+  function lgTell(t, o) { const d = Object.assign({ t: t, day: lg.day }, o); if (lgHost) lgHostMsg(d, 0); else { if (t === 'lgres') lgPend = d; Net.send(d); } }
+  // Nach jeder Änderung: Leitungen zu den Mitspielern, laufende Spiele, Anzeige
+  function lgApply() {
+    if (!lg) return;
+    if (!lgHost) {
+      if (!lg.seats[lgMe]) return lgGone(true);
+      const want = {}; lg.seats.forEach(function (s, i) { if (i > 0 && i !== lgMe && s.on && s.id) want[s.id] = 1; });
+      Net.conns().forEach(function (L) { if (L.peer && !want[L.id]) Net.unmate(L.id); }); for (const id in want) Net.mate(id);
+      if (lgPend && !(lg.phase === 'run' && lg.day === lgPend.day && !lg.res[lg.day][lgFixOf(lgMe)])) lgPend = null;
+    }
+    if (match && lgCur && lgCur.opp >= 0) { const os = lg.seats[lgCur.opp]; if (!os || !os.on || os.id !== lgCur.oid) lgAbort(F('{0} ist nicht mehr verbunden.', os ? os.name : on.opp)); }
+    lgMaybeStart();
+    if (!match) lgShow();
+  }
+  // Beide bereit: das Heimteam startet das Spiel und rechnet es
+  function lgMaybeStart() {
+    const f = lgFix(); if (!f || f.done || match || f.opp < 0 || !f.home || lg.live[f.k]) return;
+    if (lg.rdy.indexOf(lgMe) < 0 || lg.rdy.indexOf(f.opp) < 0) return;
+    const os = lg.seats[f.opp], L = lgLink(f.opp), d = lg.day, m = lg.rounds[d][f.k], home = lgSpecOf(m[0]), away = lgSpecOf(m[1]); if (!L || !home || !away) return;
+    const amb = ambienceFor(lg.code + '|' + d + '|' + f.k);
+    on.role = 'host'; on.peerL = L; on.opp = os.name; lgCur = { day: d, k: f.k, opp: f.opp, oid: os.id };
+    msend({ t: 'start', home: home, away: away, half: lg.half, offside: lg.offside, assist: lg.assist, amb: amb, name: myName(), lg: [d, f.k] });
+    on.ev = []; on.glN = -1; on.glRep = 0; on.seen = {}; on.sendT = 0; on.hold = false;
+    startMatch(home, away, 0, 'online', lgDone, { humanTeam2: 1, difficulty: 1, amb: amb, halfSec: lg.half, offside: lg.offside, assist: lg.assist });
+    netBadge(F('Online mit {0}', on.opp));
+  }
+  function lgPlay() {
+    const f = lgFix(); if (!f || f.done || match) return;
+    if (f.opp >= 0) { lgTell('lgready', { on: lg.rdy.indexOf(lgMe) < 0 }); return; }
+    const d = lg.day, m = lg.rounds[d][f.k];
+    on.role = ''; on.peerL = null; lgCur = { day: d, k: f.k, opp: -1 };
+    startMatch(lgSpecOf(m[0]), lgSpecOf(m[1]), f.home ? 0 : 1, 'oliga', lgDone, { halfSec: lg.half, offside: lg.offside, assist: lg.assist, amb: ambienceFor(lg.code + '|' + d + '|' + f.k) });
+  }
+  // Wer das Spiel rechnet, meldet Zwischenstand und Ergebnis
+  setInterval(function () {
+    const c = lgCur; if (!lg || !match || !c || c.done || !(kind === 'oliga' || (kind === 'online' && on.role === 'host'))) return;
+    const r = [match.teams[0].score, match.teams[1].score], end = match.state === 'fulltime', key = r.join(':') + (end ? 'F' : ''); if (key === c.sent) return; c.sent = key;
+    if (end) { c.done = true; lgTell('lgres', { day: c.day, r: r }); } else lgTell('lglive', { day: c.day, r: r });
+  }, 1000);
+  function lgDone(r) {
+    const c = lgCur, rep = kind === 'oliga' || on.role === 'host'; lgCur = null; on.role = ''; on.peerL = null; on.hold = false; netBadge('');
+    if (!lg) return openMenu();
+    if (c && rep && !c.done && r) lgTell('lgres', { day: c.day, r: [r[0], r[1]] });
+    lgShow();
+  }
+  function lgQuit() {
+    const c = lgCur; if (kind === 'online') msend({ t: 'mquit' });
+    lgCur = null; endMatch(); on.role = ''; on.peerL = null; on.hold = false; netBadge(''); unban();
+    if (!lg) return openMenu();
+    if (c && !c.done) lgTell('lgabort', { day: c.day }); lgShow();
+  }
+  function lgAbort(why) {
+    const c = lgCur; if (!c || c.done || c.gone) return; c.gone = true; banner(T('Spiel abgebrochen'), why, 99);
+    setTimeout(function () { if (lgCur !== c) return; lgCur = null; if (match && kind === 'online') endMatch(); on.role = ''; on.peerL = null; on.hold = false; netBadge(''); unban(); if (lg) { lgTell('lgabort', { day: c.day }); lgShow(); } }, 2600);
+  }
+  // Nachrichten: gibt true zurück, wenn die Liga sie verarbeitet hat
+  function lgMsg(d, L) {
+    const t = d.t;
+    if (lgHost) {
+      if (t === 'hello') { lgHello(d, L); return true; }
+      if (t === 'lgready' || t === 'lglive' || t === 'lgabort' || t === 'lgres') { const i = lg.seats.findIndex(s => s.on && s.id === L.id); if (i > 0) lgHostMsg(d, i); return true; }
+    } else if (Net.role === 'guest' && !L.peer) {
+      if (t === 'lg') {
+        if (!d.s || !d.s.seats || match && !lg) return true;
+        const first = !lg; lg = d.s; lgMe = d.me | 0; if (first) { on.role = ''; on.peerL = null; lgSpecs = {}; }
+        lgJoinSet(lg.phase === 'done' ? '' : lg.code);
+        if (lgBack) { lgBack = false; if (lgPend) Net.send(lgPend); }
+        lgApply(); return true;
+      }
+      if (t === 'lgspec') { lgSpecs[d.i | 0] = d.spec; if (lg) lgMaybeStart(); return true; }
+      if (t === 'full' && lg) { lgGone(true); return true; }
+    }
+    if (!lg) return false;
+    if (t === 'start' && d.lg) {   // Auswärtsspiel gegen einen Mitspieler: er rechnet, ich bekomme den Spielstand
+      const f = lgFix();
+      if (!f || f.done || match || f.opp < 0 || f.home || lgLink(f.opp) !== L || d.lg[0] !== lg.day || d.lg[1] !== f.k) { Net.send({ t: 'mquit' }, L); return true; }
+      on.role = 'guest'; on.peerL = L; on.opp = lg.seats[f.opp].name; lgCur = { day: lg.day, k: f.k, opp: f.opp, oid: lg.seats[f.opp].id };
+      on.buf = []; on.rt = 0; on.edge = {}; on.keys = {}; on.hold = false; on.lastIn = '';
+      startMatch(d.home, d.away, 1, 'online', lgDone, { halfSec: d.half, offside: d.offside, assist: d.assist, amb: d.amb });
+      netBadge(F('Online mit {0}', on.opp)); return true;
+    }
+    if (t === 'mquit') { if (L === on.peerL && match && kind === 'online') lgAbort(F('{0} hat das Spiel verlassen.', on.opp)); return true; }
+    return L !== on.peerL;   // Spieldaten zählen nur vom eigenen Gegner
+  }
+  function lgLeft(L) {
+    if (lgHost) {
+      const i = lg.seats.findIndex(s => s.id === L.id); if (i < 1) return;
+      if (lg.phase === 'lobby') { lg.seats.splice(i, 1); const sp = {}; let j = 0; for (let k = 0; k <= lg.seats.length; k++) if (k !== i) sp[j++] = lgSpecs[k]; lgSpecs = sp; }
+      else { lg.seats[i].on = false; if (lg.phase === 'run') { const k = lgFixOf(i); if (k >= 0 && !lg.res[lg.day][k]) lgClear(k); } }
+      lgPush(); return;
+    }
+    if (L.peer) return;   // ein Mitspieler ist weg: das meldet der Gastgeber
+    if (lgCur && lgCur.opp === 0) lgAbort(F('{0} ist nicht mehr verbunden.', lg.seats[0].name));
+    lgReconnect();
+  }
+  // Verbindung zum Gastgeber verloren: von selbst wieder beitreten, der Platz in der Liga bleibt
+  function lgReconnect() {
+    if (lgAuto || !lg || lgHost) return; let n = 0;
+    const go = function () {
+      lgAuto = 0; if (!lg || lgHost) return;
+      if (match && kind === 'online') { lgAuto = setTimeout(go, 3000); return; }   // ein Spiel gegen einen Mitspieler läuft über die eigene Leitung weiter
+      n++; lgAuto = -1;
+      Net.join('ligasol', lg.code, function (ok, why) {
+        if (!lg || lgHost) return; lgAuto = 0;
+        if (ok) { lgBack = true; Net.send(helloMsg()); return; }
+        if (why === 'full' || n >= 40) return lgGone(why === 'full');
+        lgAuto = setTimeout(go, 3000);
+      });
+    };
+    lgAuto = setTimeout(go, 1200); lg.off = true; if (!match) lgShow();
+  }
+  function lgGone(full) {
+    const c = lg ? lg.code : '';
+    Net.leave(); if (match && (kind === 'oliga' || kind === 'online')) endMatch(); lgReset(); unban(); if (full) lgJoinSet('');
+    onMsg('<h2>' + T('Verbindung getrennt') + '</h2><p>' + (full ? T('Diese Liga ist schon voll oder läuft bereits. Wer schon dabei war, tritt mit demselben Namen wieder bei.') : F('Die Liga ist gerade nicht erreichbar. Sobald der Gastgeber sie fortsetzt, kommst du mit dem Code {0} wieder hinein.', esc(c))) + '</p><div class="row"><button id="oCancel" class="primary">' + T('Zurück') + '</button></div>');
+    $('oCancel').onclick = function () { onlineScreen(); };
+  }
+  function lgExit() { if (lgHost) lgStore(); Net.leave(); lgReset(); onlineScreen(); }
+
+  // ---------- Anzeige ----------
+  function lgBox(wide) { $('onBody').className = 'box panel ' + (wide ? 'wide' : 'narrow'); $('online').classList.toggle('center', !!wide); }
+  function lgTable() {
+    const t = lg.teams.map((x, i) => ({ i: i, sp: 0, s: 0, u: 0, n: 0, tf: 0, ta: 0, pkt: 0 }));
+    lg.res.forEach(function (day, d) { day.forEach(function (r, k) { if (!r) return; const m = lg.rounds[d][k], h = t[m[0]], a = t[m[1]]; h.sp++; a.sp++; h.tf += r[0]; h.ta += r[1]; a.tf += r[1]; a.ta += r[0]; if (r[0] > r[1]) { h.s++; a.n++; h.pkt += 3; } else if (r[0] < r[1]) { a.s++; h.n++; a.pkt += 3; } else { h.u++; a.u++; h.pkt++; a.pkt++; } }); });
+    return t.sort((x, y) => y.pkt - x.pkt || (y.tf - y.ta) - (x.tf - x.ta) || y.tf - x.tf || String(lg.teams[x.i].n).localeCompare(String(lg.teams[y.i].n)));
+  }
+  function lgShow() { if (!lg) return; show('online'); lgDraw(); }
+  function lgDraw() {
+    const who = i => esc(lg.seats[i].name) + (i === lgMe ? ' (' + T('du') + ')' : ''), by = function (id, fn) { const e = $(id); if (e) e.onclick = fn; };
+    let h = '';
+    if (lg.phase === 'lobby') {
+      lgBox(false); const n = lg.seats.length, days = (lg.size - 1) * (lg.dbl ? 2 : 1);
+      h = '<h2>' + T('Online-Liga') + '</h2>';
+      if (lgHost) h += '<p class="small">' + T('Schick deinen Freunden den Code oder den Link. Wer beitritt, erscheint hier.') + '</p><div class="codeBig">' + esc(lg.code) + '</div><div class="row" style="justify-content:center"><button id="oShare" class="primary">' + T('Link teilen') + '</button><button id="oCopy">' + T('Code kopieren') + '</button></div>';
+      else h += '<p class="small">' + F('Verbunden! Warte, bis {0} die Liga startet.', esc(lg.seats[0].name)) + '</p>';
+      h += '<div class="lbl">' + F('Spieler ({0} von {1})', n, LGMAX) + '</div>' + lg.seats.map((s, i) => '<div class="vs" style="margin:7px 0">' + lgCrest(s.t || {}, 34) + '<b>' + who(i) + '</b><i>' + esc(s.t ? s.t.n : '') + '</i></div>').join('');
+      if (lgHost) h += '<div class="grid2" style="margin-top:14px"><label class="fld">' + T('Vereine in der Liga') + '<select id="lgSize" class="field">' + LGSIZES.map(v => '<option value="' + v + '"' + (v === lg.size ? ' selected' : '') + '>' + v + '</option>').join('') + '</select></label>' +
+        '<label class="fld">' + T('Runden') + '<select id="lgDbl" class="field"><option value="0"' + (lg.dbl ? '' : ' selected') + '>' + T('Jeder gegen jeden') + '</option><option value="1"' + (lg.dbl ? ' selected' : '') + '>' + T('Hin- und Rückrunde') + '</option></select></label></div>';
+      h += '<p class="small" style="margin-top:10px">' + F('{0} Vereine, {1} Spieltage. Die übrigen Vereine spielt der Computer.', lg.size, days) + ' ' + T('Gegen Mitspieler spielt ihr online gegeneinander.') + '</p>' +
+        '<div class="row" style="margin-top:14px">' + (lgHost ? '<button id="lgGo" class="primary big"' + (n > 1 ? '' : ' disabled') + '>' + (n > 1 ? T('Liga starten') : T('Warte auf Mitspieler') + ' …') + '</button>' : '') + '<button id="lgOut">' + T('Zurück') + '</button></div>';
+    } else {
+      lgBox(true);
+      const done = lg.phase === 'done', tab = lgTable(), myT = lg.seats[lgMe].team, hum = i => lg.teams[i].seat >= 0 ? ' <span class="lgh">' + who(lg.teams[i].seat) + '</span>' : '', tn = i => esc(lg.teams[i].n) + hum(i);
+      h = '<div class="head">' + lgCrest(lg.teams[myT], 58) + '<div><h2>' + T('Online-Liga') + '</h2><p>' + (done ? T('Saison beendet') : F('Spieltag {0} von {1}', lg.day + 1, lg.rounds.length)) + ' · ' + F('Code {0}', esc(lg.code)) + '</p></div></div>';
+      if (lg.off) h += '<p class="lgwarn">' + T('Verbindung unterbrochen') + '. ' + T('Ich verbinde neu') + ' …</p>';
+      h += '<div class="cols lgc"><div>';
+      if (done) { const pos = tab.findIndex(r => r.i === myT) + 1; h += '<div class="lbl">' + T('Saison beendet') + '</div><h3>' + (pos === 1 ? '🏆 ' + F('Meister! {0} gewinnt die Liga.', esc(lg.teams[myT].n)) : F('Platz {0} für {1}. Meister wird {2}.', pos, esc(lg.teams[myT].n), tn(tab[0].i))) + '</h3>'; }
+      else {
+        const f = lgFix() || { k: 0, opp: -1, oppT: 0, home: true }, m = lg.rounds[lg.day][f.k], r = lg.res[lg.day][f.k];
+        h += '<div class="lbl">' + T('Dein Spiel') + '</div><div class="vs">' + lgCrest(lg.teams[m[0]], 46) + '<b>' + esc(lg.teams[m[0]].n) + '</b><i>' + (r ? r[0] + ' : ' + r[1] : T('gegen')) + '</i><b>' + esc(lg.teams[m[1]].n) + '</b>' + lgCrest(lg.teams[m[1]], 46) + '</div>';
+        if (r) h += '<p class="small">' + T('Dein Spiel ist gespielt. Warte auf die anderen Spiele dieses Spieltags.') + '</p>';
+        else if (f.opp < 0) h += '<p class="small">' + F('{0} · Stärke des Gegners: {1}', T(f.home ? 'Heimspiel' : 'Auswärtsspiel'), lg.teams[f.oppT].str) + '</p><div class="row"><button id="lgPlay" class="primary big">' + T('Spiel starten') + '</button></div>';
+        else {
+          const os = lg.seats[f.opp], iR = lg.rdy.indexOf(lgMe) >= 0, oR = lg.rdy.indexOf(f.opp) >= 0;
+          h += '<p class="small">' + F('Gegen {0}: Ihr spielt online gegeneinander. Das Spiel beginnt, sobald beide bereit sind.', esc(os.name)) + '</p><p class="small">' + (!os.on ? F('{0} ist gerade nicht verbunden.', esc(os.name)) : oR ? '✓ ' + F('{0} ist bereit.', esc(os.name)) : F('{0} ist noch nicht bereit.', esc(os.name))) + '</p>' +
+            '<div class="row"><button id="lgPlay" class="primary big">' + (iR ? '✓ ' + T('Du bist bereit') : T('Bereit')) + '</button></div>';
+        }
+        h += '<div class="lbl">' + F('Spieltag {0}', lg.day + 1) + '</div>' + lg.rounds[lg.day].map(function (m, k) {
+          const r = lg.res[lg.day][k], lv = lg.live[k], off = [lg.teams[m[0]].seat, lg.teams[m[1]].seat].some(x => x >= 0 && !lg.seats[x].on);
+          return '<div class="fx' + (m[0] === myT || m[1] === myT ? ' me' : '') + '"><span>' + tn(m[0]) + '</span>' + (r ? '<b>' + r[0] + ' : ' + r[1] + '</b>' : lv ? '<b class="lglive">' + (lv[0] | 0) + ' : ' + (lv[1] | 0) + '</b>' : '<b class="lgwait">· : ·</b>') + '<span>' + tn(m[1]) + '</span></div>' +
+            (lgHost && !r && off ? '<div class="row" style="justify-content:center;margin:0 0 8px"><button class="lgDec" data-k="' + k + '">' + T('Computer entscheidet') + '</button></div>' : '');
+        }).join('');
+      }
+      const d = lg.day - 1;
+      if (d >= 0) h += '<div class="lbl">' + F('Ergebnisse Spieltag {0}', d + 1) + '</div>' + lg.rounds[d].map((m, k) => '<div class="fx' + (m[0] === myT || m[1] === myT ? ' me' : '') + '"><span>' + tn(m[0]) + '</span><b>' + lg.res[d][k][0] + ' : ' + lg.res[d][k][1] + '</b><span>' + tn(m[1]) + '</span></div>').join('');
+      h += '<div class="row" style="margin-top:18px">' + (done && lgHost ? '<button id="lgNew" class="primary">' + T('Neue Liga') + '</button>' : '') + '<button id="lgOut">' + T(done ? 'Zurück' : lgHost ? 'Liga unterbrechen' : 'Liga verlassen') + '</button></div></div>' +
+        '<div><div class="lbl" style="margin-top:0">' + T('Tabelle') + '</div><table class="tab"><tr><th></th><th class="l">' + T('#Verein') + '</th><th>' + T('#Sp') + '</th><th>' + T('#S') + '</th><th>' + T('#U') + '</th><th>' + T('#N') + '</th><th>' + T('#Tore') + '</th><th>' + T('#Pkt') + '</th></tr>' +
+        tab.map((r, i) => '<tr class="' + (r.i === myT ? 'me' : '') + '"><td>' + (i + 1) + '</td><td class="l">' + tn(r.i) + '</td><td>' + r.sp + '</td><td>' + r.s + '</td><td>' + r.u + '</td><td>' + r.n + '</td><td>' + r.tf + ':' + r.ta + '</td><td><b>' + r.pkt + '</b></td></tr>').join('') + '</table></div></div>';
+    }
+    $('onBody').innerHTML = h;
+    by('oShare', function () { const r = Net.share(lg.code, 'Liga Sol 3D: ' + T('Spiel mit mir!')); if (r === 'copied') $('oShare').textContent = T('Link kopiert'); });
+    by('oCopy', function () { try { navigator.clipboard.writeText(lg.code); $('oCopy').textContent = T('Code kopiert'); } catch (e) { } });
+    by('lgGo', lgStart); by('lgPlay', lgPlay); by('lgNew', lgAgain); by('lgOut', lgExit);
+    if ($('lgSize')) $('lgSize').onchange = function (e) { lg.size = lgOpt.size = +e.target.value; lgPush(); };
+    if ($('lgDbl')) $('lgDbl').onchange = function (e) { lg.dbl = lgOpt.dbl = e.target.value === '1'; lgPush(); };
+    $('onBody').querySelectorAll('.lgDec').forEach(function (b) { b.onclick = function () { lgDecide(+b.dataset.k); }; });
+  }
+
   // Wer die App wechselt, hält den anderen nicht im Unklaren
   document.addEventListener('visibilitychange', function () {
     if (!match || kind !== 'online' || match.state === 'fulltime') return;
-    if (on.role === 'host') Net.send({ t: 'pause', on: document.hidden || paused });
-    else if (document.hidden) Net.send({ t: 'in', x: 0, z: 0, sp: false, sh: false, cv: 0, e: on.edge });
+    if (on.role === 'host') msend({ t: 'pause', on: document.hidden || paused });
+    else if (document.hidden) msend({ t: 'in', x: 0, z: 0, sp: false, sh: false, cv: 0, e: on.edge });
   });
 
   // ---------- Hauptschleife ----------
@@ -6829,7 +7169,7 @@ var Vollbild = (function () {
     if (match && run && repWait > 0 && !repOn) { repWait -= dt; if (repWait <= 0 && match.state === 'goal' && View.replay({ back: 4.8, until: 0.4, speed: 0.55, angle: repN % 2 ? 4 : 1 })) { repQ = [{ back: 2.5, until: 0.3, speed: 0.4, angle: repN % 2 ? 2 : 3 }, { back: 1.6, until: 0.1, speed: 0.4, angle: 5 }]; repN++; repOn = true; $('replay').classList.remove('hidden'); $('banner').classList.remove('on'); bannerT = 0; cut(); } }
     if (repOn) run = false;
     if (run && guest) {   // Gast: nichts selbst rechnen, nur zeigen, was der Gastgeber schickt
-      readInput(); on.inT += dt; if (on.inT >= (Net.mode === 'relay' ? 1 / 13 : 1 / 30)) { on.inT = 0; sendInput(); }
+      readInput(); on.inT += dt; if (on.inT >= (nmode() === 'relay' ? 1 / 13 : 1 / 30)) { on.inT = 0; sendInput(); }
       acc += dt; let n = 0; while (acc >= DT && n < 5) { guestStep(DT); View.record(m); acc -= DT; n++; } if (acc > DT * 5) acc = 0;
       events(); if (match) ambient(dt);
     } else if (run) {
@@ -6837,7 +7177,7 @@ var Vollbild = (function () {
       acc += dt; let n = 0;
       while (acc >= DT && n < 5) { m.step(); View.record(m); acc -= DT; n++; }
       if (acc > DT * 5) acc = 0;
-      if (match && kind === 'online' && on.role === 'host') { for (const e of m.events) on.ev.push(Object.assign({}, e)); if (m.events.length) for (const e of m.events) if (e.k === 'halftime' || e.k === 'fulltime') Net.send({ t: 'key', k: e.k }); on.sendT += dt; if (on.sendT >= (Net.mode === 'relay' ? 1 / 12 : 1 / 30) - 0.002) { on.sendT = 0; Net.send(snap(m)); } }
+      if (match && kind === 'online' && on.role === 'host') { for (const e of m.events) on.ev.push(Object.assign({}, e)); if (m.events.length) for (const e of m.events) if (e.k === 'halftime' || e.k === 'fulltime') msend({ t: 'key', k: e.k }); on.sendT += dt; if (on.sendT >= (nmode() === 'relay' ? 1 / 12 : 1 / 30) - 0.002) { on.sendT = 0; msend(snap(m)); } }
       if (match) { events(); if (match) ambient(dt); } else { m.events.length = 0; if (m.state === 'halftime') m.startSecondHalf(); else if (m.state === 'fulltime') startDemo(); }
     }
     View.frame(run || repOn || View.inLocker() ? dt : 0); lkTick(dt); Snd.tick(dt);
@@ -6846,7 +7186,7 @@ var Vollbild = (function () {
   }
   View.init($('c')); View.setOptions({ cam: save.settings.cam, gfx: save.settings.gfx, closeups: save.settings.closeups }); Lang.set(save.settings.lang); startDemo(); openMenu(); requestAnimationFrame(loop);
   if (Net.joinParam()) onlineScreen(Net.joinParam()); else if (/[?&]online\b/.test(location.search)) onlineScreen();
-  window.__fb = { shootout: function (cb) { startShootout(Liga.spec(save.team || Liga.CLUBS[0], true), Liga.spec(Liga.CLUBS[2]), cb || function () { }); }, get match() { return match; }, get save() { return save; }, fast: function (n) { for (let i = 0; i < n && match; i++) { match.step(); events(); } }, keys: keys, events: events };
+  window.__fb = { get lg() { return lg; }, get lgMe() { return lgMe; }, get kind() { return kind; }, get role() { return on.role; }, shootout: function (cb) { startShootout(Liga.spec(save.team || Liga.CLUBS[0], true), Liga.spec(Liga.CLUBS[2]), cb || function () { }); }, get match() { return match; }, get save() { return save; }, fast: function (n) { for (let i = 0; i < n && match; i++) { match.step(); events(); } }, keys: keys, events: events };
 })();
 </script>
 <script>(function () { var s = document.createElement('script'); s.src = 'liga-sol-ton.js'; s.async = true; s.onload = function () { try { Snd.reload(); } catch (e) { } }; document.body.appendChild(s); })();</script>
