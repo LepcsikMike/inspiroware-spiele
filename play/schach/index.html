@@ -541,12 +541,15 @@ var L = (function () {
     "Das hat nicht geklappt": ["That did not work", "No ha funcionado", "Ça n'a pas marché"],
     "Dein Gegner": ["Your opponent", "Tu rival", "Ton adversaire"],
     "Dein Name": ["Your name", "Tu nombre", "Ton nom"],
-    "Die Geräte verbinden sich direkt miteinander. Es werden keine Daten gespeichert.": ["The devices connect directly to each other. No data is stored.", "Los dispositivos se conectan directamente entre sí. No se guarda ningún dato.", "Les appareils se connectent directement entre eux. Aucune donnée n'est enregistrée."],
+    "Verbindung unterbrochen": ["Connection interrupted", "Conexión interrumpida", "Connexion interrompue"],
+    "Ich verbinde neu": ["Reconnecting", "Volviendo a conectar", "Reconnexion en cours"],
+    "Wieder verbunden": ["Connected again", "Conectado de nuevo", "De nouveau connecté"],
+    "Ihr braucht nur den Code: keine Anmeldung, keine E-Mail. Es werden keine Daten gespeichert.": ["All you need is the code: no sign-up, no email. No data is stored.", "Solo necesitáis el código: sin registro y sin correo. No se guarda ningún dato.", "Il vous faut seulement le code : pas d'inscription, pas d'e-mail. Aucune donnée n'est enregistrée."],
     "Die Partie beginnt gleich": ["The game starts in a moment", "La partida empieza enseguida", "La partie commence dans un instant"],
     "Dieses Spiel ist schon voll.": ["This game is already full.", "Esta partida ya está llena.", "Cette partie est déjà complète."],
     "Erstellen": ["Create", "Crear", "Créer"],
     "Kein offenes Spiel mit diesem Code gefunden. Prüfe den Code oder lass deinen Freund ein neues Spiel erstellen.": ["No open game found with this code. Check the code or ask your friend to create a new game.", "No hay ninguna partida abierta con este código. Revisa el código o pide a tu amigo que cree una nueva.", "Aucune partie ouverte avec ce code. Vérifie le code ou demande à ton ami d'en créer une nouvelle."],
-    "Keine Verbindung möglich. Manche Netzwerke blockieren direkte Verbindungen. Versucht es zum Beispiel mit mobilen Daten.": ["Could not connect. Some networks block direct connections. Try mobile data, for example.", "No se pudo conectar. Algunas redes bloquean las conexiones directas. Probad, por ejemplo, con datos móviles.", "Connexion impossible. Certains réseaux bloquent les connexions directes. Essayez par exemple avec les données mobiles."],
+    "Das Spiel deines Freundes antwortet nicht. Lasst beide das Spiel offen und versucht es noch einmal.": ["Your friend's game is not answering. Keep the game open on both devices and try again.", "La partida de tu amigo no responde. Dejad el juego abierto en los dos dispositivos e intentadlo de nuevo.", "La partie de ton ami ne répond pas. Laissez le jeu ouvert sur les deux appareils et réessayez."],
     "Keine Verbindung zum Internet oder zum Verbindungsdienst.": ["No connection to the internet or to the connection service.", "Sin conexión a internet o al servicio de conexión.", "Pas de connexion à internet ou au service de connexion."],
     "Link kopiert. Schick ihn deinem Freund.": ["Link copied. Send it to your friend.", "Enlace copiado. Envíaselo a tu amigo.", "Lien copié. Envoie-le à ton ami."],
     "Link teilen": ["Share link", "Compartir enlace", "Partager le lien"],
@@ -725,59 +728,214 @@ var Snd = (function () {
     isUnifiedPlanSupported:${this.isUnifiedPlanSupported()}`}constructor(){this.isIOS="undefined"!=typeof navigator&&["iPad","iPhone","iPod"].includes(navigator.platform),this.supportedBrowsers=["firefox","chrome","safari"],this.minFirefoxVersion=59,this.minChromeVersion=72,this.minSafariVersion=605}},el=e=>!e||/^[A-Za-z0-9]+(?:[ _-][A-Za-z0-9]+)*$/.test(e),eh=()=>Math.random().toString(36).slice(2),eu={iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:["turn:eu-0.turn.peerjs.com:3478","turn:us-0.turn.peerjs.com:3478"],username:"peerjs",credential:"peerjsp"}],sdpSemantics:"unified-plan"},ef=new class extends n{noop(){}blobToArrayBuffer(e,t){let n=new FileReader;return n.onload=function(e){e.target&&t(e.target.result)},n.readAsArrayBuffer(e),n}binaryStringToArrayBuffer(e){let t=new Uint8Array(e.length);for(let n=0;n<e.length;n++)t[n]=255&e.charCodeAt(n);return t.buffer}isSecure(){return"https:"===location.protocol}constructor(...e){super(...e),this.CLOUD_HOST="0.peerjs.com",this.CLOUD_PORT=443,this.chunkedBrowsers={Chrome:1,chrome:1},this.defaultConfig=eu,this.browser=ed.getBrowser(),this.browserVersion=ed.getVersion(),this.pack=s,this.unpack=i,this.supports=function(){let e,t={browser:ed.isBrowserSupported(),webRTC:ed.isWebRTCSupported(),audioVideo:!1,data:!1,binaryBlob:!1,reliable:!1};if(!t.webRTC)return t;try{let n;e=new RTCPeerConnection(eu),t.audioVideo=!0;try{n=e.createDataChannel("_PEERJSTEST",{ordered:!0}),t.data=!0,t.reliable=!!n.ordered;try{n.binaryType="blob",t.binaryBlob=!ed.isIOS}catch(e){}}catch(e){}finally{n&&n.close()}}catch(e){}finally{e&&e.close()}return t}(),this.validateId=el,this.randomToken=eh}};"use strict";var em=new class{get logLevel(){return this._logLevel}set logLevel(e){this._logLevel=e}log(...e){this._logLevel>=3&&this._print(3,...e)}warn(...e){this._logLevel>=2&&this._print(2,...e)}error(...e){this._logLevel>=1&&this._print(1,...e)}setLogFunction(e){this._print=e}_print(e,...t){let n=["PeerJS: ",...t];for(let e in n)n[e]instanceof Error&&(n[e]="("+n[e].name+") "+n[e].message);e>=3?console.log(...n):e>=2?console.warn("WARNING",...n):e>=1&&console.error("ERROR",...n)}constructor(){this._logLevel=0}},e_={},eg=Object.prototype.hasOwnProperty,ey="~";function eC(){}function ev(e,t,n){this.fn=e,this.context=t,this.once=n||!1}function eb(e,t,n,r,i){if("function"!=typeof n)throw TypeError("The listener must be a function");var s=new ev(n,r||e,i),o=ey?ey+t:t;return e._events[o]?e._events[o].fn?e._events[o]=[e._events[o],s]:e._events[o].push(s):(e._events[o]=s,e._eventsCount++),e}function eT(e,t){0==--e._eventsCount?e._events=new eC:delete e._events[t]}function eS(){this._events=new eC,this._eventsCount=0}Object.create&&(eC.prototype=Object.create(null),new eC().__proto__||(ey=!1)),eS.prototype.eventNames=function(){var e,t,n=[];if(0===this._eventsCount)return n;for(t in e=this._events)eg.call(e,t)&&n.push(ey?t.slice(1):t);return Object.getOwnPropertySymbols?n.concat(Object.getOwnPropertySymbols(e)):n},eS.prototype.listeners=function(e){var t=ey?ey+e:e,n=this._events[t];if(!n)return[];if(n.fn)return[n.fn];for(var r=0,i=n.length,s=Array(i);r<i;r++)s[r]=n[r].fn;return s},eS.prototype.listenerCount=function(e){var t=ey?ey+e:e,n=this._events[t];return n?n.fn?1:n.length:0},eS.prototype.emit=function(e,t,n,r,i,s){var o=ey?ey+e:e;if(!this._events[o])return!1;var a,c,p=this._events[o],d=arguments.length;if(p.fn){switch(p.once&&this.removeListener(e,p.fn,void 0,!0),d){case 1:return p.fn.call(p.context),!0;case 2:return p.fn.call(p.context,t),!0;case 3:return p.fn.call(p.context,t,n),!0;case 4:return p.fn.call(p.context,t,n,r),!0;case 5:return p.fn.call(p.context,t,n,r,i),!0;case 6:return p.fn.call(p.context,t,n,r,i,s),!0}for(c=1,a=Array(d-1);c<d;c++)a[c-1]=arguments[c];p.fn.apply(p.context,a)}else{var l,h=p.length;for(c=0;c<h;c++)switch(p[c].once&&this.removeListener(e,p[c].fn,void 0,!0),d){case 1:p[c].fn.call(p[c].context);break;case 2:p[c].fn.call(p[c].context,t);break;case 3:p[c].fn.call(p[c].context,t,n);break;case 4:p[c].fn.call(p[c].context,t,n,r);break;default:if(!a)for(l=1,a=Array(d-1);l<d;l++)a[l-1]=arguments[l];p[c].fn.apply(p[c].context,a)}}return!0},eS.prototype.on=function(e,t,n){return eb(this,e,t,n,!1)},eS.prototype.once=function(e,t,n){return eb(this,e,t,n,!0)},eS.prototype.removeListener=function(e,t,n,r){var i=ey?ey+e:e;if(!this._events[i])return this;if(!t)return eT(this,i),this;var s=this._events[i];if(s.fn)s.fn!==t||r&&!s.once||n&&s.context!==n||eT(this,i);else{for(var o=0,a=[],c=s.length;o<c;o++)(s[o].fn!==t||r&&!s[o].once||n&&s[o].context!==n)&&a.push(s[o]);a.length?this._events[i]=1===a.length?a[0]:a:eT(this,i)}return this},eS.prototype.removeAllListeners=function(e){var t;return e?(t=ey?ey+e:e,this._events[t]&&eT(this,t)):(this._events=new eC,this._eventsCount=0),this},eS.prototype.off=eS.prototype.removeListener,eS.prototype.addListener=eS.prototype.on,eS.prefixed=ey,eS.EventEmitter=eS,e_=eS;var ek=function(e){return e.Data="data",e.Media="media",e}({}),eR=function(e){return e.BrowserIncompatible="browser-incompatible",e.Disconnected="disconnected",e.InvalidID="invalid-id",e.InvalidKey="invalid-key",e.Network="network",e.PeerUnavailable="peer-unavailable",e.SslUnavailable="ssl-unavailable",e.ServerError="server-error",e.SocketError="socket-error",e.SocketClosed="socket-closed",e.UnavailableID="unavailable-id",e.WebRTC="webrtc",e}({}),eP=function(e){return e.NegotiationFailed="negotiation-failed",e.ConnectionClosed="connection-closed",e}({}),ew=function(e){return e.NotOpenYet="not-open-yet",e.MessageToBig="message-too-big",e}({}),eE=function(e){return e.Binary="binary",e.BinaryUTF8="binary-utf8",e.JSON="json",e.None="raw",e}({}),ex=function(e){return e.Message="message",e.Disconnected="disconnected",e.Error="error",e.Close="close",e}({}),eD=function(e){return e.Heartbeat="HEARTBEAT",e.Candidate="CANDIDATE",e.Offer="OFFER",e.Answer="ANSWER",e.Open="OPEN",e.Error="ERROR",e.IdTaken="ID-TAKEN",e.InvalidKey="INVALID-KEY",e.Leave="LEAVE",e.Expire="EXPIRE",e}({});let eI="1.5.5";class eM extends e_.EventEmitter{start(e,t){this._id=e;let n=`${this._baseUrl}&id=${e}&token=${t}`;!this._socket&&this._disconnected&&(this._socket=new WebSocket(n+"&version="+eI),this._disconnected=!1,this._socket.onmessage=e=>{let t;try{t=JSON.parse(e.data),em.log("Server message received:",t)}catch(t){em.log("Invalid server message",e.data);return}this.emit(ex.Message,t)},this._socket.onclose=e=>{this._disconnected||(em.log("Socket closed.",e),this._cleanup(),this._disconnected=!0,this.emit(ex.Disconnected))},this._socket.onopen=()=>{this._disconnected||(this._sendQueuedMessages(),em.log("Socket open"),this._scheduleHeartbeat())})}_scheduleHeartbeat(){this._wsPingTimer=setTimeout(()=>{this._sendHeartbeat()},this.pingInterval)}_sendHeartbeat(){if(!this._wsOpen())return void em.log("Cannot send heartbeat, because socket closed");let e=JSON.stringify({type:eD.Heartbeat});this._socket.send(e),this._scheduleHeartbeat()}_wsOpen(){return!!this._socket&&1===this._socket.readyState}_sendQueuedMessages(){let e=[...this._messagesQueue];for(let t of(this._messagesQueue=[],e))this.send(t)}send(e){if(this._disconnected)return;if(!this._id)return void this._messagesQueue.push(e);if(!e.type)return void this.emit(ex.Error,"Invalid message");if(!this._wsOpen())return;let t=JSON.stringify(e);this._socket.send(t)}close(){this._disconnected||(this._cleanup(),this._disconnected=!0)}_cleanup(){this._socket&&(this._socket.onopen=this._socket.onmessage=this._socket.onclose=null,this._socket.close(),this._socket=void 0),clearTimeout(this._wsPingTimer)}constructor(e,t,n,r,i,s=5e3){super(),this.pingInterval=s,this._disconnected=!0,this._messagesQueue=[],this._baseUrl=(e?"wss://":"ws://")+t+":"+n+r+"peerjs?key="+i}}class eO{startConnection(e){let t=this._startPeerConnection();if(this.connection.peerConnection=t,this.connection.type===ek.Media&&e._stream&&this._addTracksToConnection(e._stream,t),e.originator){let n=this.connection,r={ordered:!!e.reliable},i=t.createDataChannel(n.label,r);n._initializeDataChannel(i),this._makeOffer()}else this.handleSDP("OFFER",e.sdp)}_startPeerConnection(){em.log("Creating RTCPeerConnection.");let e=new RTCPeerConnection(this.connection.provider.options.config);return this._setupListeners(e),e}_setupListeners(e){let t=this.connection.peer,n=this.connection.connectionId,r=this.connection.type,i=this.connection.provider;em.log("Listening for ICE candidates."),e.onicecandidate=e=>{e.candidate&&e.candidate.candidate&&(em.log(`Received ICE candidates for ${t}:`,e.candidate),i.socket.send({type:eD.Candidate,payload:{candidate:e.candidate,type:r,connectionId:n},dst:t}))},e.oniceconnectionstatechange=()=>{switch(e.iceConnectionState){case"failed":em.log("iceConnectionState is failed, closing connections to "+t),this.connection.emitError(eP.NegotiationFailed,"Negotiation of connection to "+t+" failed."),this.connection.close();break;case"closed":em.log("iceConnectionState is closed, closing connections to "+t),this.connection.emitError(eP.ConnectionClosed,"Connection to "+t+" closed."),this.connection.close();break;case"disconnected":em.log("iceConnectionState changed to disconnected on the connection with "+t);break;case"completed":e.onicecandidate=()=>{}}this.connection.emit("iceStateChanged",e.iceConnectionState)},em.log("Listening for data channel"),e.ondatachannel=e=>{em.log("Received data channel");let r=e.channel;i.getConnection(t,n)._initializeDataChannel(r)},em.log("Listening for remote stream"),e.ontrack=e=>{em.log("Received remote stream");let r=e.streams[0],s=i.getConnection(t,n);s.type===ek.Media&&this._addStreamToMediaConnection(r,s)}}cleanup(){em.log("Cleaning up PeerConnection to "+this.connection.peer);let e=this.connection.peerConnection;if(!e)return;this.connection.peerConnection=null,e.onicecandidate=e.oniceconnectionstatechange=e.ondatachannel=e.ontrack=()=>{};let t="closed"!==e.signalingState,n=!1,r=this.connection.dataChannel;r&&(n=!!r.readyState&&"closed"!==r.readyState),(t||n)&&e.close()}async _makeOffer(){let e=this.connection.peerConnection,t=this.connection.provider;try{let n=await e.createOffer(this.connection.options.constraints);em.log("Created offer."),this.connection.options.sdpTransform&&"function"==typeof this.connection.options.sdpTransform&&(n.sdp=this.connection.options.sdpTransform(n.sdp)||n.sdp);try{await e.setLocalDescription(n),em.log("Set localDescription:",n,`for:${this.connection.peer}`);let r={sdp:n,type:this.connection.type,connectionId:this.connection.connectionId,metadata:this.connection.metadata};if(this.connection.type===ek.Data){let e=this.connection;r={...r,label:e.label,reliable:e.reliable,serialization:e.serialization}}t.socket.send({type:eD.Offer,payload:r,dst:this.connection.peer})}catch(e){"OperationError: Failed to set local offer sdp: Called in wrong state: kHaveRemoteOffer"!=e&&(t.emitError(eR.WebRTC,e),em.log("Failed to setLocalDescription, ",e))}}catch(e){t.emitError(eR.WebRTC,e),em.log("Failed to createOffer, ",e)}}async _makeAnswer(){let e=this.connection.peerConnection,t=this.connection.provider;try{let n=await e.createAnswer();em.log("Created answer."),this.connection.options.sdpTransform&&"function"==typeof this.connection.options.sdpTransform&&(n.sdp=this.connection.options.sdpTransform(n.sdp)||n.sdp);try{await e.setLocalDescription(n),em.log("Set localDescription:",n,`for:${this.connection.peer}`),t.socket.send({type:eD.Answer,payload:{sdp:n,type:this.connection.type,connectionId:this.connection.connectionId},dst:this.connection.peer})}catch(e){t.emitError(eR.WebRTC,e),em.log("Failed to setLocalDescription, ",e)}}catch(e){t.emitError(eR.WebRTC,e),em.log("Failed to create answer, ",e)}}async handleSDP(e,t){t=new RTCSessionDescription(t);let n=this.connection.peerConnection,r=this.connection.provider;em.log("Setting remote description",t);try{await n.setRemoteDescription(t),em.log(`Set remoteDescription:${e} for:${this.connection.peer}`),"OFFER"===e&&await this._makeAnswer()}catch(e){r.emitError(eR.WebRTC,e),em.log("Failed to setRemoteDescription, ",e)}}async handleCandidate(e){em.log("handleCandidate:",e);try{await this.connection.peerConnection.addIceCandidate(e),em.log(`Added ICE candidate for:${this.connection.peer}`)}catch(e){this.connection.provider.emitError(eR.WebRTC,e),em.log("Failed to handleCandidate, ",e)}}_addTracksToConnection(e,t){if(em.log(`add tracks from stream ${e.id} to peer connection`),!t.addTrack)return em.error("Your browser does't support RTCPeerConnection#addTrack. Ignored.");e.getTracks().forEach(n=>{t.addTrack(n,e)})}_addStreamToMediaConnection(e,t){em.log(`add stream ${e.id} to media connection ${t.connectionId}`),t.addStream(e)}constructor(e){this.connection=e}}class eL extends e_.EventEmitter{emitError(e,t){em.error("Error:",t),this.emit("error",new eA(`${e}`,t))}}class eA extends Error{constructor(e,t){"string"==typeof t?super(t):(super(),Object.assign(this,t)),this.type=e}}class ej extends eL{get open(){return this._open}constructor(e,t,n){super(),this.peer=e,this.provider=t,this.options=n,this._open=!1,this.metadata=n.metadata}}class eB extends ej{get type(){return ek.Media}get localStream(){return this._localStream}get remoteStream(){return this._remoteStream}_initializeDataChannel(e){this.dataChannel=e,this.dataChannel.onopen=()=>{em.log(`DC#${this.connectionId} dc connection success`),this.emit("willCloseOnRemote")},this.dataChannel.onclose=()=>{em.log(`DC#${this.connectionId} dc closed for:`,this.peer),this.close()}}addStream(e){em.log("Receiving stream",e),this._remoteStream=e,super.emit("stream",e)}handleMessage(e){let t=e.type,n=e.payload;switch(e.type){case eD.Answer:this._negotiator.handleSDP(t,n.sdp),this._open=!0;break;case eD.Candidate:this._negotiator.handleCandidate(n.candidate);break;default:em.warn(`Unrecognized message type:${t} from peer:${this.peer}`)}}answer(e,t={}){if(this._localStream)return void em.warn("Local stream already exists on this MediaConnection. Are you answering a call twice?");for(let n of(this._localStream=e,t&&t.sdpTransform&&(this.options.sdpTransform=t.sdpTransform),this._negotiator.startConnection({...this.options._payload,_stream:e}),this.provider._getMessages(this.connectionId)))this.handleMessage(n);this._open=!0}close(){this._negotiator&&(this._negotiator.cleanup(),this._negotiator=null),this._localStream=null,this._remoteStream=null,this.provider&&(this.provider._removeConnection(this),this.provider=null),this.options&&this.options._stream&&(this.options._stream=null),this.open&&(this._open=!1,super.emit("close"))}constructor(e,t,n){super(e,t,n),this._localStream=this.options._stream,this.connectionId=this.options.connectionId||eB.ID_PREFIX+ef.randomToken(),this._negotiator=new eO(this),this._localStream&&this._negotiator.startConnection({_stream:this._localStream,originator:!0})}}eB.ID_PREFIX="mc_";class eU{_buildRequest(e){let t=this._options.secure?"https":"http",{host:n,port:r,path:i,key:s}=this._options,o=new URL(`${t}://${n}:${r}${i}${s}/${e}`);return o.searchParams.set("ts",`${Date.now()}${Math.random()}`),o.searchParams.set("version",eI),fetch(o.href,{referrerPolicy:this._options.referrerPolicy})}async retrieveId(){try{let e=await this._buildRequest("id");if(200!==e.status)throw Error(`Error. Status:${e.status}`);return e.text()}catch(t){em.error("Error retrieving ID",t);let e="";throw"/"===this._options.path&&this._options.host!==ef.CLOUD_HOST&&(e=" If you passed in a `path` to your self-hosted PeerServer, you'll also need to pass in that same path when creating a new Peer."),Error("Could not get an ID from the server."+e)}}async listAllPeers(){try{let e=await this._buildRequest("peers");if(200!==e.status){if(401===e.status){let e="";throw e=this._options.host===ef.CLOUD_HOST?"It looks like you're using the cloud server. You can email team@peerjs.com to enable peer listing for your API key.":"You need to enable `allow_discovery` on your self-hosted PeerServer to use this feature.",Error("It doesn't look like you have permission to list peers IDs. "+e)}throw Error(`Error. Status:${e.status}`)}return e.json()}catch(e){throw em.error("Error retrieving list peers",e),Error("Could not get list peers from the server."+e)}}constructor(e){this._options=e}}class eF extends ej{get type(){return ek.Data}_initializeDataChannel(e){this.dataChannel=e,this.dataChannel.onopen=()=>{em.log(`DC#${this.connectionId} dc connection success`),this._open=!0,this.emit("open")},this.dataChannel.onmessage=e=>{em.log(`DC#${this.connectionId} dc onmessage:`,e.data)},this.dataChannel.onclose=()=>{em.log(`DC#${this.connectionId} dc closed for:`,this.peer),this.close()}}close(e){if(e?.flush)return void this.send({__peerData:{type:"close"}});this._negotiator&&(this._negotiator.cleanup(),this._negotiator=null),this.provider&&(this.provider._removeConnection(this),this.provider=null),this.dataChannel&&(this.dataChannel.onopen=null,this.dataChannel.onmessage=null,this.dataChannel.onclose=null,this.dataChannel=null),this.open&&(this._open=!1,super.emit("close"))}send(e,t=!1){return this.open?this._send(e,t):void this.emitError(ew.NotOpenYet,"Connection is not open. You should listen for the `open` event before sending messages.")}async handleMessage(e){let t=e.payload;switch(e.type){case eD.Answer:await this._negotiator.handleSDP(e.type,t.sdp);break;case eD.Candidate:await this._negotiator.handleCandidate(t.candidate);break;default:em.warn("Unrecognized message type:",e.type,"from peer:",this.peer)}}constructor(e,t,n){super(e,t,n),this.connectionId=this.options.connectionId||eF.ID_PREFIX+eh(),this.label=this.options.label||this.connectionId,this.reliable=!!this.options.reliable,this._negotiator=new eO(this),this._negotiator.startConnection(this.options._payload||{originator:!0,reliable:this.reliable})}}eF.ID_PREFIX="dc_",eF.MAX_BUFFERED_AMOUNT=8388608;class eN extends eF{get bufferSize(){return this._bufferSize}_initializeDataChannel(e){super._initializeDataChannel(e),this.dataChannel.binaryType="arraybuffer",this.dataChannel.addEventListener("message",e=>this._handleDataMessage(e))}_bufferedSend(e){(this._buffering||!this._trySend(e))&&(this._buffer.push(e),this._bufferSize=this._buffer.length)}_trySend(e){if(!this.open)return!1;if(this.dataChannel.bufferedAmount>eF.MAX_BUFFERED_AMOUNT)return this._buffering=!0,setTimeout(()=>{this._buffering=!1,this._tryBuffer()},50),!1;try{this.dataChannel.send(e)}catch(e){return em.error(`DC#:${this.connectionId} Error when sending:`,e),this._buffering=!0,this.close(),!1}return!0}_tryBuffer(){if(!this.open||0===this._buffer.length)return;let e=this._buffer[0];this._trySend(e)&&(this._buffer.shift(),this._bufferSize=this._buffer.length,this._tryBuffer())}close(e){if(e?.flush)return void this.send({__peerData:{type:"close"}});this._buffer=[],this._bufferSize=0,super.close()}constructor(...e){super(...e),this._buffer=[],this._bufferSize=0,this._buffering=!1}}class ez extends eN{close(e){super.close(e),this._chunkedData={}}_handleDataMessage({data:e}){let t=i(e),n=t.__peerData;if(n)return"close"===n.type?void this.close():void this._handleChunk(t);this.emit("data",t)}_handleChunk(e){let t=e.__peerData,n=this._chunkedData[t]||{data:[],count:0,total:e.total};if(n.data[e.n]=new Uint8Array(e.data),n.count++,this._chunkedData[t]=n,n.total===n.count){delete this._chunkedData[t];let e=function(e){let t=0;for(let n of e)t+=n.byteLength;let n=new Uint8Array(t),r=0;for(let t of e)n.set(t,r),r+=t.byteLength;return n}(n.data);this._handleDataMessage({data:e})}}_send(e,t){let n=s(e);return n instanceof Promise?this._send_blob(n):!t&&n.byteLength>this.chunker.chunkedMTU?void this._sendChunks(n):void this._bufferedSend(n)}async _send_blob(e){let t=await e;if(t.byteLength>this.chunker.chunkedMTU)return void this._sendChunks(t);this._bufferedSend(t)}_sendChunks(e){let t=this.chunker.chunk(e);for(let e of(em.log(`DC#${this.connectionId} Try to send ${t.length} chunks...`),t))this.send(e,!0)}constructor(e,t,r){super(e,t,r),this.chunker=new n,this.serialization=eE.Binary,this._chunkedData={}}}class e$ extends eN{_handleDataMessage({data:e}){super.emit("data",e)}_send(e,t){this._bufferedSend(e)}constructor(...e){super(...e),this.serialization=eE.None}}class eV extends eN{_handleDataMessage({data:e}){let t=this.parse(this.decoder.decode(e)),n=t.__peerData;if(n&&"close"===n.type)return void this.close();this.emit("data",t)}_send(e,t){let n=this.encoder.encode(this.stringify(e));if(n.byteLength>=ef.chunkedMTU)return void this.emitError(ew.MessageToBig,"Message too big for JSON channel");this._bufferedSend(n)}constructor(...e){super(...e),this.serialization=eE.JSON,this.encoder=new TextEncoder,this.decoder=new TextDecoder,this.stringify=JSON.stringify,this.parse=JSON.parse}}class eG extends eL{get id(){return this._id}get options(){return this._options}get open(){return this._open}get socket(){return this._socket}get connections(){let e=Object.create(null);for(let[t,n]of this._connections)e[t]=n;return e}get destroyed(){return this._destroyed}get disconnected(){return this._disconnected}_createServerConnection(){let e=new eM(this._options.secure,this._options.host,this._options.port,this._options.path,this._options.key,this._options.pingInterval);return e.on(ex.Message,e=>{this._handleMessage(e)}),e.on(ex.Error,e=>{this._abort(eR.SocketError,e)}),e.on(ex.Disconnected,()=>{this.disconnected||(this.emitError(eR.Network,"Lost connection to server."),this.disconnect())}),e.on(ex.Close,()=>{this.disconnected||this._abort(eR.SocketClosed,"Underlying socket is already closed.")}),e}_initialize(e){this._id=e,this.socket.start(e,this._options.token)}_handleMessage(e){let t=e.type,n=e.payload,r=e.src;switch(t){case eD.Open:this._lastServerId=this.id,this._open=!0,this.emit("open",this.id);break;case eD.Error:this._abort(eR.ServerError,n.msg);break;case eD.IdTaken:this._abort(eR.UnavailableID,`ID "${this.id}" is taken`);break;case eD.InvalidKey:this._abort(eR.InvalidKey,`API KEY "${this._options.key}" is invalid`);break;case eD.Leave:em.log(`Received leave message from ${r}`),this._cleanupPeer(r),this._connections.delete(r);break;case eD.Expire:this.emitError(eR.PeerUnavailable,`Could not connect to peer ${r}`);break;case eD.Offer:{let e=n.connectionId,t=this.getConnection(r,e);if(t&&(t.close(),em.warn(`Offer received for existing Connection ID:${e}`)),n.type===ek.Media){let i=new eB(r,this,{connectionId:e,_payload:n,metadata:n.metadata});t=i,this._addConnection(r,t),this.emit("call",i)}else{if(n.type!==ek.Data)return void em.warn(`Received malformed connection type:${n.type}`);let i=new this._serializers[n.serialization](r,this,{connectionId:e,_payload:n,metadata:n.metadata,label:n.label,serialization:n.serialization,reliable:n.reliable});t=i,this._addConnection(r,t),this.emit("connection",i)}for(let n of this._getMessages(e))t.handleMessage(n);break}default:{if(!n)return void em.warn(`You received a malformed message from ${r} of type ${t}`);let i=n.connectionId,s=this.getConnection(r,i);s&&s.peerConnection?s.handleMessage(e):i?this._storeMessage(i,e):em.warn("You received an unrecognized message:",e)}}}_storeMessage(e,t){this._lostMessages.has(e)||this._lostMessages.set(e,[]),this._lostMessages.get(e).push(t)}_getMessages(e){let t=this._lostMessages.get(e);return t?(this._lostMessages.delete(e),t):[]}connect(e,t={}){if(t={serialization:"default",...t},this.disconnected){em.warn("You cannot connect to a new Peer because you called .disconnect() on this Peer and ended your connection with the server. You can create a new Peer to reconnect, or call reconnect on this peer if you believe its ID to still be available."),this.emitError(eR.Disconnected,"Cannot connect to new Peer after disconnecting from server.");return}let n=new this._serializers[t.serialization](e,this,t);return this._addConnection(e,n),n}call(e,t,n={}){if(this.disconnected){em.warn("You cannot connect to a new Peer because you called .disconnect() on this Peer and ended your connection with the server. You can create a new Peer to reconnect."),this.emitError(eR.Disconnected,"Cannot connect to new Peer after disconnecting from server.");return}if(!t)return void em.error("To call a peer, you must provide a stream from your browser's `getUserMedia`.");let r=new eB(e,this,{...n,_stream:t});return this._addConnection(e,r),r}_addConnection(e,t){em.log(`add connection ${t.type}:${t.connectionId} to peerId:${e}`),this._connections.has(e)||this._connections.set(e,[]),this._connections.get(e).push(t)}_removeConnection(e){let t=this._connections.get(e.peer);if(t){let n=t.indexOf(e);-1!==n&&t.splice(n,1)}this._lostMessages.delete(e.connectionId)}getConnection(e,t){let n=this._connections.get(e);if(!n)return null;for(let e of n)if(e.connectionId===t)return e;return null}_delayedAbort(e,t){setTimeout(()=>{this._abort(e,t)},0)}_abort(e,t){em.error("Aborting!"),this.emitError(e,t),this._lastServerId?this.disconnect():this.destroy()}destroy(){this.destroyed||(em.log(`Destroy peer with ID:${this.id}`),this.disconnect(),this._cleanup(),this._destroyed=!0,this.emit("close"))}_cleanup(){for(let e of this._connections.keys())this._cleanupPeer(e),this._connections.delete(e);this.socket.removeAllListeners()}_cleanupPeer(e){let t=this._connections.get(e);if(t)for(let e of t)e.close()}disconnect(){if(this.disconnected)return;let e=this.id;em.log(`Disconnect peer with ID:${e}`),this._disconnected=!0,this._open=!1,this.socket.close(),this._lastServerId=e,this._id=null,this.emit("disconnected",e)}reconnect(){if(this.disconnected&&!this.destroyed)em.log(`Attempting reconnection to server with ID ${this._lastServerId}`),this._disconnected=!1,this._initialize(this._lastServerId);else if(this.destroyed)throw Error("This peer cannot reconnect to the server. It has already been destroyed.");else if(this.disconnected||this.open)throw Error(`Peer ${this.id} cannot reconnect because it is not disconnected from the server!`);else em.error("In a hurry? We're still trying to make the initial connection!")}listAllPeers(e=e=>{}){this._api.listAllPeers().then(t=>e(t)).catch(e=>this._abort(eR.ServerError,e))}constructor(e,t){let n;if(super(),this._serializers={raw:e$,json:eV,binary:ez,"binary-utf8":ez,default:ez},this._id=null,this._lastServerId=null,this._destroyed=!1,this._disconnected=!1,this._open=!1,this._connections=new Map,this._lostMessages=new Map,e&&e.constructor==Object?t=e:e&&(n=e.toString()),t={debug:0,host:ef.CLOUD_HOST,port:ef.CLOUD_PORT,path:"/",key:eG.DEFAULT_KEY,token:ef.randomToken(),config:ef.defaultConfig,referrerPolicy:"strict-origin-when-cross-origin",serializers:{},...t},this._options=t,this._serializers={...this._serializers,...this.options.serializers},"/"===this._options.host&&(this._options.host=window.location.hostname),this._options.path&&("/"!==this._options.path[0]&&(this._options.path="/"+this._options.path),"/"!==this._options.path[this._options.path.length-1]&&(this._options.path+="/")),void 0===this._options.secure&&this._options.host!==ef.CLOUD_HOST?this._options.secure=ef.isSecure():this._options.host==ef.CLOUD_HOST&&(this._options.secure=!0),this._options.logFunction&&em.setLogFunction(this._options.logFunction),em.logLevel=this._options.debug||0,this._api=new eU(t),this._socket=this._createServerConnection(),!ef.supports.audioVideo&&!ef.supports.data)return void this._delayedAbort(eR.BrowserIncompatible,"The current browser does not support WebRTC");if(n&&!ef.validateId(n))return void this._delayedAbort(eR.InvalidID,`ID "${n}" is invalid`);n?this._initialize(n):this._api.retrieveId().then(e=>this._initialize(e)).catch(e=>this._abort(eR.ServerError,e))}}eG.DEFAULT_KEY="peerjs",window.peerjs={Peer:eG,util:ef},window.Peer=eG})();
 //# sourceMappingURL=peerjs.min.js.map
 </script>
-<script>// Online zu zweit (oder mehr): Geräte verbinden sich direkt per WebRTC. PeerJS hilft nur beim Verbindungsaufbau.
-// Ein Gerät ist Gastgeber und bekommt einen kurzen Raumcode, die anderen treten mit dem Code oder einem Link bei.
+<script>// Online zu zweit (oder mehr): Ein Gerät ist Gastgeber und bekommt einen kurzen Raumcode, die anderen treten mit dem Code oder einem Link bei.
+// Es gibt zwei Wege: direkt von Gerät zu Gerät (WebRTC, PeerJS hilft beim Finden) und über einen Vermittler (WebSocket).
+// Klappt der direkte Weg nicht, zum Beispiel im selben WLAN oder im Mobilfunk, läuft das Spiel über den Vermittler.
+// Bricht ein Weg weg, geht es auf dem anderen weiter. Wichtige Nachrichten sind nummeriert und werden bei Bedarf wiederholt.
 var Net = (function () {
   'use strict';
-  var ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  var peer = null, conns = [], role = '', code = '', game = 'spiel', handlers = { msg: [], join: [], leave: [], status: [] }, closing = false;
+  var ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', VERS = 2, API = 'https://igecofpxbnskbpwpmuxd.supabase.co/functions/v1/game-access';
+  var LIVE = { s: 1, 'in': 1 };   // Fußball: Spielstand und Eingaben. Hier zählt nur das Neueste, nichts wird wiederholt.
+  var handlers = { msg: [], join: [], leave: [], status: [], lost: [], back: [] };
+  var sess = 0, role = '', code = '', game = 'spiel', max = 1, me = '', links = [], peer = null, rl = null, relayKey = null, lock = null;
+  function now() { return performance.now(); }
+  function fire(k, a, b) { handlers[k].slice().forEach(function (f) { try { f(a, b); } catch (e) { console.error(e); } }); }
+  function status(s, info) { fire('status', s, info); }
+  function rnd(n) { var s = ''; for (var i = 0; i < n; i++) s += ABC[Math.floor(Math.random() * ABC.length)]; return s; }
+  function clean(c) { return String(c || '').replace(/[^a-z0-9]/gi, '').toUpperCase(); }
+  function pid(c) { return 'inspiroware-' + game + '-' + c; }
   function cfg() {
     var c = { debug: 0, config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:global.stun.twilio.com:3478' }] } };
     try { var q = new URLSearchParams(location.search).get('peer'); if (q) { var p = q.split(':'); c.host = p[0]; c.port = +(p[1] || 9000); c.path = '/'; c.secure = false; } } catch (e) { }
-    if (window.NET_CFG) for (var k in window.NET_CFG) c[k] = window.NET_CFG[k];
+    if (window.NET_CFG) for (var k in window.NET_CFG) if (k !== 'relay') c[k] = window.NET_CFG[k];
     return c;
   }
-  function fire(k, a, b) { handlers[k].forEach(function (f) { try { f(a, b); } catch (e) { console.error(e); } }); }
-  function status(s, info) { fire('status', s, info); }
-  function newCode() { var s = ''; for (var i = 0; i < 5; i++) s += ABC[Math.floor(Math.random() * ABC.length)]; return s; }
-  function pid(c) { return 'inspiroware-' + game + '-' + c.toUpperCase(); }
-  function wire(c) {
-    c.on('data', function (d) { if (d && d.__ping) { if (d.t) c.send({ __pong: d.t }); return; } if (d && d.__pong) { c.rtt = performance.now() - d.__pong; return; } fire('msg', d, c); });
-    c.on('close', function () { var i = conns.indexOf(c); if (i >= 0) conns.splice(i, 1); if (!closing) fire('leave', c); });
+
+  // Neue Browser fragen vor Verbindungen im eigenen WLAN erst um Erlaubnis. Damit kein Fenster aufgeht, lassen wir diese Adressen dann weg.
+  var lan = '';
+  try {
+    navigator.permissions.query({ name: 'local-network' }).catch(function () { return navigator.permissions.query({ name: 'local-network-access' }); })
+      .then(function (p) { lan = p.state; p.onchange = function () { lan = p.state; }; }).catch(function () { });
+    var PC = window.RTCPeerConnection, add = PC && PC.prototype.addIceCandidate;
+    if (add) PC.prototype.addIceCandidate = function (c) { return (lan === 'prompt' || lan === 'denied') && isLan(c && c.candidate) ? Promise.resolve() : add.apply(this, arguments); };
+  } catch (e) { }
+  function isLan(s) { var a = String(s || '').split(' ')[4] || ''; return /\.local$|^10\.|^127\.|^192\.168\.|^169\.254\.|^172\.(1[6-9]|2\d|3[01])\.|^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.|^f[cd]|^fe80|^::1$/i.test(a); }
+
+  // ---------- Vermittler: ein Kanal pro Raum, verbindet sich von selbst neu ----------
+  function relayCfg() {
+    if (window.NET_CFG && window.NET_CFG.relay) return Promise.resolve(window.NET_CFG.relay);
+    if (relayKey) return Promise.resolve(relayKey);
+    return fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{"action":"relay"}' }).then(function (r) { return r.json(); }).then(function (j) { if (!j || !j.ok) throw new Error('relay'); relayKey = { url: j.url, key: j.key }; return relayKey; });
+  }
+  function relay(topic, onMsg, onUp) {
+    var ws = null, up = false, dead = false, busy = false, tries = 0, n = 1, jr = '', heard = true, to = 0, last = 0;
+    function raw(t, ev, pl, ref) { ws.send(JSON.stringify({ topic: t, event: ev, payload: pl, ref: ref, join_ref: jr })); }
+    function open() {
+      if (dead || busy || ws) return; busy = true; clearTimeout(to);
+      relayCfg().then(function (c) {
+        busy = false; if (dead) return;
+        var w = ws = new WebSocket(c.url.replace(/^http/, 'ws') + '/realtime/v1/websocket?apikey=' + encodeURIComponent(c.key) + '&vsn=1.0.0');
+        setTimeout(function () { if (w === ws && !up) { relayKey = null; drop(w); } }, 8000);
+        w.onopen = function () { if (w !== ws) return; jr = String(++n); raw(topic, 'phx_join', { config: { broadcast: { ack: false, self: false }, presence: { enabled: false }, postgres_changes: [] } }, jr); };
+        w.onmessage = function (e) {
+          if (w !== ws) return; heard = true; last = now(); var m; try { m = JSON.parse(e.data); } catch (x) { return; }
+          if (m.event === 'broadcast') { if (m.topic === topic && m.payload) onMsg(m.payload.payload); }
+          else if (m.event === 'phx_reply' && m.ref === jr) { if (m.payload && m.payload.status === 'ok') { up = true; tries = 0; onUp(); } else { relayKey = null; drop(w); } }
+          else if ((m.event === 'phx_error' || m.event === 'phx_close') && m.topic === topic) drop(w);
+        };
+        w.onclose = w.onerror = function () { drop(w); };
+      }).catch(function () { busy = false; retry(); });
+    }
+    function drop(w) { if (w !== ws) return; ws = null; up = false; if (w) { w.onopen = w.onclose = w.onerror = w.onmessage = null; try { w.close(); } catch (e) { } } retry(); }
+    function retry() { if (dead) return; clearTimeout(to); to = setTimeout(open, Math.min(6000, 300 * Math.pow(2, tries++))); }
+    function beat() { if (up) try { raw('phoenix', 'heartbeat', {}, String(++n)); } catch (e) { drop(ws); } }
+    var hb = setInterval(function () { if (!up) return; if (!heard) { drop(ws); return; } heard = false; beat(); }, 20000);
+    open();
+    return {
+      up: function () { return up; },
+      send: function (p) { if (!up) return false; try { raw(topic, 'broadcast', { type: 'broadcast', event: 'm', payload: p }, null); return true; } catch (e) { drop(ws); return false; } },
+      // Nach einer Pause (App gewechselt, Bildschirm aus): prüfen, ob die Leitung noch lebt, sonst sofort neu verbinden
+      kick: function () { tries = 0; if (!ws) { open(); return; } if (!up) return; var w = ws, t = now(); beat(); setTimeout(function () { if (w === ws && last < t) { tries = 0; drop(w); } }, 2500); },
+      close: function () { dead = true; clearInterval(hb); clearTimeout(to); var w = ws; ws = null; up = false; if (w) { w.onclose = w.onerror = w.onmessage = null; try { w.close(); } catch (e) { } } }
+    };
+  }
+
+  // ---------- Verbindung zu einem Mitspieler, egal auf welchem Weg ----------
+  function mk(id, v2) { return { id: id, v2: !!v2, dc: null, dcBad: false, dcSeen: 0, open: true, seen: now(), rtt: 0, lost: false, nOut: 0, out: [], outT: 0, nIn: 0, hold: {}, ackT: 0, pingT: 0 }; }
+  function find(id) { return links.filter(function (L) { return L.id === id; })[0] || null; }
+  function direct(L) { return !!(L.dc && L.dc.open && !L.dcBad); }
+  function tx(L, m) {
+    if (direct(L)) try { L.dc.send(m); return true; } catch (e) { }
+    if (L.v2 && rl && rl.up()) return rl.send({ to: L.id, from: me, d: m });
+    if (L.dc && L.dc.open) try { L.dc.send(m); return true; } catch (e) { }
+    return false;
+  }
+  function post(L, d) {
+    if (LIVE[d.t] && game === 'ligasol') { tx(L, d); return; }
+    var m = Object.assign({}, d, { __n: ++L.nOut }); L.out.push(m); if (!L.v2 && L.out.length > 300) L.out.shift(); L.outT = now(); tx(L, m);
+  }
+  function flush(L) { L.outT = now(); L.out.slice(0, 40).forEach(function (m) { tx(L, m); }); }
+  function attach(L, c) {
+    L.dc = c; L.dcBad = false; L.dcSeen = L.seen = now();
+    c.on('data', function (d) { if (L.open) recv(L, d, true); });
+    c.on('close', function () { if (L.dc !== c || !L.open) return; L.dc = null; if (L.v2 && rl) { ping(L); flush(L); } else drop(L); });
     c.on('error', function () { });
+    c.send({ __v: VERS }); if (L.out.length) flush(L);
   }
-  // Gastgeber: Raum anlegen. cb(code) sobald der Raum erreichbar ist.
-  function host(g, cb, max) {
-    leave(); game = g; role = 'host'; closing = false; var tries = 0; max = max || 1;
-    (function attempt() {
-      code = newCode(); status('connecting');
-      peer = new Peer(pid(code), cfg());
-      peer.on('open', function () { status('waiting', code); if (cb) cb(code); });
-      peer.on('connection', function (c) {
-        if (conns.length >= max) { c.on('open', function () { c.send({ t: 'full' }); setTimeout(function () { c.close(); }, 300); }); return; }
-        c.on('open', function () { conns.push(c); wire(c); fire('join', c); });
-      });
-      peer.on('error', function (e) { if (e.type === 'unavailable-id' && tries++ < 4) { peer.destroy(); attempt(); return; } status('error', e.type || String(e)); });
-      peer.on('disconnected', function () { if (!closing && peer && !peer.destroyed) try { peer.reconnect(); } catch (x) { } });
-    })();
+  function ping(L) { L.pingT = now(); tx(L, { __ping: 1, t: now() }); }
+  function recv(L, m, viaDirect) {
+    if (!m) return; var t = now(); L.seen = t;
+    if (viaDirect) { L.dcSeen = t; L.dcBad = false; } else if (L.dc && t - L.dcSeen > 3000) L.dcBad = true;
+    if (L.lost) { L.lost = false; fire('back', L); flush(L); }
+    if (m.__v) { L.v2 = true; return; }
+    if (m.__ping) { if (m.t) tx(L, { __pong: m.t }); return; }
+    if (m.__pong) { L.rtt = t - m.__pong; return; }
+    if (m.__bye) { drop(L); return; }
+    if (m.__ack !== undefined) { L.v2 = true; L.out = L.out.filter(function (x) { return x.__n > m.__ack; }); return; }
+    if (!m.__n) { fire('msg', m, L); return; }
+    L.v2 = true;
+    if (m.__n > L.nIn) L.hold[m.__n] = m;
+    if (!L.ackT) L.ackT = setTimeout(function () { L.ackT = 0; if (L.open) tx(L, { __ack: L.nIn }); }, 200);
+    while (L.open && L.hold[L.nIn + 1]) { var x = L.hold[++L.nIn]; delete L.hold[L.nIn]; delete x.__n; fire('msg', x, L); }
   }
-  // Mitspieler: einem Raum beitreten. cb(ok, grund)
-  function join(g, c, cb) {
-    leave(); game = g; role = 'guest'; closing = false; code = String(c || '').trim().toUpperCase(); status('connecting');
-    var done = false, fin = function (ok, why) { if (done) return; done = true; if (cb) cb(ok, why); };
-    peer = new Peer(cfg());
-    peer.on('open', function () {
-      var cn = peer.connect(pid(code), { reliable: true, serialization: 'json' });
-      var to = setTimeout(function () { if (!done) { status('error', 'timeout'); fin(false, 'timeout'); } }, 12000);
-      cn.on('open', function () { clearTimeout(to); conns = [cn]; wire(cn); status('connected', code); fin(true); });
-      cn.on('error', function () { clearTimeout(to); fin(false, 'conn'); });
+  function drop(L) { if (!L.open) return; L.open = false; var i = links.indexOf(L); if (i >= 0) links.splice(i, 1); clearTimeout(L.ackT); if (L.dc) try { L.dc.close(); } catch (e) { } fire('leave', L); }
+
+  // Einmal pro Sekunde: Lebenszeichen, Wiederholungen, Wechsel des Weges
+  var lastTick = now();
+  setInterval(function () {
+    var t = now(), gap = t - lastTick; lastTick = t; if (!role) return;
+    if (gap > 4000) { links.forEach(function (L) { L.seen += gap; L.dcSeen += gap; }); wake(); }   // das Gerät hat geschlafen
+    links.slice().forEach(function (L) {
+      if (direct(L) && L.v2 && rl && rl.up() && t - L.dcSeen > 4500) { L.dcBad = true; ping(L); flush(L); }
+      if (t - L.pingT > (direct(L) || game === 'ligasol' ? 1900 : 2900)) ping(L);
+      if (L.v2 && L.out.length && t - L.outT > 1500) flush(L);
+      if (!L.lost && t - L.seen > (game === 'ligasol' ? 4000 : 8000)) { L.lost = true; fire('lost', L); }
+      if (t - L.seen > (game === 'ligasol' ? 30000 : 90000)) { bye(L); drop(L); }
     });
-    peer.on('error', function (e) { var t = e.type || String(e); status('error', t); fin(false, t === 'peer-unavailable' ? 'notfound' : t); });
+  }, 1000);
+  function wake() {
+    if (!role) return; if (rl) rl.kick(); if (role === 'host' && peer && peer.disconnected && !peer.destroyed) try { peer.reconnect(); } catch (e) { }
+    links.forEach(ping); keepOn();
   }
-  function send(d, only) { (only ? [only] : conns).forEach(function (c) { if (c.open) try { c.send(d); } catch (e) { } }); }
-  function leave() { closing = true; conns.forEach(function (c) { try { c.close(); } catch (e) { } }); conns = []; if (peer) try { peer.destroy(); } catch (e) { } peer = null; role = ''; code = ''; }
-  setInterval(function () { conns.forEach(function (c) { if (c.open) try { c.send({ __ping: 1, t: performance.now() }); } catch (e) { } }); }, 2000);
-  function link(c) { var u = location.href.split('#')[0].split('?')[0]; var q = new URLSearchParams(location.search), p = q.get('peer'); return u + '?join=' + (c || code) + (p ? '&peer=' + p : ''); }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) wake(); });
+  window.addEventListener('online', wake); window.addEventListener('pageshow', function (e) { if (e.persisted) wake(); });
+  window.addEventListener('pagehide', function () { links.forEach(bye); });
+  function bye(L) { if (L.dc && L.dc.open) try { L.dc.send({ __bye: 1 }); } catch (e) { } if (L.v2 && rl) rl.send({ to: L.id, from: me, d: { __bye: 1 } }); }
+  // Bildschirm anlassen, solange man wartet oder spielt
+  function keepOn() { try { if (role && !lock && !document.hidden && navigator.wakeLock) { lock = 1; navigator.wakeLock.request('screen').then(function (l) { if (!role) { l.release(); lock = null; return; } lock = l; l.addEventListener('release', function () { if (lock === l) lock = null; }); }, function () { lock = null; }); } } catch (e) { lock = null; } }
+
+  // ---------- Gastgeber: Raum anlegen. cb(code), sobald der Raum erreichbar ist, fail() wenn gar nichts geht ----------
+  function host(g, cb, mx, fail) {
+    leave(); game = g; role = 'host'; me = 'h'; max = mx || 1; code = rnd(5); var s = sess, told = false; status('connecting'); keepOn();
+    function ready() { if (told || s !== sess) return; told = true; status('waiting', code); if (cb) cb(code); }
+    function enter(id, v2) {   // neuer Mitspieler oder ein bekannter auf einem zweiten Weg
+      var L = find(id); if (L) return L; if (links.length >= max) return null;
+      L = mk(id, v2); links.push(L); return L;
+    }
+    rl = relay('realtime:iw-' + g + '-' + code, function (m) {
+      if (s !== sess || !m || m.to !== 'h' || !m.from) return;
+      if (m.k === 'join') { var had = find(m.from), L = enter(m.from, true); rl.send({ to: m.from, from: 'h', k: L ? 'ok' : 'full' }); if (L) { L.v2 = true; L.seen = now(); if (!had) fire('join', L); } return; }
+      var K = find(m.from); if (K) recv(K, m.d, false); else if (m.d && !m.d.__bye) rl.send({ to: m.from, from: 'h', d: { __bye: 1 } });
+    }, ready);
+    (function open() {
+      if (s !== sess || typeof Peer === 'undefined') return; var p = peer = new Peer(pid(code), cfg());
+      p.on('open', ready);
+      p.on('connection', function (c) {
+        c.on('open', function () {
+          if (s !== sess) { c.close(); return; }
+          var md = c.metadata || {}, id = md.g || 'p' + c.connectionId, had = find(id), L = enter(id, md.v >= 2);
+          if (!L) { c.send({ t: 'full' }); setTimeout(function () { c.close(); }, 300); return; }
+          attach(L, c); if (!had) fire('join', L);
+        });
+      });
+      p.on('error', function (e) {
+        if (s !== sess || p !== peer) return;
+        if (e.type === 'unavailable-id' && !told) { host(g, cb, mx, fail); return; }
+        if (p.destroyed) setTimeout(function () { if (p === peer) open(); }, 5000);
+      });
+      p.on('disconnected', function () { setTimeout(function () { if (s === sess && p === peer && p.disconnected && !p.destroyed) try { p.reconnect(); } catch (x) { } }, 2500); });
+    })();
+    setTimeout(function () { if (s !== sess || told) return; leave(); status('error', 'network'); if (fail) fail('network'); }, 15000);
+  }
+  // ---------- Mitspieler: einem Raum beitreten. cb(ok, grund) ----------
+  function join(g, c, cb) {
+    leave(); game = g; role = 'guest'; code = clean(c); me = 'g' + rnd(8); keepOn();
+    var s = sess, t0 = now(), done = false, noDirect = false, seenHost = false, net = false; status('connecting');
+    function fin(ok, why) { if (done || s !== sess) return; done = true; clearInterval(iv); if (ok) status('connected', code); else { leave(); status('error', why); } if (cb) cb(ok, why); }
+    function link() { var L = find('h'); if (!L) { L = mk('h', false); links.push(L); } return L; }
+    rl = relay('realtime:iw-' + g + '-' + code, function (m) {
+      if (s !== sess || !m || m.to !== me) return; net = true;
+      if (m.k === 'ok') { if (done && !find('h')) return; var L = link(); L.v2 = true; L.seen = now(); fin(true); return; }
+      if (m.k === 'full') { fin(false, 'full'); return; }
+      var H = find('h'); if (H) recv(H, m.d, false);
+    }, function () { net = true; });
+    function dial() {
+      if (s !== sess || done || !peer || peer.destroyed || peer.disconnected) return;
+      var cn = peer.connect(pid(code), { reliable: true, serialization: 'json', metadata: { v: VERS, g: me } }), gone = false; if (!cn) return;
+      cn.on('open', function () { if (s !== sess || (done && !find('h'))) { cn.close(); return; } attach(link(), cn); fin(true); });
+      cn.on('error', function () { });
+      setTimeout(function () { if (!noDirect) seenHost = true; }, 8000);
+    }
+    if (typeof Peer !== 'undefined') {
+      peer = new Peer(cfg());
+      peer.on('open', function () { net = true; dial(); });
+      peer.on('error', function () { noDirect = true; if (s === sess && !done) setTimeout(dial, 2000); });
+    } else noDirect = true;
+    // Der direkte Weg bekommt etwas Vorsprung, danach klopft der Gast auch beim Vermittler an
+    var iv = setInterval(function () {
+      if (s !== sess) { clearInterval(iv); return; } var t = now() - t0;
+      if (t > 2500 || noDirect) rl.send({ to: 'h', from: me, k: 'join' });
+      if (t > (seenHost ? 22000 : 13000)) fin(false, !net ? 'network' : seenHost ? 'timeout' : 'notfound');
+    }, 600);
+  }
+  function send(d, only) { (only ? [only] : links.slice()).forEach(function (L) { if (L.open) post(L, d); }); }
+  function leave() {
+    sess++; var p = peer, r = rl, ls = links; ls.forEach(bye); ls.forEach(function (L) { L.open = false; clearTimeout(L.ackT); }); links = []; peer = null; rl = null; role = ''; code = '';
+    setTimeout(function () { ls.forEach(function (L) { if (L.dc) try { L.dc.close(); } catch (e) { } }); if (p) try { p.destroy(); } catch (e) { } if (r) r.close(); }, ls.length ? 250 : 0);
+    if (lock && lock.release) try { lock.release(); } catch (e) { } lock = null;
+  }
+  function link(c) { var u = location.href.split('#')[0].split('?')[0]; if (!/^https?:/.test(u) && WEB[game]) u = 'https://spiele.inspiroware.com/play/' + WEB[game] + '/'; var q = new URLSearchParams(location.search), p = q.get('peer'); return u + '?join=' + (c || code) + (p ? '&peer=' + p : ''); }
+  var WEB = { ligasol: 'liga-sol', inselbaron: 'inselbaron', schach: 'schach' };   // aus den Apps geht der Link auf die Browser-Version
   function joinParam() { try { return new URLSearchParams(location.search).get('join'); } catch (e) { return null; } }
   function share(c, title) {
     var url = link(c);
@@ -786,79 +944,21 @@ var Net = (function () {
   }
   function on(k, f) { handlers[k].push(f); }
   function off(k) { handlers[k] = []; }
-  return { host: host, join: join, send: send, leave: leave, on: on, off: off, link: link, share: share, joinParam: joinParam,
-    get role() { return role; }, get code() { return code; }, get count() { return conns.length; }, get rtt() { return conns[0] && conns[0].rtt || 0; }, conns: function () { return conns.slice(); } };
+  return { host: host, join: join, send: send, leave: leave, on: on, off: off, link: link, share: share, joinParam: joinParam, clean: clean,
+    get role() { return role; }, get code() { return code; }, get count() { return links.length; }, get rtt() { return links[0] && links[0].rtt || 0; }, get mode() { return !links[0] ? '' : direct(links[0]) ? 'direct' : 'relay'; }, conns: function () { return links.slice(); } };
 })();
 
 
-// Online-Freischaltung: Wer ein Online-Spiel eröffnet, braucht einmal einen kostenlosen Code.
-// Beitreten per Einladungscode oder Link, allein spielen und zu zweit an einem Gerät bleiben frei.
-var OnlineGate = (function () {
-  var API = 'https://igecofpxbnskbpwpmuxd.supabase.co/functions/v1/game-access', K_OK = 'inspiroware-online-ok', K_CODE = 'inspiroware-online-code';
-  var TX = {
-    de: { title: 'Online-Spiel freischalten', text: 'Allein oder zu zweit an einem Gerät spielst du ohne Code. Um ein Online-Spiel zu eröffnen, brauchst du einmal einen kostenlosen Code. Wer über deinen Einladungscode oder Link beitritt, braucht keinen.', label: 'Dein Code (6 Zeichen)', unlock: 'Freischalten', mail: 'Code per E-Mail holen', cancel: 'Abbrechen', ok: 'Freigeschaltet. Viel Spaß!', bad: 'Dieser Code passt nicht. Bitte prüfe ihn.', short: 'Der Code hat 6 Zeichen.', limited: 'Zu viele Versuche. Bitte warte ein paar Minuten und versuche es dann noch einmal.', err: 'Keine Verbindung. Bitte prüfe dein Internet und versuche es noch einmal.', busy: 'Wird geprüft …', open: 'Öffne diese Seite im Browser:' },
-    en: { title: 'Unlock online play', text: 'Playing alone or with two players on one device needs no code. To host an online game, you need a free code once. Anyone joining with your invite code or link does not need one.', label: 'Your code (6 characters)', unlock: 'Unlock', mail: 'Get code by email', cancel: 'Cancel', ok: 'Unlocked. Have fun!', bad: 'This code does not work. Please check it.', short: 'The code has 6 characters.', limited: 'Too many attempts. Please wait a few minutes and try again.', err: 'No connection. Please check your internet and try again.', busy: 'Checking …', open: 'Open this page in your browser:' },
-    es: { title: 'Desbloquear el juego online', text: 'Para jugar solo o entre dos en un mismo dispositivo no necesitas código. Para crear una partida online necesitas una vez un código gratuito. Quien se une con tu código de invitación o enlace no lo necesita.', label: 'Tu código (6 caracteres)', unlock: 'Desbloquear', mail: 'Recibir código por correo', cancel: 'Cancelar', ok: 'Desbloqueado. ¡Que te diviertas!', bad: 'Este código no funciona. Compruébalo, por favor.', short: 'El código tiene 6 caracteres.', limited: 'Demasiados intentos. Espera unos minutos y vuelve a intentarlo.', err: 'Sin conexión. Comprueba tu internet y vuelve a intentarlo.', busy: 'Comprobando …', open: 'Abre esta página en tu navegador:' },
-    fr: { title: 'Débloquer le jeu en ligne', text: 'Jouer seul ou à deux sur un même appareil ne demande aucun code. Pour créer une partie en ligne, il te faut une seule fois un code gratuit. Celui qui rejoint avec ton code d’invitation ou ton lien n’en a pas besoin.', label: 'Ton code (6 caractères)', unlock: 'Débloquer', mail: 'Recevoir le code par e-mail', cancel: 'Annuler', ok: 'Débloqué. Amuse-toi bien !', bad: 'Ce code ne fonctionne pas. Vérifie-le, s’il te plaît.', short: 'Le code a 6 caractères.', limited: 'Trop d’essais. Attends quelques minutes puis réessaie.', err: 'Pas de connexion. Vérifie ton internet et réessaie.', busy: 'Vérification …', open: 'Ouvre cette page dans ton navigateur :' }
-  };
-  function lang() { var l = String(document.documentElement.lang || 'en').slice(0, 2).toLowerCase(); return TX[l] ? l : 'en'; }
-  function ok() { try { return localStorage.getItem(K_OK) === '1'; } catch (e) { return false; } }
-  function page(game) { var l = lang(); return 'https://spiele.inspiroware.com/' + (l === 'de' ? 'de/' : l === 'es' ? 'es/' : '') + 'freischalten/?game=' + encodeURIComponent(game); }
+// Knopf im Hauptmenü: zurück zur Spieleseite von Inspiroware (im Browser im selben Tab, in den Apps im normalen Browser)
+var InspiroHome = (function () {
+  var HT = { de: 'Zurück zu Inspiroware Spiele', en: 'Back to Inspiroware Games', es: 'Volver a Inspiroware Juegos', fr: 'Retour à Inspiroware Jeux' };
+  function lang() { var l = String(document.documentElement.lang || 'en').slice(0, 2).toLowerCase(); return HT[l] ? l : 'en'; }
   // Desktop-Apps: Mac über die native Brücke, Windows öffnet window.open im normalen Browser, im Browser ein neuer Tab
   function openExt(url) {
     try { if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.openExternal) { window.webkit.messageHandlers.openExternal.postMessage(url); return true; } } catch (e) { }
-    if (window.webkit && window.webkit.messageHandlers) return false;   // ältere Mac-App ohne Brücke: Adresse zeigen
+    if (window.webkit && window.webkit.messageHandlers) return false;   // ältere Mac-App ohne Brücke
     try { var w = window.open(url, '_blank', 'noopener'); return w !== null || /Electron/.test(navigator.userAgent); } catch (e) { return false; }
   }
-  var css = '#igate{position:fixed;inset:0;z-index:99999;background:rgba(4,8,14,.72);display:flex;align-items:center;justify-content:center;padding:16px;font-family:inherit}' +
-    '#igate .gb{background:#121a26;color:#eef3f8;border:1px solid rgba(255,255,255,.12);border-radius:16px;max-width:440px;width:100%;padding:22px 22px 18px;box-shadow:0 20px 60px rgba(0,0,0,.5)}' +
-    '#igate h3{margin:0 0 10px;font-size:21px}#igate p{margin:0 0 14px;line-height:1.45;font-size:15px;opacity:.9}' +
-    '#igate label{display:block;font-size:13px;opacity:.75;margin-bottom:6px}' +
-    '#igate input{width:100%;box-sizing:border-box;font:inherit;font-size:24px;font-weight:800;letter-spacing:6px;text-transform:uppercase;text-align:center;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:#0a1018;color:#fff;margin-bottom:12px}' +
-    '#igate .gr{display:flex;flex-wrap:wrap;gap:8px}#igate button{font:inherit;font-size:15px;font-weight:700;padding:11px 14px;border-radius:10px;border:0;cursor:pointer;flex:1 1 auto}' +
-    '#igate .g1{background:#d9f24b;color:#10140a}#igate .g2{background:#2a3a52;color:#fff}#igate .g3{background:transparent;color:#cfd8e3;flex:0 0 100%;padding:8px}' +
-    '#igate .gm{min-height:20px;font-size:14px;margin:10px 0 0}#igate .gm.w{color:#ffb4a2}#igate .gm.g{color:#c8f0a0}#igate .gu{font-size:13px;word-break:break-all;user-select:all;color:#d9f24b}';
-  function verify(code) {
-    return fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'verify', code: code }) }).then(function (r) { return r.json(); });
-  }
-  // need(spiel, weiter): ist das Gerät freigeschaltet, geht es sofort weiter, sonst kommt der Dialog
-  function need(game, cb) {
-    if (ok()) { cb(); return; }
-    var t = TX[lang()], old = document.getElementById('igate'); if (old) old.remove();
-    if (!document.getElementById('igateCss')) { var s = document.createElement('style'); s.id = 'igateCss'; s.textContent = css; document.head.appendChild(s); }
-    var d = document.createElement('div'); d.id = 'igate';
-    d.innerHTML = '<div class="gb" role="dialog" aria-modal="true" aria-labelledby="igT"><h3 id="igT"></h3><p></p><label for="igC"></label><input id="igC" maxlength="6" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" placeholder="ABC123">' +
-      '<div class="gr"><button class="g1" id="igU"></button><button class="g2" id="igM"></button><button class="g3" id="igX"></button></div><div class="gm" id="igS" role="status" aria-live="polite"></div></div>';
-    d.querySelector('h3').textContent = t.title; d.querySelector('p').textContent = t.text; d.querySelector('label').textContent = t.label;
-    d.querySelector('#igU').textContent = t.unlock; d.querySelector('#igM').textContent = t.mail; d.querySelector('#igX').textContent = t.cancel;
-    document.body.appendChild(d);
-    var inp = d.querySelector('#igC'), msg = d.querySelector('#igS'), bU = d.querySelector('#igU'), done = false;
-    function say(txt, good) { msg.textContent = txt; msg.className = 'gm ' + (good ? 'g' : 'w'); }
-    function close() { if (done) return; done = true; window.removeEventListener('focus', recheck); window.removeEventListener('storage', recheck); d.remove(); }
-    function go() { close(); setTimeout(cb, 0); }
-    function recheck() { if (!done && ok()) { say(t.ok, true); setTimeout(go, 600); } }   // im Browser im anderen Tab freigeschaltet
-    window.addEventListener('focus', recheck); window.addEventListener('storage', recheck);
-    d.addEventListener('keydown', function (e) { e.stopPropagation(); if (e.key === 'Escape') close(); if (e.key === 'Enter') bU.click(); });
-    d.addEventListener('keyup', function (e) { e.stopPropagation(); });
-    d.querySelector('#igX').onclick = close;
-    d.querySelector('#igM').onclick = function () {
-      var url = page(game);
-      if (!openExt(url)) { msg.className = 'gm'; msg.innerHTML = ''; var a = document.createElement('div'); a.textContent = t.open; var u = document.createElement('div'); u.className = 'gu'; u.textContent = url; msg.appendChild(a); msg.appendChild(u); }
-    };
-    bU.onclick = function () {
-      var code = inp.value.replace(/[^a-z0-9]/gi, '').toUpperCase(); inp.value = code;
-      if (code.length !== 6) { say(t.short, false); return; }
-      bU.disabled = true; say(t.busy, true);
-      verify(code).then(function (j) {
-        bU.disabled = false;
-        if (j && j.ok) { try { localStorage.setItem(K_CODE, code); localStorage.setItem(K_OK, '1'); } catch (e) { } say(t.ok, true); setTimeout(go, 700); }
-        else say(j && j.limited ? t.limited : t.bad, false);
-      }).catch(function () { bU.disabled = false; say(t.err, false); });
-    };
-    setTimeout(function () { try { inp.focus(); } catch (e) { } }, 50);
-  }
-  // Knopf im Hauptmenü: zurück zur Spieleseite von Inspiroware (im Browser im selben Tab, in den Apps im normalen Browser)
-  var HT = { de: 'Zurück zu Inspiroware Spiele', en: 'Back to Inspiroware Games', es: 'Volver a Inspiroware Juegos', fr: 'Retour à Inspiroware Jeux' };
   function homeUrl() { var l = lang(); return 'https://spiele.inspiroware.com/' + (l === 'de' ? 'de/' : l === 'es' ? 'es/' : ''); }
   function goHome() { var u = homeUrl(); if (/(^|\.)inspiroware\.com$/.test(location.hostname)) { location.href = u; return; } if (!openExt(u)) location.href = u; }
   function homeBtn() {
@@ -871,7 +971,7 @@ var OnlineGate = (function () {
     if (b.textContent !== t) b.textContent = t;
   }
   setInterval(homeBtn, 600);
-  return { need: need, ok: ok, page: page, home: goHome };
+  return { home: goHome };
 })();
 
 
@@ -2626,7 +2726,7 @@ var App = (function () {
       '<div class="actions"><button id="oHost" class="primary">' + T('Erstellen') + '</button></div></div>' +
       '<div><b>' + T('Beitreten') + '</b><div class="lbl">' + T('Code von deinem Freund') + '</div><input id="oCode" class="field code" maxlength="5" value="' + esc(code || '') + '" placeholder="ABCDE" autocapitalize="characters" autocomplete="off">' +
       '<div class="actions"><button id="oJoin" class="primary">' + T('Beitreten') + '</button></div></div></div>' +
-      '<p class="small" style="margin-top:12px">' + T('Die Geräte verbinden sich direkt miteinander. Es werden keine Daten gespeichert.') + '</p>';
+      '<p class="small" style="margin-top:12px">' + T('Ihr braucht nur den Code: keine Anmeldung, keine E-Mail. Es werden keine Daten gespeichert.') + '</p>';
     screen(h, 'mid'); click('#mBack', function () { Net.leave(); showMain(); });
     box.querySelector('#nName').oninput = function (e) { saveName(e.target.value); };
     bindSeg('oColor', function (v) { onPick.color = v; App.store('schach3d-onpick', onPick); }); bindSeg('oClock', function (v) { onPick.clock = v; App.store('schach3d-onpick', onPick); });
@@ -2643,19 +2743,18 @@ var App = (function () {
     click('#oCopy', function () { copyText(code); });
   }
   function hostGame() {
-    if (!OnlineGate.ok()) { OnlineGate.need('schach', hostGame); return; }   // Eröffnen braucht einmal einen Code
     Net.off('msg'); Net.off('join'); Net.off('leave'); wireNet();
     screen('<h2>' + T('Raum wird erstellt') + ' …</h2>');
     Net.on('join', function () { Net.send({ t: 'hello', name: myName() }); });
-    Net.host('schach', function (code) { waitScreen(code); });
+    Net.host('schach', function (code) { waitScreen(code); }, 1, function () { toast(T('Keine Verbindung zum Internet oder zum Verbindungsdienst.'), 4000); showOnline(); });
   }
   function joinGame(code) {
-    code = String(code || '').trim().toUpperCase(); if (code.length < 4) { toast(T('Bitte gib den Code ein.')); return; }
+    code = Net.clean(code); if (code.length < 4) { toast(T('Bitte gib den Code ein.')); return; }
     Net.off('msg'); Net.off('join'); Net.off('leave'); wireNet();
     screen('<h2>' + T('Verbinde') + ' …</h2><div class="codeBig">' + esc(code) + '</div><div class="netState">' + T('Suche das Spiel deines Freundes') + ' …</div>');
     Net.join('schach', code, function (ok, why) {
       if (ok) { Net.send({ t: 'hello', name: myName() }); screen('<h2>' + T('Verbunden!') + '</h2><div class="netState ok">' + T('Die Partie beginnt gleich') + ' …</div>'); return; }
-      screen(back() + '<h2>' + T('Das hat nicht geklappt') + '</h2><p>' + (why === 'notfound' ? T('Kein offenes Spiel mit diesem Code gefunden. Prüfe den Code oder lass deinen Freund ein neues Spiel erstellen.') : why === 'timeout' ? T('Keine Verbindung möglich. Manche Netzwerke blockieren direkte Verbindungen. Versucht es zum Beispiel mit mobilen Daten.') : T('Keine Verbindung zum Internet oder zum Verbindungsdienst.')) + '</p><div class="actions"><button id="oAgain" class="primary">' + T('Nochmal versuchen') + '</button></div>');
+      screen(back() + '<h2>' + T('Das hat nicht geklappt') + '</h2><p>' + (why === 'notfound' ? T('Kein offenes Spiel mit diesem Code gefunden. Prüfe den Code oder lass deinen Freund ein neues Spiel erstellen.') : why === 'full' ? T('Dieses Spiel ist schon voll.') : why === 'timeout' ? T('Das Spiel deines Freundes antwortet nicht. Lasst beide das Spiel offen und versucht es noch einmal.') : T('Keine Verbindung zum Internet oder zum Verbindungsdienst.')) + '</p><div class="actions"><button id="oAgain" class="primary">' + T('Nochmal versuchen') + '</button></div>');
       click('#mBack', showOnline); click('#oAgain', function () { showOnline(code); });
     });
   }
@@ -2665,6 +2764,9 @@ var App = (function () {
     netBadge(F('Online mit {0}', on.opp), 'ok');
   }
   function wireNet() {
+    Net.off('lost'); Net.off('back');
+    Net.on('lost', function () { if (!isOnline() || G.over) return; netBadge(T('Ich verbinde neu') + ' …', 'bad'); toast(T('Verbindung unterbrochen') + '. ' + T('Ich verbinde neu') + ' …', 5000); });
+    Net.on('back', function () { if (!isOnline()) return; netBadge(F('Online mit {0}', on.opp), 'ok'); toast(T('Wieder verbunden')); });
     Net.on('msg', function (d) {
       if (!d || !d.t) return;
       if (d.t === 'full') { toast(T('Dieses Spiel ist schon voll.')); return; }
@@ -2715,7 +2817,7 @@ var App = (function () {
   var last = 0;
   (function loop(now) { requestAnimationFrame(loop); now = now || 0; var dt = Math.min(0.1, (now - last) / 1000 || 0.016); last = now; S.frame(now); App.loop(); Snd.tick(dt); })();
   openMenu();
-  var jp = Net.joinParam(); if (jp) showOnline(jp);
+  var jp = Net.joinParam(); if (jp) showOnline(jp); else if (/[?&]online\b/.test(location.search)) showOnline();
   window.UI = { openMenu: openMenu, showMain: showMain, refresh: refreshHud, share: share, showEnd: showEnd, applySettings: applySettings };
 })();
 </script>
