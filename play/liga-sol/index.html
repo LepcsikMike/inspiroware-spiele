@@ -6650,7 +6650,8 @@ var Vollbild = (function () {
 
   // ---------- Gamepad (Xbox, PlayStation und ähnliche) ----------
   const pad = { prev: [], said: false };
-  function padNow() { if (!navigator.getGamepads) return null; const L = navigator.getGamepads(); for (let j = 0; j < L.length; j++) if (L[j] && L[j].connected) return L[j]; return null; }
+  let padOff = false;
+  function padNow() { if (padOff || !navigator.getGamepads) return null; let L; try { L = navigator.getGamepads() || []; } catch (e) { padOff = true; return null; } for (let j = 0; j < L.length; j++) if (L[j] && L[j].connected) return L[j]; return null; }
   function padPoll() {
     const g = padNow(); if (!g) return; const B = g.buttons.map(b => b.pressed || b.value > 0.5), was = j => pad.prev[j], hit = j => B[j] && !was(j);
     if (!pad.said) { pad.said = true; pop(T('Controller verbunden')); }
