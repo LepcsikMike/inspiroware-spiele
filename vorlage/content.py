@@ -33,7 +33,7 @@ SPIELE = [
             'punkte': [
                 '13 boards that ride differently, from the mini to the fast longboard and the e-board. Trick board and surfskate are yours from the start, you buy the others with coins from the game.',
                 '61 tricks with a trick book: flips, grabs, grinds, wallrides, slides, body flips and full loops in round tunnels.',
-                'Seven giant skateparks with a map and fast travel. In the biggest one there is an abandoned house: skate inside, jump onto the roof and do your tricks up there.',
+                'Seven giant skateparks and a map of the whole world: tap any spot and you are there. Look for the 13 abandoned houses and factories, skate inside, get onto the roof and do your tricks up there.',
                 'Parque del Fuego, the fire park: pass all eight trials and the volcano erupts.',
                 'Buy a car in the city with your coins and drive it through the streets, the jungle and up the volcano.',
                 'Three more places: Hafen Sol by the sea, Plaza Vieja in the old town and Crater Park at the volcano.',
@@ -55,7 +55,7 @@ SPIELE = [
             'punkte': [
                 '13 Boards, die sich verschieden fahren, vom Mini bis zum schnellen Longboard und E-Board. Trickboard und Surfskate hast du von Anfang an, die anderen kaufst du mit Münzen aus dem Spiel.',
                 '61 Tricks mit Trickbuch: Flips, Grabs, Grinds, Wallrides, Slides, Saltos und ganze Runden in runden Tunneln.',
-                'Sieben riesige Skateparks mit Karte und Schnellreise. Im größten steht ein verlassenes Haus: hineinfahren, aufs Dach springen und dort oben Tricks machen.',
+                'Sieben riesige Skateparks und eine Karte der ganzen Welt: Tippe auf eine Stelle und du bist dort. Dazu 13 verlassene Häuser und Fabriken: hineinfahren, aufs Dach und dort oben Tricks machen.',
                 'Parque del Fuego, der Feuerpark: Schaff alle acht Prüfungen, dann bricht der Vulkan aus.',
                 'Kauf dir in der Stadt mit deinen Münzen ein Auto und fahr damit durch die Straßen, den Dschungel und auf den Vulkan.',
                 'Drei weitere Plätze: Hafen Sol am Meer, Plaza Vieja in der Altstadt und Krater-Park am Vulkan.',
@@ -77,7 +77,7 @@ SPIELE = [
             'punkte': [
                 '13 tablas que se conducen de forma distinta, desde la mini hasta el longboard rápido y la eléctrica. La de trucos y el surfskate son tuyos desde el principio, las demás se compran con monedas del juego.',
                 '61 trucos con su libro: flips, grabs, grinds, wallrides, slides, mortales y vueltas completas en túneles redondos.',
-                'Siete skateparks gigantes con mapa y viaje rápido. En el más grande hay una casa abandonada: entra, salta al tejado y haz trucos allí arriba.',
+                'Siete skateparks gigantes y un mapa del mundo entero: pulsa en un sitio y ya estás allí. Busca las 13 casas y fábricas abandonadas: entra, sube al tejado y haz trucos allí arriba.',
                 'Parque del Fuego: supera las ocho pruebas y el volcán explota.',
                 'Compra un coche en la ciudad con tus monedas y condúcelo por las calles, la selva y hasta la cima del volcán.',
                 'Tres lugares más: Hafen Sol junto al mar, Plaza Vieja en el casco antiguo y Parque del Cráter en el volcán.',

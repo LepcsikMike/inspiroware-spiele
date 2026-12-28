@@ -50,7 +50,7 @@ button:focus-visible{outline:3px solid var(--sea);outline-offset:3px}
 #hud.cine .goals,#hud.cine .tag,#hud.cine .mini,#hud.cine .hudBtns,#hud.cine .hint,#hud.cine .speed,#hud.cine .trialBar,#hud.cine .combo{display:none}#hud.cine .toast{top:auto;bottom:13%;font-size:clamp(24px,4.4vw,44px);padding:10px 26px 14px}
 .trialBar{position:absolute;left:50%;top:16px;transform:translateX(-50%);max-width:min(46vw,560px);background:#7a2a1c;color:var(--foam);border:3px solid var(--ink);border-radius:4px;box-shadow:4px 4px 0 var(--ink);padding:6px 16px 8px;font-weight:700;font-size:19px;line-height:1.25;text-align:center;text-wrap:balance}
 .kmh{position:absolute;left:16px;bottom:34px;font:400 34px/1.1 var(--display);color:var(--foam);font-variant-numeric:tabular-nums;text-shadow:0 2px 0 var(--ink),2px 0 0 var(--ink),-2px 0 0 var(--ink),0 -2px 0 var(--ink),3px 4px 0 var(--ink)}
-.mini{position:absolute;right:16px;bottom:16px;width:200px;height:auto;border:3px solid var(--ink);border-radius:4px;box-shadow:4px 4px 0 var(--ink);opacity:.94}
+.mini{pointer-events:auto;cursor:pointer;touch-action:none;position:absolute;right:16px;bottom:16px;width:200px;height:auto;border:3px solid var(--ink);border-radius:4px;box-shadow:4px 4px 0 var(--ink);opacity:.94}
 .money{left:16px;top:124px;transform:rotate(1.5deg);background:var(--sun);padding:3px 12px 5px}
 .money b{font-size:22px}.money span{font-size:12px}
 .prompt{position:absolute;left:50%;bottom:31%;transform:translateX(-50%);pointer-events:auto;background:var(--foam);border:3px solid var(--ink);border-radius:4px;box-shadow:4px 4px 0 var(--ink);padding:8px 18px 10px;font:700 21px/1.2 var(--body);white-space:nowrap}
@@ -249,25 +249,34 @@ kbd{display:inline-block;min-width:16px;text-align:center;font:700 14px/1 var(--
 .good .g_cap,.good .g_helmet,.good .g_beanie{width:46px;border-radius:24px 24px 3px 3px}
 .good .g_face{height:15px;width:58px;border-radius:7px}.good .g_back{width:30px;height:34px;border-radius:8px 8px 4px 4px}
 .msg{min-height:1.4em;margin:10px 0 0;font-weight:700}
-#bigmap{display:block;width:auto;max-width:100%;max-height:36vh;margin:0 auto;box-sizing:border-box;height:auto;border:3px solid var(--ink);border-radius:4px;box-sizing:border-box}
-.trip{display:grid;grid-template-columns:repeat(auto-fit,minmax(212px,1fr));gap:14px 16px;margin-top:12px}
-.trip h3{margin:0 0 5px;font:700 15px/1.3 var(--body);letter-spacing:.08em;text-transform:uppercase}
+.mapa{position:fixed;inset:0;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 288px;background:var(--foam);touch-action:none}
+.mapTop{grid-column:1/-1;display:flex;align-items:center;gap:16px;padding:8px 14px;border-bottom:3px solid var(--ink)}.mapTop h2{margin:0;font:400 28px/1.1 var(--display)}.mapTop p{flex:1;min-width:0;margin:0;font-weight:700;font-size:18px;line-height:1.2}
+.mapTop button{flex:none;min-width:46px;height:44px;border:3px solid var(--ink);border-radius:4px;background:var(--sun);font:400 16px/1 var(--display);padding:0 12px}#mapList{display:none}#mapList[aria-expanded=true]{background:var(--ink);color:var(--foam)}
+.mapBox{grid-area:2/1;position:relative;overflow:hidden;min-width:0;min-height:0;background:#8f949c}#bigmap{position:absolute;left:0;top:0;width:100%;height:100%;touch-action:none;cursor:crosshair}#bigmap.pin{cursor:pointer}#bigmap.drag{cursor:grabbing}
+#mapTip{position:absolute;left:0;top:0;pointer-events:none;background:var(--ink);color:var(--foam);border-radius:4px;padding:4px 10px 5px;font-weight:700;font-size:17px;line-height:1.2;white-space:nowrap}
+.mapZoom{position:absolute;left:14px;bottom:14px;display:grid;gap:8px}.mapZoom button{display:grid;place-items:center;width:46px;height:46px;padding:0;color:var(--ink);background:var(--foam);border:3px solid var(--ink);border-radius:4px}.mapZoom button:hover,.mapTop button:hover{background:var(--sun)}
+.mapSide{overflow-y:auto;touch-action:pan-y;padding:12px 14px 18px;border-left:3px solid var(--ink);background:var(--foam);display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-content:start}.mapSide h3{margin:0 0 6px;font:700 18px/1.3 var(--body)}.mapSide p{margin:0 0 10px;font-size:16px}
+.mapa.solo{grid-template-columns:minmax(0,1fr)}.mapa.solo .mapSide,.mapa.solo .mapZoom,.mapa.solo #mapList{display:none!important}
+@media (max-width:900px),(max-height:480px){.mapa{grid-template-columns:minmax(0,1fr)}#mapList{display:block}.mapSide{display:none;grid-area:2/1;z-index:2;justify-self:end;width:min(100%,320px);box-sizing:border-box;max-height:100%}.mapa.list .mapSide{display:grid}}
+@media (max-width:560px){.mapTop{flex-wrap:wrap;gap:6px 10px;padding:8px 10px}.mapTop h2{flex:1}.mapTop p{order:9;flex:1 0 100%;font-size:16px}}
+@media (max-height:480px){.mapTop{padding:4px 10px}.mapTop h2{font-size:22px}.mapTop p{font-size:16px}.mapTop button{height:40px}.mapZoom{grid-template-columns:repeat(2,46px)}}
 .go{display:block;width:100%;text-align:left;background:#fff;border:3px solid var(--ink);border-radius:4px;padding:6px 12px 7px;margin-bottom:6px;font-weight:700;font-size:18px}
 .go:hover,.good:hover{background:var(--sun)}
 #numGo{display:flex;gap:6px;margin-bottom:4px}#num{flex:1;min-width:0;font:700 18px/1.2 var(--body);padding:6px 10px;border:3px solid var(--ink);border-radius:4px;background:#fff;color:var(--ink)}
 #numGo button{border:3px solid var(--ink);border-radius:4px;background:var(--sun);font-weight:700;padding:6px 14px}
-.trip p{margin:0 0 10px;font-size:16px}
 </style>
 <section id="book" class="sheet mid city" hidden>
   <div class="panel"><div class="top"><h2 data-t="book">Trickbuch</h2><span class="purse" id="bookCount">0</span><button id="bookX">X</button></div><div id="bookList"></div></div>
 </section>
 <section id="shop" class="sheet mid city" hidden><div class="panel"><div class="top"><h2 id="shopT"></h2><span class="purse" id="shopM">0</span><button id="shopX" aria-label="X">X</button></div><div class="goods" id="goods"></div><p class="msg" id="shopMsg"></p></div></section>
-<section id="map" class="sheet mid city" hidden><div class="panel"><div class="top"><h2 data-t="mapT">Mapa</h2><button id="mapX" aria-label="X">X</button></div>
-  <canvas id="bigmap" width="1040" height="545"></canvas>
-  <div class="trip"><div><h3 data-t="parksT">Parques</h3><div id="parkList"></div></div><div><h3 data-t="placesT">Lugares</h3><div id="spotList"></div></div>
-  <div><h3 data-t="numT">Casa</h3><form id="numGo"><input id="num" inputmode="numeric" autocomplete="off" aria-labelledby="numHint"><button data-t="go">Ir</button></form><p id="numHint"></p><button class="go" id="rndGo" data-t="rnd">Azar</button><button class="go" id="startGo" data-t="centre">Inicio</button><p id="farT"></p>
-  <h3 data-t="timeT">Hora</h3><div class="seg" id="segTime"><button data-v="" data-t="day">Día</button><button data-v="T" data-t="eve">Tarde</button><button data-v="N" data-t="night">Noche</button></div>
-  <h3 id="homesT" data-t="homesT" style="margin-top:12px">Casas</h3><div id="homeList"></div></div></div></div></section>
+<section id="map" class="mapa" hidden>
+  <div class="mapTop"><h2 data-t="mapT">Mapa</h2><p id="mapHint" data-t="mapHint"></p><button id="mapList" aria-expanded="false" aria-controls="mapSide" data-t="mapLista">Lugares</button><button id="mapX" aria-label="X">X</button></div>
+  <div class="mapBox" id="mapBox"><canvas id="bigmap" role="img" aria-labelledby="mapHint"></canvas><div id="mapTip" hidden></div>
+    <div class="mapZoom" id="mapZoom"><button id="mzIn"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button id="mzOut"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button><button id="mzAll"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button id="mzMe"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg></button></div></div>
+  <aside class="mapSide" id="mapSide"><div><h3 data-t="placesT">Lugares</h3><div id="spotList"></div></div><div><h3 data-t="parksT">Parques</h3><div id="parkList"></div></div>
+  <div><h3 data-t="numT">Casa</h3><form id="numGo"><input id="num" inputmode="numeric" autocomplete="off" aria-labelledby="numHint"><button data-t="go">Ir</button></form><p id="numHint"></p><button class="go" id="rndGo" data-t="rnd">Azar</button><button class="go" id="startGo" data-t="centre">Inicio</button><p id="farT"></p></div>
+  <div><h3 data-t="timeT">Hora</h3><div class="seg" id="segTime"><button data-v="" data-t="day">Día</button><button data-v="T" data-t="eve">Tarde</button><button data-v="N" data-t="night">Noche</button></div></div>
+  <div><h3 id="homesT" data-t="homesT">Casas</h3><div id="homeList"></div></div></aside></section>
 <div id="err" hidden></div>
 
 <script src="three.min.js"></script>
@@ -721,6 +730,16 @@ kbd{display:inline-block;min-width:16px;text-align:center;font:700 14px/1 var(--
     function biomeX(x) { return biome(Math.floor(x / P)); }
     function rim(x) { return x < 0 ? Math.min(XW - x, x - SW[0] * P) : Math.min(x - XE, (VO[1] + 1) * P - x); }      // Abstand vom Rand der Stadt nach innen
 
+    // ------------------------------------------------------------ Verlassene Häuser im Umland
+    /* k: Bauart, r: Vierteldrehung. Jedes Haus steht mit Hof und Rampen in einem einzigen Block, der Hof ist eben (Höhe YH). */
+    var YH = 0.5, YARD = { casa: [-32, -20, 18, 53], nave: [-18, -34, 18, 28] };
+    var RUINS = [
+      { k: 'casa', x: -1135, z: -210, r: 0 }, { k: 'nave', x: -1620, z: 303, r: 0 }, { k: 'casa', x: -2228, z: -34, r: 2 },
+      { k: 'casa', x: 1250, z: -32, r: 2 }, { k: 'nave', x: 1500, z: 303, r: 0 }, { k: 'casa', x: 2215, z: 745, r: 0 }
+    ];
+    RUINS.forEach(function (u) { var y = YARD[u.k], c = [1, 0, -1, 0][u.r], s = [0, 1, 0, -1][u.r], ax = c * y[0] + s * y[1], az = -s * y[0] + c * y[1], bx = c * y[2] + s * y[3], bz = -s * y[2] + c * y[3]; u.y = YH; u.b = biomeX(u.x); u.box = [u.x + Math.min(ax, bx), u.z + Math.min(az, bz), u.x + Math.max(ax, bx), u.z + Math.max(az, bz)]; });
+    function yard(x, z) { var m = 1e9; for (var i = 0; i < RUINS.length; i++) { var b = RUINS[i].box, ex = Math.max(b[0] - x, x - b[2]), ez = Math.max(b[1] - z, z - b[3]); if (ex > 60 || ez > 60) continue; var d = ex > 0 && ez > 0 ? hyp(ex, ez) : Math.max(ex, ez); if (d < m) m = d; } return m; }      // Abstand zum nächsten Hof, innen negativ
+
     // ------------------------------------------------------------ Dschungel
     var WATER = -0.85, TEMPLE = { x: -1475, z: 28, r: 30 };
     function roadS(x) { var d = XW - x, w = sst(30, 210, d); return RZ + w * (30 * Math.sin(d / 105) + 11 * Math.sin(d / 46 + 1)); }
@@ -729,7 +748,7 @@ kbd{display:inline-block;min-width:16px;text-align:center;font:700 14px/1 var(--
     function trailD(x, z) { var k = Math.round((-1075 - x) / 300), m = 1e9, q; for (q = Math.max(0, k - 1); q <= k + 1; q++) m = Math.min(m, Math.abs(x - trail(q, z))); return m; }
     function selva(x, z) {
       var d = rim(x), m = sst(9, 80, d), h = m * (8 * (noise(x / 150, z / 150, 901) - 0.26) + 1.9 * (noise(x / 47, z / 47, 902) - 0.4)), a = Math.abs(x - river(z));
-      if (a < 34) h = mix(-1.95 + 1.2 * sst(0, 6, a), h, sst(5, 34, a));
+      if (a < 34) h = mix(-1.95 + 1.2 * sst(0, 6, a), h, sst(5, 34, a)); var yd = yard(x, z); if (yd < 34) h = mix(YH, h, sst(0, 34, yd));
       var b = Math.abs(z - roadS(x)); if (b < 24) h = mix(0.3 * sst(9, 50, d), h, sst(5.5, 24, b));
       var t = hyp(x - TEMPLE.x, z - TEMPLE.z); if (t < 62) h = mix(0.5, h, sst(TEMPLE.r, 62, t));
       return h;
@@ -767,7 +786,7 @@ kbd{display:inline-block;min-width:16px;text-align:center;font:700 14px/1 var(--
     function volcan(x, z) {
       var d = rim(x), m = sst(9, 80, d), h = m * (6.5 * (noise(x / 165, z / 165, 921) - 0.3) + 1.5 * (noise(x / 41, z / 41, 922) - 0.42)), L = volcanoes(z), i, top = 0;
       for (i = 0; i < L.length; i++) { var q = hill(L[i], x, z); if (q > top) top = q; }
-      if (top > 0) h = h * sst(26, 0, top) + top;
+      if (top > 0) h = h * sst(26, 0, top) + top; var yd = yard(x, z); if (yd < 34) h = mix(YH, h, sst(0, 34, yd));
       // rund um den Feuerpark und entlang der Straße eben
       var p = FIREBOX, ex = Math.max(p[0] - x, x - p[2], 0), ez = Math.max(p[1] - z, z - p[3], 0), e = hyp(ex, ez); if (e < 46) h *= sst(0, 46, e);
       if (x < p[2] + 40) { var b = Math.abs(z - RZ); if (b < 26) h = mix(h * sst(p[2], p[2] + 40, x), h, sst(6, 26, b)); }
@@ -778,7 +797,7 @@ kbd{display:inline-block;min-width:16px;text-align:center;font:700 14px/1 var(--
     function T(x, z) { var i = Math.floor(x / P); return i >= SW[0] && i <= SW[1] ? selva(x, z) : i >= VO[0] && i <= VO[1] ? volcan(x, z) : 0; }
     // Belag: 0 Asphalt, 1 Erde
     function onRoad(x, z) {
-      var b = biomeX(x); if (!b) return true; if (rim(x) < 7.5) return true;
+      var b = biomeX(x); if (!b) return true; if (rim(x) < 7.5) return true; if (yard(x, z) < 0.5) return true;
       if (b === 'selva') return Math.abs(z - roadS(x)) < 4.6 || hyp(x - TEMPLE.x, z - TEMPLE.z) < 21;
       if (x < FIREBOX[2] && Math.abs(z - RZ) < 5) return true; if (x >= FIREBOX[2] && x < 2105 && Math.abs(z - 300) < 5) return true; var s = hyp(x - BIG.x, z - BIG.z) < SP.r0 + 6 ? spiral(x, z) : null; return !!s && s[0] < 4.6;
     }
@@ -792,20 +811,20 @@ kbd{display:inline-block;min-width:16px;text-align:center;font:700 14px/1 var(--
         s = 5.6; n = Math.floor(P / s);
         for (a = 0; a < n; a++) for (c = 0; c < n; c++) {
           h1 = hash(X + a, Z + c, 931); h2 = hash(X + a, Z + c, 932); h3 = hash(X + a, Z + c, 933); x = (a + 0.12 + h1 * 0.76) * s; z = (c + 0.12 + h2 * 0.76) * s; wx = X + x; wz = Z + z;
-          if (rim(wx) < 11.5 || Math.abs(wz - roadS(wx)) < 7.2 || Math.abs(wx - river(wz)) < 8 || hyp(wx - TEMPLE.x, wz - TEMPLE.z) < TEMPLE.r || trailD(wx, wz) < 3.4) continue;
+          if (rim(wx) < 11.5 || Math.abs(wz - roadS(wx)) < 7.2 || Math.abs(wx - river(wz)) < 8 || hyp(wx - TEMPLE.x, wz - TEMPLE.z) < TEMPLE.r || trailD(wx, wz) < 3.4 || yard(wx, wz) < 6) continue;
           if (hash(X + a, Z + c, 934) < 0.1) continue;
           var big = h3 > 0.93, palm = !big && h3 < 0.2; o.trees.push({ x: x, z: z, y: T(wx, wz), k: big ? 2 : palm ? 1 : 0, s: big ? 1.7 + h1 * 0.6 : palm ? 0.85 + h2 * 0.4 : 0.75 + h2 * 0.75, r: big ? 0.95 : palm ? 0.2 : 0.2 + h2 * 0.2, a: h1 * TAU, t: h2 });
         }
         for (a = 0; a < 5; a++) {      // umgestürzte Stämme zum Grinden, an Straße und Pfad
           h1 = hash(i, j, 940 + a); h2 = hash(i, j, 950 + a); x = 12 + h1 * 96; z = 12 + h2 * 96; wx = X + x; wz = Z + z; if (a < 2 && Math.abs(roadS(wx) - (Z + 60)) < 52) { z = roadS(wx) - Z + (a ? 1 : -1) * 6.6; wz = Z + z; } else if (trailD(wx, wz) > 9 || trailD(wx, wz) < 2.4) continue;
-          if (rim(wx) < 16 || Math.abs(wx - river(wz)) < 12 || hyp(wx - TEMPLE.x, wz - TEMPLE.z) < 40 || z < 6 || z > 114) continue; o.logs.push({ x: x, z: z, L: 5 + hash(i, j, 960 + a) * 4, r: 0.26 + hash(i, j, 970 + a) * 0.1, ax: a < 2 ? 'x' : 'z' });
+          if (rim(wx) < 16 || Math.abs(wx - river(wz)) < 12 || hyp(wx - TEMPLE.x, wz - TEMPLE.z) < 40 || yard(wx, wz) < 9 || z < 6 || z > 114) continue; o.logs.push({ x: x, z: z, L: 5 + hash(i, j, 960 + a) * 4, r: 0.26 + hash(i, j, 970 + a) * 0.1, ax: a < 2 ? 'x' : 'z' });
         }
       } else if (b === 'volcan') {
         s = 8; n = Math.floor(P / s);
         for (a = 0; a < n; a++) for (c = 0; c < n; c++) {
           h1 = hash(X + a, Z + c, 981); h2 = hash(X + a, Z + c, 982); h3 = hash(X + a, Z + c, 983); x = (a + 0.1 + h1 * 0.8) * s; z = (c + 0.1 + h2 * 0.8) * s; wx = X + x; wz = Z + z;
           var fx = Math.max(FIREBOX[0] - wx, wx - FIREBOX[2], 0), fz = Math.max(FIREBOX[1] - wz, wz - FIREBOX[3], 0);
-          if (rim(wx) < 11 || (Math.abs(wz - RZ) < 9 && wx < FIREBOX[2] + 20) || (Math.abs(wz - 300) < 9 && wx < 2140) || hyp(fx, fz) < 7) continue; var sp = spiral(wx, wz); if (sp && sp[0] < 8.5) continue; if (hyp(wx - BIG.x, wz - BIG.z) < BIG.rc + 6) continue;
+          if (rim(wx) < 11 || (Math.abs(wz - RZ) < 9 && wx < FIREBOX[2] + 20) || (Math.abs(wz - 300) < 9 && wx < 2140) || hyp(fx, fz) < 7 || yard(wx, wz) < 6) continue; var sp = spiral(wx, wz); if (sp && sp[0] < 8.5) continue; if (hyp(wx - BIG.x, wz - BIG.z) < BIG.rc + 6) continue;
           if (h3 < 0.5) { var R = h3 < 0.03 ? 2.2 + h1 * 2 : 0.35 + h1 * h1 * 1.3; o.rocks.push({ x: x, z: z, y: T(wx, wz), r: R, h: R * (0.55 + h2 * 0.5), a: h2 * TAU, k: Math.floor(h1 * 997) % 3 }); }
           else if (h3 > 0.93 && T(wx, wz) < 14) o.cactus.push({ x: x, z: z, y: T(wx, wz), s: 0.8 + h1 * 0.7, a: h2 * TAU });
         }
@@ -826,6 +845,7 @@ kbd{display:inline-block;min-width:16px;text-align:center;font:700 14px/1 var(--
         if (a) rail(l.x - l.L / 2, h0 + l.r * 1.75, l.z, l.x + l.L / 2, h1 + l.r * 1.75, l.z, 'ledge').hide = 1; else rail(l.x, h0 + l.r * 1.75, l.z - l.L / 2, l.x, h1 + l.r * 1.75, l.z + l.L / 2, 'ledge').hide = 1;
       });
       if (i === Math.floor(TEMPLE.x / P) && j === Math.floor(TEMPLE.z / P)) temple(TEMPLE.x - X, TEMPLE.z - Z);
+      RUINS.forEach(function (u) { if (i === Math.floor(u.x / P) && j === Math.floor(u.z / P)) self.ruin(u, u.x - X, u.z - Z); });
     }
     // Alter Steintempel auf der Lichtung: drei Stufen, Rampen, Treppen
     function temple(cx, cz) {
@@ -838,7 +858,8 @@ kbd{display:inline-block;min-width:16px;text-align:center;font:700 14px/1 var(--
       [[-11, 11], [11, 11], [-11, -11], [11, -11]].forEach(function (e) { box(cx + e[0] - 0.6, cz + e[1] - 0.6, cx + e[0] + 0.6, cz + e[1] + 0.6, 3.6, 'piedra').thin = 1; });
       pieces.forEach(up); rails.forEach(function (r) { r.ay += 0.5; r.by += 0.5; }); var pp = pieces, rr = rails; pieces = P0; rails = R0; Array.prototype.push.apply(pieces, pp); Array.prototype.push.apply(rails, rr);
     }
-    return { P: P, SW: SW, VO: VO, XW: XW, XE: XE, RZ: RZ, hash: hash, noise: noise, sst: sst, biome: biome, biomeX: biomeX, rim: rim, T: T, onRoad: onRoad, roadS: roadS, river: river, trail: trail, trailD: trailD, WATER: WATER, TEMPLE: TEMPLE, BIG: BIG, FIREBOX: FIREBOX, volcanoes: volcanoes, lakeOf: lakeOf, spiral: spiral, SP: SP, cone0: cone0, plants: plants, build: build };
+    var self = { RUINS: RUINS, yard: yard, ruin: null, P: P, SW: SW, VO: VO, XW: XW, XE: XE, RZ: RZ, hash: hash, noise: noise, sst: sst, biome: biome, biomeX: biomeX, rim: rim, T: T, onRoad: onRoad, roadS: roadS, river: river, trail: trail, trailD: trailD, WATER: WATER, TEMPLE: TEMPLE, BIG: BIG, FIREBOX: FIREBOX, volcanoes: volcanoes, lakeOf: lakeOf, spiral: spiral, SP: SP, cone0: cone0, plants: plants, build: build };
+    return self;
   })();
 
   // ================================================================ Ciudad Sol
@@ -976,10 +997,10 @@ kbd{display:inline-block;min-width:16px;text-align:center;font:700 14px/1 var(--
       arcRail(0, 0, 13, 0.45, PI * 0.1, PI * 0.4, 10, 'rail'); arcRail(0, 0, 13, 0.45, PI * 1.1, PI * 1.4, 10, 'rail'); ledge(26, -30, 40, -29, 0.45); ledge(-40, 29, -26, 30, 0.45); ledge(26, 29, 40, 30, 0.6); ledge(-40, -30, -26, -29, 0.6);
     }
     // Verlassenes Haus: durch Tür und Garage hinein, über Rampen aufs Dach. Flachdach links, Satteldach rechts.
-    var CASA = { ax0: -18, ax1: -6, bx1: 10, z: 6, flat: 2.9, eave: 3.3, ridge: 5.5, over: 0.6 };
-    function casa() {
+    var FOOT = { casa: [-18, -6, 10, 6], nave: [-16, -9, 16, 9] };      // Grundriss: x0, z0, x1, z1
+    function hid(x0, z0, x1, z1, f, ov) { var p = piece(x0, z0, x1, z1, typeof f === 'number' ? function () { return f; } : f, 'box'); p.hide = 1; if (ov) p.over = ov; return p; }
+    function casaHof() {
       var T = 0.25, w = 0.2; function roof(z) { return 5.5 - 2.2 * Math.abs(z) / 6.5; }
-      function hid(x0, z0, x1, z1, f, ov) { var p = piece(x0, z0, x1, z1, typeof f === 'number' ? function () { return f; } : f, 'box'); p.hide = 1; if (ov) p.over = ov; return p; }
       hid(-18.3, -6.3, -6, 6.3, 2.9, w); hid(-6, -6.6, 10.4, 6.6, function (x, z) { return roof(z); }, w);
       hid(-11.5, 1.2, -6, 5.2, function (x, z) { return 2.9 + (roof(z) - 2.9) * clamp((x + 11.5) / 5.5, 0, 1); }, w);
       // Wände
@@ -997,22 +1018,51 @@ kbd{display:inline-block;min-width:16px;text-align:center;font:700 14px/1 var(--
       // Rampen aufs Dach: flach von links, Bretterrampen hinten und vorn, und der große Sprung vom Turm
       ramp('x', 1, -31.3, 13, -3, 3, 0, 2.9, 'tablas'); ramp('z', 1, -18.6, 12, -2, 7.5, 0, 3.27, 'tablas'); ramp('z', -1, 18.6, 12, 5.6, 10, 0, 3.27, 'tablas');
       box(-17, 46, -7, 52, 6, 'deck'); ramp('x', -1, 17, 24, 46, 52, 0, 6); ramp('z', 1, 29, 17, -16, -8, 0, 6, 'mega'); ramp('z', -1, 14.2, 4.8, -16, -8, 0, 2.7, 'kicker');
-      gaps.push({ id: 'techo', p: 1000, a: [-16.6, 8.6, -7.4, 14.6], b: [-18.3, -6.4, 10.4, 6.6], oneWay: true, y: 2.7 });
-      ledge(24, -8, 38, -7, 0.45, 'wood'); ledge(24, 2, 38, 3, 0.6, 'rock'); rail(26, 0.45, 12, 38, 0.45, 12, 'rail'); quarterDeck('x', 1, 50, -24, 24, 3, 1.7, 3); quarterDeck('x', -1, -52, -24, 24, 3, 1.7, 3); table(22, 20); table(28, 22); cone(36, 34, 2, 7, 1.4); pyramid(36, -32, 4, 3, 1.1, 3.6); ledge(-40, -34, -26, -33, 0.45); ledge(-20, -36, -8, -35, 0.6);
-      decor.push({ t: 'casa', x: 0, y: 0, z: 0, s: 1 }); [[14.5, -10.5, 1.3], [-23, 9, 1.1], [15, 11, 1.0], [-22.5, -9.5, 1.4]].forEach(function (t) { decor.push({ t: 'seco', x: t[0], y: 0, z: t[1], s: t[2] }); solid(t[0] - 0.2, t[1] - 0.2, t[0] + 0.2, t[1] + 0.2, 3).thin = 1; });
+      gaps.push({ id: 'techo', p: 1000, a: [-16.6, 8.6, -7.4, 14.6], b: [-18.3, -6.4, 10.4, 6.6], oneWay: true, y: 2.7 }); decor.push({ t: 'casa', x: 0, y: 0, z: 0, s: 1 });
     }
+    function casa() {
+      casaHof(); ledge(24, -8, 38, -7, 0.45, 'wood'); ledge(24, 2, 38, 3, 0.6, 'rock'); rail(26, 0.45, 12, 38, 0.45, 12, 'rail'); quarterDeck('x', 1, 50, -24, 24, 3, 1.7, 3); quarterDeck('x', -1, -52, -24, 24, 3, 1.7, 3); table(22, 20); table(28, 22); cone(36, 34, 2, 7, 1.4); pyramid(36, -32, 4, 3, 1.1, 3.6); ledge(-40, -34, -26, -33, 0.45); ledge(-20, -36, -8, -35, 0.6);
+      [[14.5, -10.5, 1.3], [-23, 9, 1.1], [15, 11, 1.0], [-22.5, -9.5, 1.4]].forEach(function (t) { decor.push({ t: 'seco', x: t[0], y: 0, z: t[1], s: t[2] }); solid(t[0] - 0.2, t[1] - 0.2, t[0] + 0.2, t[1] + 0.2, 3).thin = 1; });
+    }
+    // Verlassene Fabrikhalle: zwei Tore zum Durchfahren, Flachdach mit Loch, darunter eine eingestürzte Platte als Rampe
+    function naveHof() {
+      var H = 4.8, W = 4.5;
+      hid(-16.3, -9.3, 3.5, 9.3, H, 0.6); hid(8, -9.3, 16.3, 9.3, H, 0.6); hid(3.5, -9.3, 8, -7.2, H, 0.6); hid(3.5, -1.8, 8, 9.3, H, 0.6);
+      [[-16, -9, -15.7, 0.5], [-16, 7.5, -15.7, 9], [15.7, -9, 16, -7.5], [15.7, -1, 16, 0.5], [15.7, 7.5, 16, 9], [-16, -9, 16, -8.7], [-16, 8.7, -11, 9], [-6, 8.7, 16, 9]].forEach(function (q) { hid(q[0], q[1], q[2], q[3], W); });
+      // drinnen: Platte unter dem Loch, Quarterpipe an der Westwand, Rail in der Fahrspur, Werkbank, Paletten
+      ramp('x', -1, 12.2, 8.4, -7.2, -1.8, 0, 3.3, 'piedra'); quarterDeck('x', -1, -13.2, -8.6, -0.8, 2.2, 1.3, 0.4); rail(-8, 0.45, 4, 0, 0.45, 4, 'rail'); ledge(-4, 7.9, 12, 8.6, 0.5, 'wood'); ledge(-8, -6, -5, -4, 0.3, 'wood');
+      // Wege aufs Dach: Laderampe an der Nordwand, steile Rampe von hinten, Bretterrampe nach vorn hinunter
+      ramp('x', 1, -16, 25.5, -15, -9.3, 0, H, 'mega'); box(9.5, -15, 16, -9.3, H, 'deck'); ramp('z', 1, -33, 18, 9.5, 16, 0, H, 'mega'); ramp('z', -1, 27.3, 18, 9.5, 16, 0, H, 'tablas');
+      // auf dem Dach: Kanten, Oberlichter, Rail, Schornstein, Absprung vor dem Loch
+      rail(-16.2, H + 0.02, 9.3, 9.3, H + 0.02, 9.3, 'ledge').hide = 1; rail(-16.3, H + 0.02, -9.2, -16.3, H + 0.02, 9.2, 'ledge').hide = 1;
+      [[-12, -6, -7, -4], [-12, 2.5, -7, 4.5]].forEach(function (q) { hid(q[0], q[1], q[2], q[3], 5.25, 1.0); rail(q[0], 5.25, q[1], q[2], 5.25, q[1], 'ledge').hide = 1; rail(q[0], 5.25, q[3], q[2], 5.25, q[3], 'ledge').hide = 1; });
+      rail(-3, 5.25, 6, 6, 5.25, 6, 'rail'); hid(-15, -1.5, -13.6, -0.1, 6.4, 2.1); hid(1.1, -6.5, 3.3, -2.5, function (x) { return H + 0.55 * clamp((x - 1.1) / 2.2, 0, 1); }, 1.2);
+      gaps.push({ id: 'hoyo', p: 700, a: [0.5, -7.2, 3.7, -1.8], b: [7.8, -7.4, 14, -1.6], oneWay: true, y: 4.6 }); decor.push({ t: 'nave', x: 0, y: 0, z: 0, s: 1 });
+    }
+    function nave() {
+      naveHof(); quarterDeck('x', -1, -56, -26, 26, 3, 1.7, 3); quarterDeck('x', 1, 56, -26, 26, 3, 1.7, 3); ledge(-40, 4, -24, 5, 0.45); ledge(26, 3, 40, 4, 0.6, 'rock'); rail(-38, 0.45, -8, -26, 0.45, -8, 'rail'); pyramid(-34, -30, 4, 3, 1.1, 3.6); cone(-34, 30, 2, 7, 1.4); pyramid(38, 30, 3, 5, 1.2, 4); spine('x', 36, -34, -14, 3, 1.5); table(-14, 38); table(-6, 40); arcRail(-60, 40, 10, 0.45, 0, PI * 0.5, 12, 'rail');
+      [[-21, -13, 1.2], [21, 14, 1.0], [-20, 15, 1.3]].forEach(function (t) { decor.push({ t: 'seco', x: t[0], y: 0, z: t[1], s: t[2] }); solid(t[0] - 0.2, t[1] - 0.2, t[0] + 0.2, t[1] + 0.2, 3).thin = 1; });
+    }
+    Wild.ruin = function (u, x, z) { place(u.r, x, z, u.y, u.k === 'nave' ? naveHof : casaHof); };
     // big: [Anlage, Drehung, Spalte, Zeile, Breite, Höhe] in Feldern zu 57 m; fix: einzelne Felder mit fester Anlage
     var PK = [
-      { id: 'puerto', name: 'Parque del Puerto', i: 2, j: -2, look: 'hafen', big: [['hafen', 0, 0, 0, 3, 2], ['plaza', 2, 3, 4, 3, 2]], fix: { '2,4': 'tunel' }, fav: ['calle', 'bowl', 'piscina', 'mega', 'escaleras', 'railes', 'ondas', 'halfpipe'] },
-      { id: 'volcan', name: 'Parque Volcán', i: -6, j: -3, look: 'krater', big: [['krater', 0, 0, 0, 3, 2], ['krater', 2, 3, 4, 3, 2]], fix: { '2,4': 'tunel' }, fav: ['crater', 'serpiente', 'vert', 'ondas', 'bowl', 'spine', 'doble', 'calle'] },
-      { id: 'central', name: 'Parque Central', i: -2, j: 3, look: 'plaza', big: [['plaza', 2, 0, 0, 3, 2], ['hafen', 2, 3, 4, 3, 2]], fav: ['jardin', 'bordes', 'escaleras', 'jardin', 'bowl', 'doble', 'railes', 'calle'] },
-      { id: 'monte', name: 'Parque Monte', i: 5, j: 4, look: 'plaza', big: [[monte, 2, 0, 0, 3, 2], ['krater', 0, 3, 4, 3, 2]], fix: { '2,4': 'tunel' }, fav: ['mega', 'serpiente', 'jardin', 'crater', 'ondas', 'halfpipe', 'spine', 'doble'] },
-      { id: 'estadio', name: 'Parque Estadio', i: -3, j: -8, look: 'hafen', big: [[estadio, 2, 0, 0, 3, 2], ['plaza', 0, 3, 4, 3, 2]], fix: { '2,4': 'tunel' }, fav: ['vert', 'halfpipe', 'spine', 'bowl', 'mega', 'piscina', 'doble', 'escaleras'] },
+      { id: 'puerto', name: 'Parque del Puerto', i: 2, j: -2, look: 'hafen', big: [['hafen', 0, 0, 0, 3, 2], ['plaza', 2, 3, 4, 3, 2], [nave, 0, 3, 0, 3, 2]], fix: { '2,4': 'tunel' }, fav: ['calle', 'bowl', 'piscina', 'mega', 'escaleras', 'railes', 'ondas', 'halfpipe'] },
+      { id: 'volcan', name: 'Parque Volcán', i: -6, j: -3, look: 'krater', big: [['krater', 0, 0, 0, 3, 2], ['krater', 2, 3, 4, 3, 2], [casa, 2, 3, 0, 3, 2]], fix: { '2,4': 'tunel' }, fav: ['crater', 'serpiente', 'vert', 'ondas', 'bowl', 'spine', 'doble', 'calle'] },
+      { id: 'central', name: 'Parque Central', i: -2, j: 3, look: 'plaza', big: [['plaza', 2, 0, 0, 3, 2], ['hafen', 2, 3, 4, 3, 2], [casa, 0, 0, 2, 3, 2]], fav: ['jardin', 'bordes', 'escaleras', 'jardin', 'bowl', 'doble', 'railes', 'calle'] },
+      { id: 'monte', name: 'Parque Monte', i: 5, j: 4, look: 'plaza', big: [[monte, 2, 0, 0, 3, 2], ['krater', 0, 3, 4, 3, 2], [nave, 2, 3, 0, 3, 2]], fix: { '2,4': 'tunel' }, fav: ['mega', 'serpiente', 'jardin', 'crater', 'ondas', 'halfpipe', 'spine', 'doble'] },
+      { id: 'estadio', name: 'Parque Estadio', i: -3, j: -8, look: 'hafen', big: [[estadio, 2, 0, 0, 3, 2], ['plaza', 0, 3, 4, 3, 2], [casa, 0, 3, 0, 3, 2]], fix: { '2,4': 'tunel' }, fav: ['vert', 'halfpipe', 'spine', 'bowl', 'mega', 'piscina', 'doble', 'escaleras'] },
       { id: 'gigante', name: 'Parque Gigante', i: -8, j: 4, s: 5, look: 'mix', big: [['hafen', 0, 0, 0, 3, 2], [estadio, 0, 3, 0, 3, 2], ['krater', 0, 6, 0, 3, 2], [monte, 0, 0, 2, 2, 2], [tunelG, 0, 2, 3, 2, 1], [salto(false), 0, 4, 2, 3, 2], [volcancito, 0, 7, 2, 2, 2], ['plaza', 0, 0, 7, 3, 2], [casa, 0, 3, 7, 3, 2], ['hafen', 2, 6, 7, 3, 2]], fix: { '4,5': 'tunel', '7,5': 'tunel' }, fav: null },
-      { id: 'fuego', name: 'Parque del Fuego', i: 14, j: 1, look: 'krater', wild: 1, big: [[salto(true), 0, 0, 0, 3, 2], ['krater', 0, 3, 0, 3, 2], [tunelG, 0, 0, 2, 2, 1], [altar, 0, 2, 2, 2, 2], [volcancito, 0, 0, 4, 2, 2]], fix: { '4,2': 'tunel', '5,2': 'bordes', '4,3': 'halfpipe', '5,3': 'doble', '0,3': 'serpiente', '1,3': 'crater' }, fav: ['railes', 'spine', 'vert', 'escaleras', 'bowl', 'ondas', 'calle', 'bordes'] }
+      { id: 'fuego', name: 'Parque del Fuego', i: 14, j: 1, look: 'krater', wild: 1, big: [[salto(true), 0, 0, 0, 3, 2], ['krater', 0, 3, 0, 3, 2], [tunelG, 0, 0, 2, 2, 1], [altar, 0, 2, 2, 2, 2], [volcancito, 0, 0, 4, 2, 2], [casa, 0, 3, 4, 3, 2]], fix: { '4,2': 'tunel', '5,2': 'bordes', '4,3': 'halfpipe', '5,3': 'doble', '0,3': 'serpiente', '1,3': 'crater' }, fav: ['railes', 'spine', 'vert', 'escaleras', 'bowl', 'ondas', 'calle', 'bordes'] }
     ];
     var pkMap = {};
     PK.forEach(function (p, n) { p.n = n; p.s = p.s || 3; for (var a = 0; a < p.s; a++) for (var b = 0; b < p.s; b++) pkMap[(p.i + a) + ',' + (p.j + b)] = p; });
+    // Alle verlassenen Häuser, in den Parks und im Umland: für Bild, Karte und Kamera. v: Anstrich
+    var RUINS = [];
+    PK.forEach(function (p) { p.big.forEach(function (g) { var k = g[0] === casa ? 'casa' : g[0] === nave ? 'nave' : ''; if (k) RUINS.push({ k: k, x: p.i * P + 37.5 + (g[2] + (g[4] - 1) / 2) * 57, z: p.j * P + 37.5 + (g[3] + (g[5] - 1) / 2) * 57, y: KERB, r: g[1], park: p }); }); });
+    Array.prototype.push.apply(RUINS, Wild.RUINS); RUINS.forEach(function (u, n) { u.n = n; u.v = u.park && u.park.wild ? 2 : u.park && u.park.s === 5 ? 0 : (n + (u.k === 'nave' ? 1 : 0)) % 3; });
+    function ruinAt(x, z, m) {      // in welchem Haus liegt der Punkt? a, b: Lage im Grundriss; m: Rand
+      m = m || 0; for (var n = 0; n < RUINS.length; n++) { var u = RUINS[n], dx = x - u.x, dz = z - u.z; if (dx > 40 || dx < -40 || dz > 40 || dz < -40) continue; var c = [1, 0, -1, 0][u.r], s = [0, 1, 0, -1][u.r], a = c * dx - s * dz, b = s * dx + c * dz, F = FOOT[u.k]; if (a > F[0] - m && a < F[2] + m && b > F[1] - m && b < F[3] + m) return { u: u, a: a, b: b }; } return null;
+    }
     function parkAt(i, j) { return i > 40 || i < -40 || j > 40 || j < -40 ? null : pkMap[i + ',' + j] || null; }
 
     function buildPark(pk, c) {
@@ -1271,7 +1321,7 @@ kbd{display:inline-block;min-width:16px;text-align:center;font:700 14px/1 var(--
     }
     return {
       P: P, NB: NB, HALF: HALF, RW: RW, KERB: KERB, LA: LA, LB: LB, DEP: DEP, GF: GF, FH: FH, LOTS: LOTS, CAR: CAR, CCOL: CCOL, PK: PK, hash: hash, desc: desc, cell: cell, kindOf: kindOf, parkAt: parkAt,
-      CASA: CASA, H: Hc, near: near, enter: enter, lotAt: lotAt, lotPoint: lotPoint, interior: interior, number: number, fromNumber: fromNumber, inWorld: inWorld, total: NB * NB * LOTS
+      FOOT: FOOT, RUINS: RUINS, ruinAt: ruinAt, H: Hc, near: near, enter: enter, lotAt: lotAt, lotPoint: lotPoint, interior: interior, number: number, fromNumber: fromNumber, inWorld: inWorld, total: NB * NB * LOTS
     };
   })();
   PARKS.ciudad = { bx: City.HALF * City.P, bz: City.HALF * City.P, spawn: [60, 104.6, PI], build: function () {} };
@@ -2550,7 +2600,7 @@ kbd{display:inline-block;min-width:16px;text-align:center;font:700 14px/1 var(--
   // Materialien aus Dateien, siehe tools/tex.py; roh: ohne Farbkorrektur (Normalen)
   var upQ = [];
   W.pump = function () { if (upQ.length && W.rdr) { var t = upQ.shift(); if (W.rdr.initTexture) W.rdr.initTexture(t); } };      // Bilder einzeln auf die Grafikkarte legen
-  var FT = {}, AVG = {'cesped': '#52622d', 'corteza': '#63533d', 'dosel': '#273a15', 'hormigon': '#dcd9d0', 'klinker': '#96715c', 'lava': '#48403e', 'pared': '#ae9880', 'roca': '#958879', 'selva': '#514522', 'suelos': '#a7a18c', 'tablas': '#7b6b58', 'tejas': '#875232', 'tierra': '#9f7d5b'};      // Durchschnittsfarbe, bis das Bild da ist
+  var FT = {}, AVG = {'cesped': '#52622d', 'corteza': '#63533d', 'dosel': '#273a15', 'hormigon': '#dcd9d0', 'klinker': '#96715c', 'ladrillo': '#a36650', 'lava': '#48403e', 'pared': '#ae9880', 'roca': '#958879', 'selva': '#514522', 'suelos': '#a7a18c', 'tablas': '#7b6b58', 'tejas': '#875232', 'tierra': '#9f7d5b'};      // Durchschnittsfarbe, bis das Bild da ist
   function file(name, raw) { if (FT[name]) return FT[name]; var t = new THREE.TextureLoader().load('tex/' + name + '.webp', function (q) { upQ.push(q); }, undefined, function () { if (window.console) console.warn('Bild fehlt', name); }); if (!raw) t.encoding = THREE.sRGBEncoding; var ph = canvas(4, 4), px = ph.getContext('2d'); if (raw || AVG[name]) { px.fillStyle = raw ? '#8080ff' : AVG[name]; px.fillRect(0, 0, 4, 4); } t.image = ph; t.needsUpdate = true; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = maxAniso; return (FT[name] = t); }
   // Hausfassade mit Fenstern, Fensterläden und Balkonen
   function facade(wall, shutter, night) {
@@ -2665,7 +2715,7 @@ kbd{display:inline-block;min-width:16px;text-align:center;font:700 14px/1 var(--
         var n = Math.max(1, Math.round(r.len / 1.8));
         for (var i = 0; i <= n; i++) {
           var f = lerp(0.04, 0.96, i / n), px = lerp(r.ax, r.bx, f), py = lerp(r.ay, r.by, f) - 0.05, pz = lerp(r.az, r.bz, f);
-          tube(aR, px, C.H(px + ox, pz + oz), pz, px, py, pz, 0.032, 6);
+          tube(aR, px, C.top ? C.top(px + ox, pz + oz, py) : C.H(px + ox, pz + oz), pz, px, py, pz, 0.032, 6);
         }
       } else if (r.kind === 'coping') tube(aC, r.ax, r.ay - 0.035, r.az, r.bx, r.by - 0.035, r.bz, 0.06, 8);
       else tube(aE, r.ax, r.ay - 0.025, r.az, r.bx, r.by - 0.025, r.bz, 0.045, 4);
@@ -3233,7 +3283,8 @@ kbd{display:inline-block;min-width:16px;text-align:center;font:700 14px/1 var(--
   // ------------------------------------------------------------ Gelände
   var cells = {}, queue = [], mats = {}, farU = { p: { value: new V3() }, r: { value: 690 } }, RV = 7, DIV = [80, 24, 12], pc = [0, 0];
   function attr(b, x, z, h) { return b === 'selva' ? [z - W.roadS(x), near1(x, z), x - W.river(z), W.rim(x)] : [roadV(x, z), h, 0, W.rim(x)]; }
-  function near1(x, z) { var k = Math.max(0, Math.round((-1075 - x) / 300)), d = x - W.trail(k, z), e = x - W.trail(k + 1, z), f = k ? x - W.trail(k - 1, z) : 1e9; return Math.abs(d) < Math.abs(e) ? (Math.abs(d) < Math.abs(f) ? d : f) : Math.abs(e) < Math.abs(f) ? e : f; }
+  function near1(x, z) { var y = W.yard(x, z), q = near0(x, z); return y < 6 && Math.max(0, y) < Math.abs(q) ? Math.max(0, y) : q; }      // Pfad oder Hof
+  function near0(x, z) { var k = Math.max(0, Math.round((-1075 - x) / 300)), d = x - W.trail(k, z), e = x - W.trail(k + 1, z), f = k ? x - W.trail(k - 1, z) : 1e9; return Math.abs(d) < Math.abs(e) ? (Math.abs(d) < Math.abs(f) ? d : f) : Math.abs(e) < Math.abs(f) ? e : f; }
   function roadV(x, z) { var F = W.FIREBOX, d = 99, q; if (x < F[2] + 24) d = Math.abs(z - W.RZ) + Math.max(0, x - F[2] - 14); if (x > F[2] - 2 && x < 2118) { q = Math.abs(z - 300) + Math.max(0, x - 2106); if (q < d) d = q; } q = Math.hypot(x - B.x, z - B.z) < W.SP.r0 + 14 ? W.spiral(x, z) : null; if (q && q[0] < d) d = q[0]; return Math.min(d, 99); }
   function build(i, j, l) {
     var b = W.biome(i), n = DIV[l], st = P / n, x0 = i * P, z0 = j * P, H = new Float32Array((n + 3) * (n + 3)), a, c, q = 0; for (c = -1; c <= n + 1; c++) for (a = -1; a <= n + 1; a++) H[q++] = W.T(clamp(x0 + a * st, x0 < 0 ? -1e9 : W.XE + 0.001, x0 < 0 ? W.XW - 0.001 : 1e9), z0 + c * st);
@@ -3247,7 +3298,7 @@ kbd{display:inline-block;min-width:16px;text-align:center;font:700 14px/1 var(--
     g.position.set(x0 - O.x, 0, z0 - O.z); root.add(g); return { g: g, l: l, i: i, j: j };
   }
   function canopy(x0, z0) {      // Blätterdach für die Ferne, am Waldrand bis zum Boden
-    var n = 12, st = P / n, p = [], u = [], ix = [], a, c; function top(x, z) { var r = W.rim(x), h = W.T(x, z), k = sst(9, 15, r) * (1 - 0.95 * sst(9, 6, Math.abs(z - W.roadS(x)))) * (1 - 0.95 * sst(11, 7, Math.abs(x - W.river(z)))); return h + (8.5 + 7 * W.noise(x / 17, z / 17, 995) + 4 * W.noise(x / 6.3, z / 6.3, 996)) * k - (1 - k) * 2; }
+    var n = 12, st = P / n, p = [], u = [], ix = [], a, c; function top(x, z) { var r = W.rim(x), h = W.T(x, z), k = sst(9, 15, r) * (1 - 0.95 * sst(9, 6, Math.abs(z - W.roadS(x)))) * (1 - 0.95 * sst(11, 7, Math.abs(x - W.river(z)))) * (1 - sst(6, -2, W.yard(x, z))); return h + (8.5 + 7 * W.noise(x / 17, z / 17, 995) + 4 * W.noise(x / 6.3, z / 6.3, 996)) * k - (1 - k) * 2; }
     for (c = 0; c <= n; c++) for (a = 0; a <= n; a++) { p.push(a * st, top(x0 + a * st, z0 + c * st), c * st); u.push(a * st / 15, c * st / 15); if (a < n && c < n) { var e = c * (n + 1) + a; ix.push(e, e + n + 1, e + 1, e + 1, e + n + 1, e + n + 2); } }
     var g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.setIndex(ix); g.computeVertexNormals(); return new THREE.Mesh(g, mats.dosel);
   }
@@ -3300,17 +3351,17 @@ kbd{display:inline-block;min-width:16px;text-align:center;font:700 14px/1 var(--
       s = 1.75; rr = 32; a = Math.floor(px / s); b = Math.floor(pz / s); var n = Math.ceil(rr / s);
       for (i = -n; i <= n; i++) for (j = -n; j <= n; j++) {
         x = (a + i + hash(a + i, b + j, 41) * 0.95) * s; z = (b + j + hash(a + i, b + j, 42) * 0.95) * s; d2 = (x - px) * (x - px) + (z - pz) * (z - pz); if (d2 > rr * rr || W.biomeX(x) !== 'selva' || W.rim(x) < 9) continue;
-        var rd = Math.abs(z - W.roadS(x)), rv = Math.abs(x - W.river(z)), tr = W.trailD(x, z); if (rd < 5.6 || rv < 6.4 || tr < 1.9 || Math.hypot(x - W.TEMPLE.x, z - W.TEMPLE.z) < W.TEMPLE.r - 3) continue;
+        var rd = Math.abs(z - W.roadS(x)), rv = Math.abs(x - W.river(z)), tr = W.trailD(x, z); if (rd < 5.6 || rv < 6.4 || tr < 1.9 || W.yard(x, z) < 0.4 || Math.hypot(x - W.TEMPLE.x, z - W.TEMPLE.z) < W.TEMPLE.r - 3) continue;
         h = hash(a + i, b + j, 43); k = hash(a + i, b + j, 44); var y = W.T(x, z), sc = (0.6 + k * 0.7) * (1 - 0.25 * sst(rr * 0.8, rr, Math.sqrt(d2))), gg = 0.75 + hash(a + i, b + j, 45) * 0.4, co = [gg, gg, gg * 0.9], X1 = x - O.x, Z1 = z - O.z, lo = rd < 8 || tr < 3 ? 0.6 : 1;
         if (h < 0.36) pools.fern.add(X1, y, Z1, k * 9, sc * lo, sc * lo, sc * lo, co); else if (h < 0.43) pools.banana.add(X1, y, Z1, k * 9, sc * lo, sc * lo, sc * lo, co); else if (h < 0.60) pools.mons.add(X1, y, Z1, k * 9, sc * lo * 0.9, sc * lo * 0.9, sc * lo * 0.9, co); else if (h < 0.92) pools.gras.add(X1, y, Z1, k * 9, sc * 1.1, sc * 1.05, sc * 1.1, co); else if (h < 0.95) pools.brom.add(X1, y, Z1, k * 9, sc * 0.8, sc * 0.8, sc * 0.8);
       }
       s = 6; rr = 46; a = Math.floor(px / s); b = Math.floor(pz / s); n = Math.ceil(rr / s);
-      for (i = -n; i <= n; i++) for (j = -n; j <= n; j++) { if (hash(a + i, b + j, 51) > 0.62) continue; x = (a + i + hash(a + i, b + j, 52)) * s; z = (b + j + hash(a + i, b + j, 53)) * s; if ((x - px) * (x - px) + (z - pz) * (z - pz) > rr * rr || W.biomeX(x) !== 'selva' || W.rim(x) < 14 || Math.abs(x - W.river(z)) < 8) continue; k = hash(a + i, b + j, 54); y = W.T(x, z); rd = Math.abs(z - W.roadS(x)); var Ln = 2.5 + k * 4.5, tp = y + (rd < 6.5 ? 9.5 : 7.5) + k * 3; if (tp - Ln < y + (rd < 5.5 ? 4.6 : 1.6)) Ln = tp - y - (rd < 5.5 ? 4.6 : 1.6); if (Ln > 1) pools.liana.add(x - O.x, tp, z - O.z, k * 20, Ln * 1.1, Ln, Ln * 1.1, [0.8 + k * 0.3, 0.9 + k * 0.2, 0.75]); }
+      for (i = -n; i <= n; i++) for (j = -n; j <= n; j++) { if (hash(a + i, b + j, 51) > 0.62) continue; x = (a + i + hash(a + i, b + j, 52)) * s; z = (b + j + hash(a + i, b + j, 53)) * s; if ((x - px) * (x - px) + (z - pz) * (z - pz) > rr * rr || W.biomeX(x) !== 'selva' || W.rim(x) < 14 || Math.abs(x - W.river(z)) < 8 || W.yard(x, z) < 1) continue; k = hash(a + i, b + j, 54); y = W.T(x, z); rd = Math.abs(z - W.roadS(x)); var Ln = 2.5 + k * 4.5, tp = y + (rd < 6.5 ? 9.5 : 7.5) + k * 3; if (tp - Ln < y + (rd < 5.5 ? 4.6 : 1.6)) Ln = tp - y - (rd < 5.5 ? 4.6 : 1.6); if (Ln > 1) pools.liana.add(x - O.x, tp, z - O.z, k * 20, Ln * 1.1, Ln, Ln * 1.1, [0.8 + k * 0.3, 0.9 + k * 0.2, 0.75]); }
     }
     if (bx === 'volcan' || W.biomeX(px + 60) === 'volcan') {
       s = 3.1; rr = 58; a = Math.floor(px / s); b = Math.floor(pz / s); n = Math.ceil(rr / s); var F = W.FIREBOX;
       for (i = -n; i <= n; i++) for (j = -n; j <= n; j++) {
-        x = (a + i + hash(a + i, b + j, 61)) * s; z = (b + j + hash(a + i, b + j, 62)) * s; d2 = Math.sqrt((x - px) * (x - px) + (z - pz) * (z - pz)); if (d2 > rr || W.biomeX(x) !== 'volcan' || W.rim(x) < 8.4 || (x > F[0] - 1 && x < F[2] + 1 && z > F[1] - 1 && z < F[3] + 1) || roadV(x, z) < 5.3) continue;
+        x = (a + i + hash(a + i, b + j, 61)) * s; z = (b + j + hash(a + i, b + j, 62)) * s; d2 = Math.sqrt((x - px) * (x - px) + (z - pz) * (z - pz)); if (d2 > rr || W.biomeX(x) !== 'volcan' || W.rim(x) < 8.4 || (x > F[0] - 1 && x < F[2] + 1 && z > F[1] - 1 && z < F[3] + 1) || roadV(x, z) < 5.3 || W.yard(x, z) < 0) continue;
         h = hash(a + i, b + j, 63); k = hash(a + i, b + j, 64); y = W.T(x, z); X1 = x - O.x; Z1 = z - O.z;
         if (h < 0.42 && d2 < 34) { c0 = ROCKC[y > 26 ? 3 : Math.floor(k * 3)]; sc = 0.05 + k * k * 0.16; pools.kies.add(X1, y, Z1, k * 9, sc, sc * 0.7, sc, c0); } else if (h > 0.62 && h < 0.92 && y < 60) pools.heu.add(X1, y, Z1, k * 9, 0.6 + k * 0.7, 0.55 + k * 0.6, 0.6 + k * 0.7, [0.9 + k * 0.2, 0.88 + k * 0.16, 0.8]); else if (h >= 0.92 && y < 40) pools.seco.add(X1, y, Z1, k * 9, 0.6 + k * 0.9, 0.6 + k * 0.8, 0.6 + k * 0.9);
       }
@@ -3405,14 +3456,14 @@ kbd{display:inline-block;min-width:16px;text-align:center;font:700 14px/1 var(--
 
   function mat(map, nrm, o) { var m = new THREE.MeshStandardMaterial({ map: X[map], vertexColors: true, roughness: 0.9, envMapIntensity: 0.5 }); if (nrm) m.normalMap = X[nrm]; for (var k in o) m[k] = o[k]; return m; }
   function materials() {
-    ['hormigon', 'klinker', 'cesped', 'pared', 'tejas', 'tablas', 'tierra'].forEach(function (n) { X[n] = K.file(n); X[n + '_n'] = K.file(n + '_n', 1); }); X.graffiti = K.file('graffiti'); X.suelos = K.file('suelos'); X.graffiti.wrapS = X.graffiti.wrapT = THREE.ClampToEdgeWrapping;
+    ['hormigon', 'klinker', 'ladrillo', 'cesped', 'pared', 'tejas', 'tablas', 'tierra'].forEach(function (n) { X[n] = K.file(n); X[n + '_n'] = K.file(n + '_n', 1); }); X.graffiti = K.file('graffiti'); X.suelos = K.file('suelos'); X.graffiti.wrapS = X.graffiti.wrapT = THREE.ClampToEdgeWrapping;
     var po = { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -7 };
     M.suelo = mat('hormigon', 'hormigon_n', { roughness: 0.62, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -7 }); M.klinker = mat('klinker', 'klinker_n', po); M.cesped = mat('cesped', 'cesped_n', po); M.cesped.normalScale.set(1.3, 1.3);
     // Dehnfugen: alle vier Meter eine feine dunkle Linie, in der Ferne ausgeblendet
     M.suelo.extensions = { derivatives: true }; M.suelo.onBeforeCompile = function (s) { s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\nvec2 jw = fwidth(vUv) * 1.2 + .0016, jd = abs(fract(vUv + .5) - .5); float jl = max(1. - smoothstep(jw.x * .5, jw.x, jd.x), 1. - smoothstep(jw.y * .5, jw.y, jd.y)); diffuseColor.rgb *= 1. - .62 * jl * clamp(.012 / max(jw.x, jw.y), 0., 1.);'); };
     M.tierra = mat('tierra', 'tierra_n', { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -7 }); M.tierra.normalScale.set(1.2, 1.2);
     M.mural = mat('suelos', null, { roughness: 0.55, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -7 }); M.mural.onBeforeCompile = function (s) { s.uniforms.uDt = { value: X.hormigon }; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uDt;').replace('#include <color_fragment>', '#include <color_fragment>\nvec3 dt = texture2D(uDt, vUv * 25.).rgb; diffuseColor.rgb *= .24 + .58 * dt * dt;'); };
-    M.beton = mat('hormigon', 'hormigon_n', {}); M.pared = mat('pared', 'pared_n', {}); M.tejas = mat('tejas', 'tejas_n', {}); M.tejas.normalScale.set(1.4, 1.4); M.tablas = mat('tablas', 'tablas_n', {});
+    M.beton = mat('hormigon', 'hormigon_n', {}); M.ladrillo = mat('ladrillo', 'ladrillo_n', {}); M.vidrio = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.12, metalness: 0.2, transparent: true, opacity: 0.42, envMapIntensity: 1.2, depthWrite: false, side: THREE.DoubleSide }); M.pared = mat('pared', 'pared_n', {}); M.tejas = mat('tejas', 'tejas_n', {}); M.tejas.normalScale.set(1.4, 1.4); M.tablas = mat('tablas', 'tablas_n', {});
     M.liso = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, envMapIntensity: 0.5 }); M.metal = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.4, metalness: 0.8, envMapIntensity: 0.9 }); M.negro = new THREE.MeshBasicMaterial({ color: 0x030303 });
     M.graf = new THREE.MeshStandardMaterial({ map: X.graffiti, transparent: true, depthWrite: false, roughness: 0.6, envMapIntensity: 0.4, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -10 });
     M.tubo = mat('hormigon', 'hormigon_n', { side: THREE.DoubleSide, roughness: 0.6 }); M.tuboF = mat('suelos', null, { roughness: 0.6 }); M.led = new THREE.MeshBasicMaterial({ color: 0xffffff }); M.hojas = Wd.leafMat({ sway: 0, glow: 0.08 });
@@ -3427,12 +3478,12 @@ kbd{display:inline-block;min-width:16px;text-align:center;font:700 14px/1 var(--
       var x0 = s[0] - s[2] / 2, x1 = s[0] + s[2] / 2, z0 = s[1] - s[3] / 2, z1 = s[1] + s[3] / 2, k = s[4] % 7, e = 0.35;
       [[x0 - e, z0 - e, x1 + e, z0], [x0 - e, z1, x1 + e, z1 + e], [x0 - e, z0, x0, z1], [x1, z0, x1 + e, z1]].forEach(function (r) { b.quad('suelo', [[r[0], y, r[3]], [r[2], y, r[3]], [r[2], y, r[1]], [r[0], y, r[1]]], up, [[r[0] / 4, -r[3] / 4], [r[2] / 4, -r[3] / 4], [r[2] / 4, -r[1] / 4], [r[0] / 4, -r[1] / 4]], dark ? [0.03, 0.028, 0.03] : [0.30, 0.29, 0.28]); });
       // unter einer Röhre bleibt ein Streifen frei, sonst schaut der Boden in den Tunnel
-      var rs = [[x0, z0, x1, z1]], holes = c.pipes.map(function (p) { var h = 0.75, a = p.a0 - p.fl, e = p.a1 + p.fl; return p.ax === 'x' ? [a - c.x, p.c - h - c.z, e - c.x, p.c + h - c.z] : [p.c - h - c.x, a - c.z, p.c + h - c.x, e - c.z]; }); c.decor.forEach(function (d) { if (d.t === 'casa') holes.push([d.x - 17.9, d.z - 5.9, d.x + 9.9, d.z + 5.9]); });
+      var rs = [[x0, z0, x1, z1]], holes = c.pipes.map(function (p) { var h = 0.75, a = p.a0 - p.fl, e = p.a1 + p.fl; return p.ax === 'x' ? [a - c.x, p.c - h - c.z, e - c.x, p.c + h - c.z] : [p.c - h - c.x, a - c.z, p.c + h - c.x, e - c.z]; }); c.decor.forEach(function (d) { var F = C.city.FOOT[d.t]; if (!F) return; var w = d.r === 2 ? [-F[2], -F[3], -F[0], -F[1]] : F; holes.push([d.x + w[0] + 0.1, d.z + w[1] + 0.1, d.x + w[2] - 0.1, d.z + w[3] - 0.1]); });
       holes.forEach(function (H) { var o = []; rs.forEach(function (r) { var u0 = Math.max(r[0], H[0]), v0 = Math.max(r[1], H[1]), u1 = Math.min(r[2], H[2]), v1 = Math.min(r[3], H[3]); if (u0 >= u1 || v0 >= v1) { o.push(r); return; } [[r[0], r[1], u0, r[3]], [u1, r[1], r[2], r[3]], [u0, r[1], u1, v0], [u0, v1, u1, r[3]]].forEach(function (t) { if (t[2] - t[0] > 0.01 && t[3] - t[1] > 0.01) o.push(t); }); }); rs = o; });
       function put(m, uv, col) { rs.forEach(function (r) { var Q = [[r[0], y, r[3]], [r[2], y, r[3]], [r[2], y, r[1]], [r[0], y, r[1]]]; b.quad(m, Q, up, Q.map(uv), col); }); }
       function flat(m, u, col) { put(m, function (v) { return [v[0] / u, -v[2] / u]; }, col); }
-      var home = c.decor.some(function (d) { return d.t === 'casa' && d.x > x0 && d.x < x1 && d.z > z0 && d.z < z1; });
-      if (home) flat('tierra', 5, [0.62, 0.66, 0.6]); else if (dark) flat('suelo', 4, [[0.12, 0.105, 0.105], [0.17, 0.135, 0.12], [0.085, 0.08, 0.09]][k % 3]);
+      var home = c.decor.some(function (d) { return (d.t === 'casa' || d.t === 'nave') && d.x > x0 && d.x < x1 && d.z > z0 && d.z < z1; });
+      if (home) flat('tierra', 5, dark ? [0.2, 0.15, 0.13] : [0.62, 0.66, 0.6]); else if (dark) flat('suelo', 4, [[0.12, 0.105, 0.105], [0.17, 0.135, 0.12], [0.085, 0.08, 0.09]][k % 3]);
       else if (!s[5] && k < 4) { var a = (k % 2) * 0.5, d = 0.5 - (k >> 1) * 0.5, m = 0.004; put('mural', function (v) { return [a + m + (0.5 - 2 * m) * (v[0] - x0) / (x1 - x0), d + m + (0.5 - 2 * m) * (z1 - v[2]) / (z1 - z0)]; }); }
       else if (!s[5] && k === 4) flat('klinker', 2.4); else flat('suelo', 4, CALM[(k + n) % 3]);
     });
@@ -3465,8 +3516,10 @@ kbd{display:inline-block;min-width:16px;text-align:center;font:700 14px/1 var(--
   }
 
   // ------------------------------------------------------------ Verlassenes Haus
-  function house() {
-    var g = new THREE.Group(), b = new Bag(), r = K.seeded(12), T = 0.25, W1 = [1, 1, 1], WD = [0.95, 0.9, 0.84], i, e; function roof(z) { return 5.5 - 2.2 * Math.abs(z) / 6.5; }
+  // v: Anstrich (0 verwittert hell, 1 blaugrün mit dunklem Dach, 2 verrußt), dry: ohne Efeu, mit dürrem Gras
+  var WT = [[1, 1, 1], [0.60, 0.80, 0.82], [0.36, 0.31, 0.29]], RT = [[1, 1, 1], [0.50, 0.46, 0.48], [0.34, 0.27, 0.25]], WO = [[0.95, 0.9, 0.84], [0.85, 0.86, 0.84], [0.46, 0.41, 0.37]];
+  function house(v, dry) {
+    var g = new THREE.Group(), b = new Bag(), r = K.seeded(12 + v), T = 0.25, W1 = WT[v], WD = WO[v], i, e; function roof(z) { return 5.5 - 2.2 * Math.abs(z) / 6.5; }
     function wall(x0, z0, x1, z1, y0, y1) { b.box('pared', x0, y0, z0, x1, y1, z1, 3.6, W1); }
     // Flachdachteil mit Garage
     wall(-18, -6, -18 + T, 6, 0, 2.72); wall(-18 + T, -6, -6, -6 + T, 0, 2.72); wall(-18 + T, 6 - T, -15, 6, 0, 2.72); wall(-10, 6 - T, -6, 6, 0, 2.72); wall(-15, 6 - T, -10, 6, 2.5, 2.72);
@@ -3479,7 +3532,7 @@ kbd{display:inline-block;min-width:16px;text-align:center;font:700 14px/1 var(--
     gable(10 - T, 10, 0); gable(-6.15, -5.9, 0, true);
     // Satteldach: zwei Schrägen mit Ziegeln, Flicken aus Brettern, First, Rinnen
     [-1, 1].forEach(function (s) { var za = 0, zb = s * 6.6, ya = 5.5, yb = roof(6.6), n = [0, 0.947, s * 0.32]; function sl(x0, z0, x1, z1, up, m, u, c) { var P4 = [[x0, roof(z1) + up, z1 * s], [x1, roof(z1) + up, z1 * s], [x1, roof(z0) + up, z0 * s], [x0, roof(z0) + up, z0 * s]]; if (s < 0) P4 = [P4[1], P4[0], P4[3], P4[2]]; b.quad(m, P4, n, P4.map(function (v) { return [v[0] / u, -Math.abs(v[2]) * 1.056 / u]; }), c); }
-      sl(-6, 0, 10.4, 6.6, 0, 'tejas', 3.4, W1); var P4 = [[-6, ya - 0.18, 0], [10.4, ya - 0.18, 0], [10.4, yb - 0.18, zb], [-6, yb - 0.18, zb]]; if (s < 0) P4.reverse(); b.quad('tablas', P4, [0, -0.947, -s * 0.32], P4.map(function (v) { return [v[0] / 1.6, v[2] / 1.6]; }), [0.4, 0.36, 0.32]);
+      sl(-6, 0, 10.4, 6.6, 0, 'tejas', 3.4, RT[v]); var P4 = [[-6, ya - 0.18, 0], [10.4, ya - 0.18, 0], [10.4, yb - 0.18, zb], [-6, yb - 0.18, zb]]; if (s < 0) P4.reverse(); b.quad('tablas', P4, [0, -0.947, -s * 0.32], P4.map(function (v) { return [v[0] / 1.6, v[2] / 1.6]; }), [0.4, 0.36, 0.32]);
       [[-3.2, 1.2, -1.1, 3.1], [7.6, 3.4, 9.2, 5.6], [1.2, 0.6, 2.6, 1.9]].forEach(function (q, k) { if (s > 0 || k < 2) { var w = s > 0 ? 0 : 3.1; for (var t = 0; t < 4; t++) sl(q[0] + w + (t % 2) * 0.12, lerp(q[1], q[3], t / 4), q[2] + w + (t % 3) * 0.1, lerp(q[1], q[3], t / 4 + 0.22), 0.022 + t * 0.002, 'tablas', 1.5, WD); } });
       b.box('metal', -6, yb - 0.12, zb - (s > 0 ? 0 : 0.14), 10.4, yb - 0.02, zb + (s > 0 ? 0.14 : 0), 1, L3(0x7d8486)); b.box('metal', 10.2, 0, s * 6.5 - 0.05, 10.3, yb - 0.1, s * 6.5 + 0.05, 1, L3(0x6d7274)); });
     var rc = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 16.4, 10, 1, false, 0, PI), M.tejas); rc.rotation.set(0, 0, PI / 2); rc.rotation.order = 'YXZ'; rc.position.set(2.2, 5.42, 0); rc.geometry.setAttribute('color', new THREE.Float32BufferAttribute(new Array(rc.geometry.attributes.position.count * 3).fill(0.85), 3)); rc.castShadow = true; g.add(rc);
@@ -3501,15 +3554,65 @@ kbd{display:inline-block;min-width:16px;text-align:center;font:700 14px/1 var(--
     [[-16.4, -4.6], [-15, -4.6]].forEach(function (p) { for (var k = 0; k < 5; k++) b.box('tablas', p[0], 0.24, p[1] + k * 0.25, p[0] + 1.35, 0.3, p[1] + k * 0.25 + 0.19, 1.2, WD); [0, 0.55, 1.1].forEach(function (q) { b.box('tablas', p[0], 0, p[1] + q, p[0] + 1.35, 0.24, p[1] + q + 0.1, 1.2, [0.7, 0.66, 0.6]); }); });
     [[2.8, 3.4, 0xb0392a], [7.9, -1.2, 0x2f5f8a]].forEach(function (q) { var ba = new THREE.Mesh(new THREE.CylinderGeometry(0.29, 0.29, 0.88, 16), new THREE.MeshStandardMaterial({ color: K.col(q[2]), roughness: 0.6, metalness: 0.4 })); ba.position.set(q[0] + 6.2, 0.44, q[1] + 1); ba.castShadow = true; if (q[0] < 5) g.add(ba); });
     // Graffiti außen und innen
-    function tag(k, x, y, z, w, h, ax, s) { var u = (k % 2) * 0.5, v = 1 - (Math.floor(k / 2) + 1) / 4, P4 = ax === 'x' ? [[x - s * w / 2, y, z], [x + s * w / 2, y, z], [x + s * w / 2, y + h, z], [x - s * w / 2, y + h, z]] : [[x, y, z + s * w / 2], [x, y, z - s * w / 2], [x, y + h, z - s * w / 2], [x, y + h, z + s * w / 2]]; b.quad('graf', P4, ax === 'x' ? [0, 0, s] : [s, 0, 0], [[u + 0.05, v + 0.004], [u + 0.45, v + 0.004], [u + 0.45, v + 0.246], [u + 0.05, v + 0.246]]); }
+    function tag(k, x, y, z, w, h, ax, s) { k = (k + v * 3) % 8; var u = (k % 2) * 0.5, v = 1 - (Math.floor(k / 2) + 1) / 4, P4 = ax === 'x' ? [[x - s * w / 2, y, z], [x + s * w / 2, y, z], [x + s * w / 2, y + h, z], [x - s * w / 2, y + h, z]] : [[x, y, z + s * w / 2], [x, y, z - s * w / 2], [x, y + h, z - s * w / 2], [x, y + h, z + s * w / 2]]; b.quad('graf', P4, ax === 'x' ? [0, 0, s] : [s, 0, 0], [[u + 0.05, v + 0.004], [u + 0.45, v + 0.004], [u + 0.45, v + 0.246], [u + 0.05, v + 0.246]]); }
     tag(0, -8, 0.7, 6.015, 3.4, 1.25, 'x', 1); tag(4, -15.6, 0.5, -6.015, 4.4, 1.6, 'x', -1); tag(6, 10.015, 0.2, 5, 1.8, 0.8, 'z', 1); tag(2, -18.015, 0.6, -3.6, 4, 1.5, 'z', -1); tag(7, 4.65, 0.75, -5.735, 3.9, 1.4, 'x', 1); tag(5, -17.735, 0.6, 3.6, 3.8, 1.4, 'z', 1); tag(3, -8.1, 0.75, 5.735, 3.6, 1.3, 'x', -1);
     b.into(g);
     // Efeu an den Wänden, Unkraut am Fuß
     var c = new Wd.Cards(), U = new V3(0, 1, 0), nn = new V3(); function ivy(x0, z0, x1, z1, top, n, s) { for (var k = 0; k < n; k++) { var t = r(), x = lerp(x0, x1, t), z = lerp(z0, z1, t), h = 0.9 + r() * 1.9; nn.set(z1 === z0 ? 0 : s, 0, z1 === z0 ? s : 0); c.quad(new V3(x + nn.x * 0.06, top - h + 0.1, z + nn.z * 0.06), z1 === z0 ? new V3(1, 0, 0) : new V3(0, 0, 1), U, h * 1.0, h, 5, nn, 0.75 + r() * 0.3); if (k % 2) { var w = 0.8 + r() * 0.9; c.quad(new V3(x + nn.x * (0.1 + r() * 0.14), top - w * 0.6, z + nn.z * (0.1 + r() * 0.14)), z1 === z0 ? new V3(1, 0, 0) : new V3(0, 0, 1), U, w, w, k % 4 === 1 ? 0 : 1, nn, 0.7 + r() * 0.35); } } }
-    ivy(-6, 6, 0.4, 6, 3.15, 9, 1); ivy(7.8, 6, 10, 6, 3.15, 8, 1); ivy(-18, -6, -14, -6, 2.8, 8, -1); ivy(3, -6, 10, -6, 3.15, 12, -1); ivy(10, 3.8, 10, 6, 3.4, 7, 1); ivy(10, -6, 10, -3.8, 3.3, 5, 1); ivy(-18, 3.6, -18, 6, 2.8, 7, -1);
-    for (i = 0; i < 90; i++) { var side = i % 4, tt = r(), px = side < 2 ? lerp(-18, 10, tt) : side === 2 ? -18.3 - r() * 0.8 : 10.3 + r() * 1.4, pz = side === 0 ? -6.3 - r() * 1.2 : side === 1 ? 6.3 + r() * 1.2 : lerp(-6, 6, tt); if (side === 1 && ((px > -15.4 && px < -9.6) || (px > 0.2 && px < 3.8) || (px > 5.4 && px < 10.2))) continue; if (side === 0 && px > -5.4 && px < 7.8) continue; if (side === 2 && Math.abs(pz) < 3.3) continue; var sz = 0.35 + r() * 0.6, an = r() * 3; [0, PI / 2].forEach(function (q) { c.quad(new V3(px, 0, pz), new V3(Math.cos(an + q), 0, Math.sin(an + q)), U, sz * 1.3, sz, i % 5 === 0 ? 9 : i % 7 === 0 ? 2 : 6, U, [0.5, 1]); }); }
+    if (!dry) { ivy(-6, 6, 0.4, 6, 3.15, 9, 1); ivy(7.8, 6, 10, 6, 3.15, 8, 1); ivy(-18, -6, -14, -6, 2.8, 8, -1); ivy(3, -6, 10, -6, 3.15, 12, -1); ivy(10, 3.8, 10, 6, 3.4, 7, 1); ivy(10, -6, 10, -3.8, 3.3, 5, 1); ivy(-18, 3.6, -18, 6, 2.8, 7, -1); }
+    for (i = 0; i < 90; i++) { var side = i % 4, tt = r(), px = side < 2 ? lerp(-18, 10, tt) : side === 2 ? -18.3 - r() * 0.8 : 10.3 + r() * 1.4, pz = side === 0 ? -6.3 - r() * 1.2 : side === 1 ? 6.3 + r() * 1.2 : lerp(-6, 6, tt); if (side === 1 && ((px > -15.4 && px < -9.6) || (px > 0.2 && px < 3.8) || (px > 5.4 && px < 10.2))) continue; if (side === 0 && px > -5.4 && px < 7.8) continue; if (side === 2 && Math.abs(pz) < 3.3) continue; var sz = 0.35 + r() * 0.6, an = r() * 3; [0, PI / 2].forEach(function (q) { c.quad(new V3(px, 0, pz), new V3(Math.cos(an + q), 0, Math.sin(an + q)), U, sz * 1.3, sz, dry ? (i % 3 ? 9 : 7) : i % 5 === 0 ? 9 : i % 7 === 0 ? 2 : 6, U, [0.5, 1]); }); }
     var ge = c.geo(), iv = new THREE.Mesh(ge, M.hojas); iv.receiveShadow = true; g.add(iv);
     return g;
+  }
+
+  // ------------------------------------------------------------ Verlassene Fabrikhalle aus Backstein, Flachdach mit Loch
+  function hall(v, dry) {
+    var g = new THREE.Group(), b = new Bag(), r = K.seeded(40 + v), BR = [[0.95, 0.9, 0.88], [0.72, 0.74, 0.78], [0.40, 0.33, 0.31]][v], CO = [[0.62, 0.6, 0.57], [0.55, 0.56, 0.56], [0.30, 0.28, 0.27]][v], ST = L3([0x5d6a63, 0x3f6272, 0x40302a][v]), RU = L3(0x7a4329), WD = WO[v], H = 4.8, i, k;
+    // Wand mit Löchern: ax Richtung der Wand, c0..c1 Dicke, holes [von, bis, unten, oben] der Reihe nach
+    function bx(m, ax, a0, y0, c0, a1, y1, c1, u, col, skip) { if (ax === 'x') b.box(m, a0, y0, c0, a1, y1, c1, u, col, skip); else b.box(m, c0, y0, a0, c1, y1, a1, u, col, skip); }
+    function wall(ax, a0, a1, c0, c1, holes) { var at = a0; holes.forEach(function (h) { if (h[0] > at) bx('ladrillo', ax, at, 0, c0, h[0], 4.42, c1, 2, BR); if (h[2] > 0) bx('ladrillo', ax, h[0], 0, c0, h[1], h[2], c1, 2, BR); if (h[3] < 4.42) bx('ladrillo', ax, h[0], h[3], c0, h[1], 4.42, c1, 2, BR); at = h[1]; if (h[2] > 0) glass(ax, h, (c0 + c1) / 2); else bx('beton', ax, h[0] - 0.12, h[3], c0 - 0.06, h[1] + 0.12, h[3] + 0.34, c1 + 0.06, 2, CO); }); if (at < a1) bx('ladrillo', ax, at, 0, c0, a1, 4.42, c1, 2, BR); }
+    function glass(ax, h, c) {      // Sprossenfenster: Eisenrahmen, die meisten Scheiben fehlen
+      bx('beton', ax, h[0] - 0.1, h[2] - 0.12, c - 0.24, h[1] + 0.1, h[2], c + 0.24, 2, CO); var nx = Math.max(2, Math.round((h[1] - h[0]) / 0.75)), ny = 3, w = (h[1] - h[0]) / nx, q = (h[3] - h[2]) / ny, x, y; for (x = 0; x <= nx; x++) bx('metal', ax, h[0] + x * w - 0.025, h[2], c - 0.03, h[0] + x * w + 0.025, h[3], c + 0.03, 1, RU); for (y = 0; y <= ny; y++) bx('metal', ax, h[0], h[2] + y * q - 0.02, c - 0.03, h[1], h[2] + y * q + 0.02, c + 0.03, 1, RU);
+      for (x = 0; x < nx; x++) for (y = 0; y < ny; y++) if (r() < 0.4) bx('vidrio', ax, h[0] + x * w + 0.02, h[2] + y * q + 0.02, c - 0.006, h[0] + (x + 1) * w - 0.02, h[2] + (y + 1) * q - 0.02, c + 0.006, 1, [0.5 + r() * 0.4, 0.55 + r() * 0.35, 0.55 + r() * 0.3]);
+    }
+    var wy = 1.55, wo = 3.75; wall('x', -16, 16, -9, -8.7, [[-14.5, -11.5, wy, wo], [-10, -7, wy, wo], [-5.5, -2.5, wy, wo], [-1, 2, wy, wo], [3.5, 6.5, wy, wo]]); wall('x', -16, 16, 8.7, 9, [[-15, -12.2, wy, wo], [-11, -6, 0, 3.5], [-4.6, -1.6, wy, wo], [0, 3, wy, wo], [4.4, 7.4, wy, wo], [10.6, 13.6, wy, wo]]);
+    wall('z', -8.7, 8.7, -16, -15.7, [[-7.4, -4.4, wy, wo], [0.5, 7.5, 0, 3.7]]); wall('z', -8.7, 8.7, 15.7, 16, [[-7.5, -1, 0, 3.7], [0.5, 7.5, 0, 3.7]]);
+    // Ringbalken, Pfeiler, Dachplatte in vier Teilen um das Loch
+    [[-16.12, -9.12, 16.12, -8.6], [-16.12, 8.6, 16.12, 9.12], [-16.12, -8.6, -15.6, 8.6], [15.6, -8.6, 16.12, 8.6]].forEach(function (q) { b.box('beton', q[0], 4.42, q[1], q[2], 4.62, q[3], 3, CO); });
+    for (i = 0; i <= 4; i++) [-9.1, 8.98].forEach(function (z, e) { var x = -16 + i * 8; if (e && x === -8) return; if (!e && x > 8) return; b.box('beton', x - 0.22, 0, z, x + 0.22, 4.42, z + 0.12, 3, CO); });
+    [[-16.3, -9.3, 3.5, 9.3], [8, -9.3, 16.3, 9.3], [3.5, -9.3, 8, -7.2], [3.5, -1.8, 8, 9.3]].forEach(function (q) { b.box('beton', q[0], 4.6, q[1], q[2], H, q[3], 4, [CO[0] * 0.85, CO[1] * 0.85, CO[2] * 0.85]); });
+    [[3.5, -7.2], [3.5, -1.8]].forEach(function (q) { b.box('beton', 3.5, 4.602, q[1] - 0.05, 8, H + 0.002, q[1] + 0.05, 1, [0.3, 0.28, 0.27]); }); for (i = 0; i < 11; i++) { var bz = -7 + i * 0.5, bl = 0.25 + r() * 0.6; b.box('metal', 3.5, 4.68, bz, 3.5 + bl, 4.7, bz + 0.02, 1, RU); b.box('metal', 8 - bl * 0.8, 4.68, bz + 0.2, 8, 4.7, bz + 0.22, 1, RU); }      // Moniereisen
+    [[-16.32, -9.32, 9.4, -9.22], [-16.32, 9.24, 9.4, 9.34], [-16.34, -9.3, -16.24, 9.3], [16.24, -9.3, 16.34, 9.3]].forEach(function (q) { b.box('metal', q[0], H - 0.05, q[1], q[2], H + 0.03, q[3], 1, L3(0x7d8486)); });
+    // Stahlträger und Stützen innen
+    for (i = 0; i < 7; i++) { var tx = -13 + i * 4.4; [[-8.7, tx > 3.2 && tx < 8.2 ? -7.2 : 8.7], [-1.8, 8.7]].forEach(function (q, e) { if (e && !(tx > 3.2 && tx < 8.2)) return; b.box('metal', tx - 0.11, 4.24, q[0], tx + 0.11, 4.29, q[1], 1, ST); b.box('metal', tx - 0.03, 4.29, q[0], tx + 0.03, 4.55, q[1], 1, ST); b.box('metal', tx - 0.11, 4.55, q[0], tx + 0.11, 4.6, q[1], 1, ST); }); }
+    // Oberlichter, Schornstein, Absprung, Lüfter
+    [[-12, -6, -7, -4], [-12, 2.5, -7, 4.5]].forEach(function (q) { b.box('metal', q[0], H, q[1], q[2], 5.18, q[3], 1, ST); b.box('metal', q[0] - 0.04, 5.18, q[1] - 0.04, q[2] + 0.04, 5.25, q[3] + 0.04, 1, L3(0x7d8486)); for (k = 0; k < 4; k++) b.box('negro', q[0] + 0.12 + k * 1.23, 5.25, q[1] + 0.12, q[0] + 1.2 + k * 1.23, 5.254, q[3] - 0.12, 1, [1, 1, 1], 'd'); });
+    b.box('ladrillo', -15, H, -1.5, -13.6, 6.3, -0.1, 2, BR); b.box('beton', -15.08, 6.3, -1.58, -13.52, 6.4, -0.02, 2, CO);
+    for (i = 0; i < 6; i++) { var xa = 1.1 + i * 0.367, xb = xa + 0.35, ya = H + 0.55 * (xa - 1.1) / 2.2 + 0.006, yb = H + 0.55 * (xb - 1.1) / 2.2 + 0.006, Q = [[xa, ya, -2.5], [xb, yb, -2.5], [xb, yb, -6.5], [xa, ya, -6.5]]; b.quad('tablas', Q, [-0.24, 0.97, 0], Q.map(function (q) { return [q[2] / 1.7, q[0] / 1.7]; }), WD); } [-6.5, -2.5].forEach(function (z, e) { var Q = [[1.1, H, z], [3.3, H, z], [3.3, H + 0.55, z], [1.1, H + 0.01, z]]; if (!e) Q.reverse(); b.quad('tablas', Q, [0, 0, e ? 1 : -1], [[0, 0], [1.5, 0], [1.5, 0.4], [0, 0]], WD); }); b.quad('tablas', [[3.3, H, -2.5], [3.3, H, -6.5], [3.3, H + 0.55, -6.5], [3.3, H + 0.55, -2.5]], [1, 0, 0], [[0, 0], [2.4, 0], [2.4, 0.4], [0, 0.4]], WD);
+    // Rolltore: halb offen und verbogen; Boden, Spurlinien, Schutt, Fässer, Bretter
+    [[-16.05, 0.5, 7.5], [16.05, 0.5, 7.5], [16.05, -7.5, -1]].forEach(function (q, e) { for (k = 0; k < 5; k++) { var x = q[0] + (q[0] > 0 ? 0.03 : -0.03) * (k % 2); b.box('metal', x - 0.03, 3.7 + k * 0.13, q[1], x + 0.03, 3.82 + k * 0.13, q[2], 1, e === 1 ? RU : ST); } });
+    b.box('suelo', -15.7, 0, -8.7, 15.7, 0.012, 8.7, 4, [0.20, 0.195, 0.19], 'd'); for (i = 0; i < 9; i++) b.box('liso', -14 + i * 3.4, 0.012, 3.94, -12.2 + i * 3.4, 0.017, 4.06, 1, L3(0xc9a227), 'd');
+    for (i = 0; i < 60; i++) { var ax = -15 + r() * 30, az = (r() < 0.5 ? -1 : 1) * (8.4 - r() * r() * 2.2), q = 0.06 + r() * 0.2; if (az > 0 && az < 7.6) continue; if (ax > -11.4 && ax < -5.6 && az > 0) continue; if (az < 0 && ax < -12.4) continue; b.box(r() < 0.5 ? 'ladrillo' : 'beton', ax, 0, az, ax + q * 1.6, q * 0.8, az + q, 2, r() < 0.5 ? BR : CO, 'd'); }
+    for (i = 0; i < 9; i++) { var pl = new THREE.Mesh(new THREE.BoxGeometry(0.9 + r() * 1.6, 0.035, 0.15), M.bret); pl.position.set(-12 + r() * 14, 0.04 + r() * 0.04, -8.2 + r() * 1.2); pl.rotation.set(0, r() * 6, (r() - 0.5) * 0.1); pl.castShadow = pl.receiveShadow = true; g.add(pl); }
+    [[13.4, -8.2, 0xb0392a], [12.7, -8.3, 0x2f5f8a], [14.9, 8.2, 0xc98a2a], [-15.1, 8.2, 0x4b6b4a]].forEach(function (q, e) { var ba = new THREE.Mesh(new THREE.CylinderGeometry(0.29, 0.29, 0.88, 16), new THREE.MeshStandardMaterial({ color: K.col(q[2]), roughness: 0.6, metalness: 0.4 })); ba.position.set(q[0], 0.44, q[1]); ba.castShadow = true; g.add(ba); });
+    // Graffiti
+    function tag(k, x, y, z, w, h, ax, s) { k = (k + v * 3) % 8; var u = (k % 2) * 0.5, q = 1 - (Math.floor(k / 2) + 1) / 4, P4 = ax === 'x' ? [[x - s * w / 2, y, z], [x + s * w / 2, y, z], [x + s * w / 2, y + h, z], [x - s * w / 2, y + h, z]] : [[x, y, z + s * w / 2], [x, y, z - s * w / 2], [x, y + h, z - s * w / 2], [x, y + h, z + s * w / 2]]; b.quad('graf', P4, ax === 'x' ? [0, 0, s] : [s, 0, 0], [[u + 0.05, q + 0.004], [u + 0.45, q + 0.004], [u + 0.45, q + 0.246], [u + 0.05, q + 0.246]]); }
+    tag(1, -13.6, 0.12, 9.13, 3.6, 1.3, 'x', 1); tag(4, 5.2, 0.1, 9.13, 4.0, 1.4, 'x', 1); tag(6, 0.4, 0.1, 9.13, 3.8, 1.35, 'x', 1); tag(2, -16.13, 0.15, -5.4, 4.2, 1.35, 'z', -1); tag(0, 12.8, 0.35, 8.69, 4.4, 1.15, 'x', -1); tag(3, -6.2, 0.1, -8.69, 4.2, 1.4, 'x', 1); tag(7, 5, 0.1, -8.69, 4.0, 1.4, 'x', 1); tag(5, -10.6, 0.1, -9.13, 4.2, 1.4, 'x', -1);
+    b.into(g); g.children.forEach(function (o) { if (o.material === M.vidrio) { o.castShadow = false; o.renderOrder = 2; } });
+    // Bewuchs: Efeu an den Wänden, Gras und Büsche am Fuß und auf dem Dach
+    var c = new Wd.Cards(), U = new V3(0, 1, 0), nn = new V3(); function ivy(x0, z0, x1, z1, top, n, s) { for (var q = 0; q < n; q++) { var t = r(), x = lerp(x0, x1, t), z = lerp(z0, z1, t), h = 1.2 + r() * 2.3, X1 = z1 === z0; nn.set(X1 ? 0 : s, 0, X1 ? s : 0); c.quad(new V3(x + nn.x * 0.16, top - h + 0.1, z + nn.z * 0.16), X1 ? new V3(1, 0, 0) : new V3(0, 0, 1), U, h, h, 5, nn, 0.75 + r() * 0.3); var w = 0.9 + r(); c.quad(new V3(x + nn.x * (0.2 + r() * 0.12), top - w * 0.6, z + nn.z * (0.2 + r() * 0.12)), X1 ? new V3(1, 0, 0) : new V3(0, 0, 1), U, w, w, q % 2, nn, 0.7 + r() * 0.35); } }
+    if (!dry) { ivy(8, 9, 10.4, 9, 4.7, 8, 1); ivy(-16, 9, -12, 9, 4.7, 12, 1); ivy(-16, -9, -16, 0.2, 4.7, 16, -1); ivy(16, 7.8, 16, 9, 4.7, 5, 1); ivy(-4, 9, 4, 9, 4.7, 9, 1); }
+    for (i = 0; i < 150; i++) { var e = i % 5, px, pz, y = 0; if (e < 2) { px = lerp(-16, 8.6, r()); pz = 9.4 + r() * 1.1; if (px > -11.4 && px < -5.6) continue; } else if (e === 2) { px = -16.4 - r() * 1.1; pz = lerp(-8.5, 9, r()); if (pz > 0 && pz < 8) continue; } else if (e === 3) { px = lerp(-15.5, 3, r()); pz = (r() < 0.5 ? -1 : 1) * (8.9 - r() * 0.9); y = H; } else { px = 16.4 + r() * 1.1; pz = r() < 0.5 ? 8 + r() : -0.8 + r() * 1.1; } var sz = 0.35 + r() * 0.65, an = r() * 3; [0, PI / 2].forEach(function (q) { c.quad(new V3(px, y, pz), new V3(Math.cos(an + q), 0, Math.sin(an + q)), U, sz * 1.3, sz, dry ? (i % 3 ? 9 : 7) : i % 5 === 0 ? 9 : i % 7 === 0 ? 2 : 6, U, [0.5, 1]); }); }
+    var iv = new THREE.Mesh(c.geo(), M.hojas); iv.receiveShadow = true; g.add(iv);
+    return g;
+  }
+  // Jede Bauart wird je Anstrich nur einmal gebaut, weitere Häuser teilen sich die Netze
+  var RUI = {};
+  function ruinMesh(u) { var dry = u.b === 'volcan' || (u.park && u.park.wild) ? 1 : 0, id = u.k + u.v + dry; if (!RUI[id]) RUI[id] = u.k === 'nave' ? hall(u.v, dry) : house(u.v, dry); return RUI[id].clone(); }      // die Vorlage selbst wird nie verschoben
+  // Haus im Umland: dazu eine rissige Betonplatte rings um die Mauern
+  function ruin(u) {
+    var g = new THREE.Group(), m = ruinMesh(u), b = new Bag(), F = C.city.FOOT[u.k], y = 0.014, e = 2.6, q = [[F[0] - e, F[1] - e, F[2] + e, F[1] + 0.1], [F[0] - e, F[3] - 0.1, F[2] + e, F[3] + e], [F[0] - e, F[1] + 0.1, F[0] + 0.1, F[3] - 0.1], [F[2] - 0.1, F[1] + 0.1, F[2] + e, F[3] - 0.1]], co = u.b === 'volcan' ? [0.30, 0.25, 0.20] : [0.20, 0.205, 0.18];
+    q.forEach(function (r) { b.quad('suelo', [[r[0], y, r[3]], [r[2], y, r[3]], [r[2], y, r[1]], [r[0], y, r[1]]], [0, 1, 0], [[r[0] / 4, -r[3] / 4], [r[2] / 4, -r[3] / 4], [r[2] / 4, -r[1] / 4], [r[0] / 4, -r[1] / 4]], co); }); var p = new THREE.Group(); b.into(p, true); g.add(m); g.add(p); g.rotation.y = u.r * PI / 2; return g;
   }
 
   // ------------------------------------------------------------ Torbogen mit Namen, Obelisk, Fackeln
@@ -3566,13 +3669,13 @@ kbd{display:inline-block;min-width:16px;text-align:center;font:700 14px/1 var(--
   // Einmaliges eines Parks: Boden, Tunnel, Bögen, Haus, Lava
   function statics(c) {
     var g = floor(c, c.park.wild); c.pipes.forEach(function (p) { g.add(tunnel(p, c.x, c.z)); });
-    c.decor.forEach(function (d) { var q = null; if (d.t === 'tor') q = arch(c.park.name, c.park.wild); else if (d.t === 'casa') q = house(); else if (d.t === 'altar') { q = altar(); c.altar = q; } if (!q) return; q.position.set(d.x, d.y, d.z); q.rotation.y = (d.r || 0) * PI / 2; g.add(q); });
+    c.decor.forEach(function (d) { var q = null; if (d.t === 'tor') q = arch(c.park.name, c.park.wild); else if (d.t === 'casa' || d.t === 'nave') q = ruinMesh(C.city.ruinAt(c.x + d.x, c.z + d.z).u); else if (d.t === 'altar') { q = altar(); c.altar = q; } if (!q) return; q.position.set(d.x, d.y, d.z); q.rotation.y = (d.r || 0) * PI / 2; g.add(q); });
     c.lavas.forEach(function (l) { var w = l[2] - l[0], h = l[3] - l[1], q = new THREE.PlaneGeometry(w, h); q.rotateX(-PI / 2); var u = q.attributes.uv, p = q.attributes.position; for (var i = 0; i < u.count; i++) u.setXY(i, p.getX(i), p.getZ(i)); var m = new THREE.Mesh(q, Wd.lavaMat({ scale: 0.4, fy: 0.1 })); m.position.set((l[0] + l[2]) / 2 - c.x, KERB + 0.03, (l[1] + l[3]) / 2 - c.z); g.add(m); var b = new Bag(), y = KERB; [[l[0] - 0.4, l[1] - 0.4, l[2] + 0.4, l[1]], [l[0] - 0.4, l[3], l[2] + 0.4, l[3] + 0.4], [l[0] - 0.4, l[1], l[0], l[3]], [l[2], l[1], l[2] + 0.4, l[3]]].forEach(function (e) { b.box('beton', e[0] - c.x, y, e[1] - c.z, e[2] - c.x, y + 0.09, e[3] - c.z, 2, [0.2, 0.17, 0.17], 'd'); }); b.into(g); });
     return g;
   }
   window.SkateParks = {
     init: function (o) { K = o.K; O = o.O; L3 = o.L3; Wd = window.SkateWild; time = Wd.time; materials(); makePools(o.Pool, o.shape); flames(o.root); },
-    statics: statics, extras: extras, fill: fill, burn: burn, M: M, X: X, night: function (n) { if (M.led) M.led.color.setRGB(0.75 + n * 0.25, 0.72 + n * 0.2, 0.62 + n * 0.1); }
+    statics: statics, ruin: ruin, extras: extras, fill: fill, burn: burn, M: M, X: X, night: function (n) { if (M.led) M.led.color.setRGB(0.75 + n * 0.25, 0.72 + n * 0.2, 0.62 + n * 0.1); }
   };
 })();
 
@@ -3894,7 +3997,7 @@ kbd{display:inline-block;min-width:16px;text-align:center;font:700 14px/1 var(--
   function looks(pk) { var id = pk ? pk.look : 'plaza', key = id + (pk && pk.wild ? 1 : 0); if (!RL[key]) { var base = K.themes[id === 'mix' ? 'plaza' : id], o = {}; for (var k in base) o[k] = base[k]; o.env = 0.5; o.glow = pk && pk.wild ? 0.7 : 0; o.looks = pk && pk.wild ? K.real(base.looks, 0.72, 0x5b5350) : K.real(base.looks, id === 'krater' ? 0.35 : 0.42); RL[key] = o; } return RL[key]; }
   function refill(px, pz, jump) {
     var ci = Math.floor(px / P), cj = Math.floor(pz / P), a, b, all = Object.keys(pools).filter(function (k) { return pools[k]; }), parks = {};
-    if (Math.abs(px - O.x) > 900 || Math.abs(pz - O.z) > 900) { O.x = ci * P; O.z = cj * P; for (var g in GRP) GRP[g].g.position.set(GRP[g].x - O.x, 0, GRP[g].z - O.z); for (g in STA) if (STA[g].g) STA[g].g.position.set(STA[g].c.x - O.x, 0, STA[g].c.z - O.z); jump = jump || 2; }
+    if (Math.abs(px - O.x) > 900 || Math.abs(pz - O.z) > 900) { O.x = ci * P; O.z = cj * P; for (var g in GRP) GRP[g].g.position.set(GRP[g].x - O.x, 0, GRP[g].z - O.z); for (g in STA) if (STA[g].g) STA[g].g.position.set(STA[g].c.x - O.x, STA[g].u ? STA[g].u.y : 0, STA[g].c.z - O.z); jump = jump || 2; }
     begin(all); fleet.parked = []; fleet.lx = 1e9;
     for (a = -RV; a <= RV; a++) for (b = -RV; b <= RV; b++) {
       var i = ci + a, j = cj + b, near = Math.max(Math.abs(a), Math.abs(b)); if (a * a + b * b > RV * RV + 4 || !CT.inWorld(i, j)) continue;
@@ -3917,11 +4020,13 @@ kbd{display:inline-block;min-width:16px;text-align:center;font:700 14px/1 var(--
     queue = []; for (g in want) if (!GRP[g] || (GRP[g].pk && GRP[g].l !== want[g].l)) { want[g].p = want[g].d + (GRP[g] ? 60 : 0) + want[g].l * 40; queue.push(want[g]); }
     queue.sort(function (A, B) { return A.p - B.p; }); for (a = jump ? 5 : 1; a > 0 && queue.length && queue[0].p < (jump ? 200 : 62); a--) mesh(queue.shift());
     sq = []; pl.forEach(function (c) { var h = c.size / 2, d = Math.max(Math.abs(c.x + h - px), Math.abs(c.z + h - pz)) - h; if (STA[c.park.n]) STA[c.park.n].g.visible = d < 520; else if (d < 430) sq.push(c); }); if (jump) while (sq.length) statics(sq.shift());
-    for (g in STA) if (!parks[g]) STA[g].g.visible = false;
+    for (g in STA) if (!parks[g] && !STA[g].u) STA[g].g.visible = false;
+    CT.RUINS.forEach(function (u) { if (u.park) return; var d = Math.max(Math.abs(u.x - px), Math.abs(u.z - pz)), s = STA['r' + u.n]; if (s) s.g.visible = d < 330; else if (d < 260) { if (jump) ruin(u); else sq.push({ ruin: u }); } });      // Häuser im Umland
     window.SkateWild.refill(px, pz, jump);
   }
   function unmesh(g) { root.remove(GRP[g].g); GRP[g].g.traverse(function (o) { if (o.geometry) o.geometry.dispose(); }); delete GRP[g]; }
-  function statics(c) { var hy = C.setHY(1e9), g = window.SkateParks.statics(c); C.setHY(hy); g.position.set(c.x - O.x, 0, c.z - O.z); root.add(g); STA[c.park.n] = { g: g, c: c }; }
+  function ruin(u) { var g = window.SkateParks.ruin(u); g.position.set(u.x - O.x, u.y, u.z - O.z); root.add(g); STA['r' + u.n] = { g: g, c: u, u: u }; }
+  function statics(c) { if (c.ruin) { if (!STA['r' + c.ruin.n]) ruin(c.ruin); return; } var hy = C.setHY(1e9), g = window.SkateParks.statics(c); C.setHY(hy); g.position.set(c.x - O.x, 0, c.z - O.z); root.add(g); STA[c.park.n] = { g: g, c: c }; }
   function mesh(w) {
     var c = CT.cell(w.i, w.j), g = new THREE.Group(), th = looks(w.pk), key = w.i + ',' + w.j, list = c.pieces, rl = c.rails, hy = C.setHY(1e9);
     if (w.pk) { var x0 = w.i * P - c.x, z0 = w.j * P - c.z, X0 = w.i * P, Z0 = w.j * P; list = list.filter(function (p) { var a = (p.x0 + p.x1) / 2 - x0, b = (p.z0 + p.z1) / 2 - z0; return a >= 0 && a < P && b >= 0 && b < P; }); rl = rl.filter(function (r) { var a = (r.ax + r.bx) / 2 - X0, b = (r.az + r.bz) / 2 - Z0; return a >= 0 && a < P && b >= 0 && b < P; }); }
@@ -4089,6 +4194,18 @@ kbd{display:inline-block;min-width:16px;text-align:center;font:700 14px/1 var(--
     if (window.SkateWorld.sky) window.SkateWorld.sky.position.set(camera.position.x, 0, camera.position.z);
   }
 
+  // Grundriss eines Parks für die Karte: Bauteile nach Höhe eingefärbt, Kanten und Rails als Linien
+  var PLAN = {};
+  function parkPlan(q) {
+    if (PLAN[q.n]) return PLAN[q.n]; var k = q.s > 3 ? 1.3 : 2, c = document.createElement('canvas'), x = c.getContext('2d'), i, j, dark = q.wild; c.width = c.height = Math.round(q.s * P * k); x.scale(k, k);
+    for (i = 0; i < q.s; i++) for (j = 0; j < q.s; j++) {
+      var e = CT.cell(q.i + i, q.j + j), X = i * P, Z = j * P; e.pieces.map(function (p) { return { x0: p.x0, z0: p.z0, x1: p.x1, z1: p.z1, mid: p.f((p.x0 + p.x1) / 2, (p.z0 + p.z1) / 2) }; }).sort(function (a, b) { return a.mid - b.mid; }).forEach(function (p) { var w = p.x1 - p.x0, d = p.z1 - p.z0; if (w > 80 || d > 80 || w <= 0 || d <= 0) return; var t = Math.max(0, Math.min(1, (p.mid || 0) / 4)), a = dark ? 96 + t * 90 : 236 - t * 104, b = dark ? 58 + t * 60 : 226 - t * 84, g = dark ? 48 + t * 44 : 206 - t * 60; x.fillStyle = 'rgb(' + (a | 0) + ',' + (b | 0) + ',' + (g | 0) + ')'; x.fillRect(X + p.x0, Z + p.z0, w, d); x.strokeStyle = 'rgba(22,32,58,.35)'; x.lineWidth = 0.5; x.strokeRect(X + p.x0, Z + p.z0, w, d); });
+      e.lavas.forEach(function (l) { x.fillStyle = '#ff6a1f'; x.fillRect(l[0] - q.i * P, l[1] - q.j * P, l[2] - l[0], l[3] - l[1]); });
+      x.lineWidth = 0.9; e.rails.forEach(function (r) { if (r.kind === 'coping' || r.hide) return; x.strokeStyle = r.kind === 'rail' ? '#d8351a' : '#e0a400'; x.beginPath(); x.moveTo(r.ax - q.i * P, r.az - q.j * P); x.lineTo(r.bx - q.i * P, r.bz - q.j * P); x.stroke(); });
+    }
+    return (PLAN[q.n] = c);
+  }
+
   // Karte im Menü und kleine Karte
   function plan(x, w, h, cxm, czm, sc, lab) {      // sc: Pixel pro Meter
     x.fillStyle = '#8f949c'; x.fillRect(0, 0, w, h); var i0 = Math.floor((cxm - w / 2 / sc) / P), i1 = Math.floor((cxm + w / 2 / sc) / P), j0 = Math.floor((czm - h / 2 / sc) / P), j1 = Math.floor((czm + h / 2 / sc) / P), pk = {}, wildAt = false;
@@ -4105,7 +4222,7 @@ kbd{display:inline-block;min-width:16px;text-align:center;font:700 14px/1 var(--
       if (xl < Wi.XW) { x.strokeStyle = '#4f9fb8'; x.lineWidth = Math.max(2, 13 * sc); x.beginPath(); for (v = z0; v <= z1 + st; v += st) x.lineTo(PX(Wi.river(v)), PZ(v)); x.stroke(); x.strokeStyle = '#8f949c'; x.lineWidth = Math.max(1.6, 9 * sc); x.beginPath(); for (v = Wi.XW; v > Math.max(xl - st, -3840); v -= st) x.lineTo(PX(v), PZ(Wi.roadS(v))); x.stroke(); x.fillStyle = '#b9b2a0'; x.fillRect(PX(Wi.TEMPLE.x) - 12 * sc - 2, PZ(Wi.TEMPLE.z) - 12 * sc - 2, 24 * sc + 4, 24 * sc + 4); }
       if (xr > Wi.XE) { x.save(); x.beginPath(); x.rect(PX(Wi.XE), 0, w, h); x.clip(); Wi.volcanoes(czm).forEach(function (o) { var X1 = PX(o.x), Y1 = PZ(o.z), R1 = o.R * sc, g = x.createRadialGradient(X1, Y1, 0, X1, Y1, R1); g.addColorStop(0, '#3a2a28'); g.addColorStop(0.5, '#6b4a3c'); g.addColorStop(1, 'rgba(150,110,76,0)'); x.fillStyle = g; x.beginPath(); x.arc(X1, Y1, R1, 0, TAU); x.fill(); x.fillStyle = '#ff6a1f'; x.beginPath(); x.arc(X1, Y1, Math.max(2, o.rc * 0.6 * sc), 0, TAU); x.fill(); }); x.strokeStyle = '#8f949c'; x.lineWidth = Math.max(1.6, 9 * sc); x.beginPath(); x.moveTo(PX(Wi.XE), PZ(Wi.RZ)); x.lineTo(PX(Wi.FIREBOX[2]), PZ(Wi.RZ)); x.moveTo(PX(Wi.FIREBOX[2]), PZ(300)); x.lineTo(PX(2100), PZ(300)); x.stroke(); x.restore(); }
     }
-    for (k in pk) { q = pk[k]; if (!q.px) continue; var u = q.px; x.fillStyle = q.wild ? '#7a2a1c' : q.s > 3 ? '#2f9a8a' : '#4fae6a'; x.fillRect(u[0] + u[3], u[1] + u[3], q.s * u[2] - 2 * u[3], q.s * u[2] - 2 * u[3]); if (lab) { var ux = u[0] + q.s / 2 * u[2], uy = u[1] + q.s / 2 * u[2]; x.fillStyle = '#16203a'; x.beginPath(); x.arc(ux, uy, lab * 1.5, 0, TAU); x.fill(); x.fillStyle = q.wild ? '#ff9a3a' : '#ffc531'; x.font = '700 ' + lab * 2 + 'px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(q.n + 1, ux, uy + 1); } }
+    for (k in pk) { q = pk[k]; if (!q.px) continue; var u = q.px; x.fillStyle = q.wild ? '#7a2a1c' : q.s > 3 ? '#2f9a8a' : '#4fae6a'; x.fillRect(u[0] + u[3], u[1] + u[3], q.s * u[2] - 2 * u[3], q.s * u[2] - 2 * u[3]); if (u[2] > 44 || lab === 6) x.drawImage(parkPlan(q), u[0], u[1], q.s * u[2], q.s * u[2]); if (lab) { var ux = u[0] + q.s / 2 * u[2], uy = u[1] + q.s / 2 * u[2]; x.fillStyle = '#16203a'; x.beginPath(); x.arc(ux, uy, lab * 1.5, 0, TAU); x.fill(); x.fillStyle = q.wild ? '#ff9a3a' : '#ffc531'; x.font = '700 ' + lab * 2 + 'px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(q.n + 1, ux, uy + 1); } }
   }
   function mapImage(px) { var c = K && K.canvas ? K.canvas(px, Math.round(px * 0.62)) : document.createElement('canvas'); if (!K) { c.width = px; c.height = Math.round(px * 0.62); } plan(c.getContext('2d'), c.width, c.height, 420, 120, c.width / 5000, 5); return c; }
 
@@ -4140,7 +4257,7 @@ kbd{display:inline-block;min-width:16px;text-align:center;font:700 14px/1 var(--
     de: {
       board: 'Board', kFlips: 'Flips. Mit A, D oder S dazu wird daraus ein anderer Flip (Varial, Hardflip, Laser, Double ...)', kSpec: 'Nollie, Boneless (Longboard: Tanzschritte), Salto in der Luft oder Revert am Boden', kSlide: 'Powerslide', kBoard: 'Board wechseln', kBook: 'Trickbuch: alle Tricks', book: 'Trickbuch', bookN: '{n} gelernt', b_trick: 'Trickboard', b_long: 'Longboard', b_cruiser: 'Cruiser', b_pool: 'Poolboard', b_surf: 'Surfskate', b_offroad: 'Offroad', b_electric: 'E-Board', e_trick: 'Der Alleskönner: springt hoch, dreht jeden Flip und grindet alles.', e_long: 'Schnell und ruhig. Mit O tanzt du auf dem Brett, mit S und A oder D rutschst du weit.', e_cruiser: 'Klein und flink: beschleunigt sofort und wendet eng.', e_pool: 'Breites Brett für Bowls und Pools: rollt lange und gibt mehr Punkte für Grabs.', e_surf: 'Fährt wie auf einer Welle: Kurven links und rechts geben Schwung, ganz ohne Anschieben.', e_offroad: 'Dicke Luftreifen: springt am höchsten und rollt über Bordsteine. Kein Grinden.', e_electric: 'Mit Motor: das schnellste Board, kein Anschieben. Kein Grinden.', g_wallride: 'Fahr einen Wallride an einer Hauswand', g_backflip: 'Lande einen Salto', g_tricks12: 'Lande 12 verschiedene Tricks', low: 'Für den Salto brauchst du mehr Höhe', flat: 'Flips', grabs: 'Grabs in der Luft', grinds: 'Grinds und Slides', rest: 'Boden, Wand und Luft', hB: 'J, K, L, I drücken. Zusammen mit A, D oder S entsteht die Variante.', hG: 'Shift halten, dazu W, A, S, D in jede Richtung.', hR: 'Im Sprung auf Rail, Bank oder Kante landen. Mit W oder S wechselst du im Grind.', hO: 'U Nollie, O Boneless, G Salto oder Revert, Shift Manual, S mit A oder D Powerslide. Wallride: schräg gegen eine Wand springen.',
       p_ciudad: 'Ciudad Sol', d_ciudad: 'Riesige Stadt: Straßen, Häuser, Läden, 5 Parks',
-      walkKey: 'Zu Fuß oder aufs Brett', useKey: 'Kaufen, benutzen', mapKey: 'Karte und Reisen (nur Stadt)', money: 'Münzen', useE: 'E: ', buy: 'Einkaufen', buyHome: 'Haus kaufen', yourHome: 'Dein Haus', house: 'Haus Nr. {n}', u_skate: 'Skateladen', u_ropa: 'Kleiderladen', u_super: 'Supermarkt', u_cafe: 'Café', u_pasaje: 'Durchgang zum Innenhof', close: 'Schließen', owned: 'Gehört dir', on: 'Angezogen', wear: 'Benutzen', off: 'Ablegen', price: '{n} Münzen', poor: 'Dafür fehlen dir noch Münzen. Mach Tricks!', bought: 'Gekauft: {n}', energy: 'Energie! Du bist {n} s lang schneller', mapT: 'Karte und Reisen', parksT: 'Die 7 Parks', go: 'Hin', homesT: 'Deine Häuser', numT: 'Zu einer Hausnummer reisen', numHint: '1 bis {n}', rnd: 'Irgendwohin in der Stadt', timeT: 'Tageszeit', day: 'Tag', eve: 'Abend', night: 'Nacht', centre: 'Zum Startplatz', far: 'Du bist {n} km vom Startplatz entfernt', noHouse: 'An dieser Stelle liegt ein Park oder Platz', hintCity: 'W anschieben · Leertaste Ollie · F zu Fuß · E kaufen · T Karte · C Auto',
+      walkKey: 'Zu Fuß oder aufs Brett', useKey: 'Kaufen, benutzen', mapKey: 'Karte und Reisen', money: 'Münzen', useE: 'E: ', buy: 'Einkaufen', buyHome: 'Haus kaufen', yourHome: 'Dein Haus', house: 'Haus Nr. {n}', u_skate: 'Skateladen', u_ropa: 'Kleiderladen', u_super: 'Supermarkt', u_cafe: 'Café', u_pasaje: 'Durchgang zum Innenhof', close: 'Schließen', owned: 'Gehört dir', on: 'Angezogen', wear: 'Benutzen', off: 'Ablegen', price: '{n} Münzen', poor: 'Dafür fehlen dir noch Münzen. Mach Tricks!', bought: 'Gekauft: {n}', energy: 'Energie! Du bist {n} s lang schneller', mapT: 'Karte und Reisen', parksT: 'Die 7 Parks', go: 'Hin', homesT: 'Deine Häuser', numT: 'Zu einer Hausnummer reisen', numHint: '1 bis {n}', rnd: 'Irgendwohin in der Stadt', timeT: 'Tageszeit', day: 'Tag', eve: 'Abend', night: 'Nacht', centre: 'Zum Startplatz', far: 'Du bist {n} km vom Startplatz entfernt', noHouse: 'An dieser Stelle liegt ein Park oder Platz', hintCity: 'W anschieben · Leertaste Ollie · F zu Fuß · E kaufen · T Karte · C Auto',
       place: 'Platz', skater: 'Figur', p_hafen: 'Hafen Sol', p_plaza: 'Plaza Vieja', p_krater: 'Krater-Park',
       d_hafen: 'Am Meer: Bowl, Pool, Halfpipe, Mega-Sprung', d_plaza: 'Altstadt: Treppen, Brunnen, Kanten, Bänke', d_krater: 'Abends am Vulkan: Krater, Lavafluss, Bowls',
       gap_mega: 'Mega-Sprung', gap_canal: 'Kanal-Sprung', gap_spine: 'Spine-Wechsel', gap_six: 'Sechser-Treppe', gap_double: 'Doppel-Set', gap_flower: 'Blumen-Sprung', gap_blocks: 'Block-Stufen', gap_lava: 'Lava-Sprung', gap_crater: 'Krater-Flug',
@@ -4170,7 +4287,7 @@ kbd{display:inline-block;min-width:16px;text-align:center;font:700 14px/1 var(--
     en: {
       board: 'Board', kFlips: 'Flips. Add A, D or S for a different flip (varial, hardflip, laser, double ...)', kSpec: 'Nollie, boneless (longboard: dance steps), flip in the air or revert on the ground', kSlide: 'Powerslide', kBoard: 'Change board', kBook: 'Trick book: every trick', book: 'Trick book', bookN: '{n} learned', b_trick: 'Trick board', b_long: 'Longboard', b_cruiser: 'Cruiser', b_pool: 'Pool board', b_surf: 'Surfskate', b_offroad: 'Off-road', b_electric: 'E-board', e_trick: 'The all-rounder: jumps high, spins every flip and grinds everything.', e_long: 'Fast and calm. Press O to dance on the deck, S with A or D for long slides.', e_cruiser: 'Small and quick: accelerates at once and turns tight.', e_pool: 'Wide deck for bowls and pools: rolls for ages and scores more for grabs.', e_surf: 'Rides like a wave: carving left and right gives you speed, no pushing needed.', e_offroad: 'Fat air tyres: jumps highest and rolls over kerbs. No grinding.', e_electric: 'With a motor: the fastest board, no pushing. No grinding.', g_wallride: 'Ride a wallride on a house wall', g_backflip: 'Land a backflip or frontflip', g_tricks12: 'Land 12 different tricks', low: 'You need more height for a flip', flat: 'Flips', grabs: 'Grabs in the air', grinds: 'Grinds and slides', rest: 'Ground, wall and air', hB: 'Press J, K, L, I. Add A, D or S for the variation.', hG: 'Hold Shift with W, A, S, D in any direction.', hR: 'Land on a rail, bench or ledge. Press W or S to switch grinds.', hO: 'U nollie, O boneless, G flip or revert, Shift manual, S with A or D powerslide. Wallride: jump into a wall at an angle.',
       p_ciudad: 'Ciudad Sol', d_ciudad: 'Huge city: streets, houses, shops, 5 parks',
-      walkKey: 'Walk or get on the board', useKey: 'Buy, use', mapKey: 'Map and travel (city only)', money: 'Coins', useE: 'E: ', buy: 'Shop', buyHome: 'Buy this house', yourHome: 'Your house', house: 'House no. {n}', u_skate: 'Skate shop', u_ropa: 'Clothes shop', u_super: 'Supermarket', u_cafe: 'Café', u_pasaje: 'Passage to the courtyard', close: 'Close', owned: 'Yours', on: 'In use', wear: 'Use', off: 'Take off', price: '{n} coins', poor: 'Not enough coins yet. Land some tricks!', bought: 'Bought: {n}', energy: 'Energy! Faster for {n} s', mapT: 'Map and travel', parksT: 'The 7 parks', go: 'Go', homesT: 'Your houses', numT: 'Travel to a house number', numHint: '1 to {n}', rnd: 'Somewhere in the city', timeT: 'Time of day', day: 'Day', eve: 'Evening', night: 'Night', centre: 'Back to the start', far: 'You are {n} km from the start', noHouse: 'There is a park or square at this spot', hintCity: 'W push · Space ollie · F walk · E buy · T map · C car',
+      walkKey: 'Walk or get on the board', useKey: 'Buy, use', mapKey: 'Map and travel', money: 'Coins', useE: 'E: ', buy: 'Shop', buyHome: 'Buy this house', yourHome: 'Your house', house: 'House no. {n}', u_skate: 'Skate shop', u_ropa: 'Clothes shop', u_super: 'Supermarket', u_cafe: 'Café', u_pasaje: 'Passage to the courtyard', close: 'Close', owned: 'Yours', on: 'In use', wear: 'Use', off: 'Take off', price: '{n} coins', poor: 'Not enough coins yet. Land some tricks!', bought: 'Bought: {n}', energy: 'Energy! Faster for {n} s', mapT: 'Map and travel', parksT: 'The 7 parks', go: 'Go', homesT: 'Your houses', numT: 'Travel to a house number', numHint: '1 to {n}', rnd: 'Somewhere in the city', timeT: 'Time of day', day: 'Day', eve: 'Evening', night: 'Night', centre: 'Back to the start', far: 'You are {n} km from the start', noHouse: 'There is a park or square at this spot', hintCity: 'W push · Space ollie · F walk · E buy · T map · C car',
       place: 'Place', skater: 'Skater', p_hafen: 'Hafen Sol', p_plaza: 'Plaza Vieja', p_krater: 'Crater Park',
       d_hafen: 'By the sea: bowl, pool, halfpipe, mega jump', d_plaza: 'Old town: stairs, fountain, ledges, benches', d_krater: 'Dusk at the volcano: crater, lava run, bowls',
       gap_mega: 'Mega jump', gap_canal: 'Canal gap', gap_spine: 'Spine transfer', gap_six: 'Six stair', gap_double: 'Double set', gap_flower: 'Flower gap', gap_blocks: 'Block steps', gap_lava: 'Lava gap', gap_crater: 'Crater flight',
@@ -4200,7 +4317,7 @@ kbd{display:inline-block;min-width:16px;text-align:center;font:700 14px/1 var(--
     es: {
       board: 'Tabla', kFlips: 'Flips. Con A, D o S sale otro flip (varial, hardflip, laser, doble ...)', kSpec: 'Nollie, boneless (longboard: pasos de baile), mortal en el aire o revert en el suelo', kSlide: 'Powerslide', kBoard: 'Cambiar de tabla', kBook: 'Libro de trucos: todos los trucos', book: 'Libro de trucos', bookN: '{n} aprendidos', b_trick: 'Trucos', b_long: 'Longboard', b_cruiser: 'Cruiser', b_pool: 'Piscina', b_surf: 'Surfskate', b_offroad: 'Todoterreno', b_electric: 'Eléctrica', e_trick: 'La que lo hace todo: salta alto, hace todos los flips y grinda cualquier cosa.', e_long: 'Rápida y tranquila. Con O bailas sobre la tabla, con S y A o D derrapas muy lejos.', e_cruiser: 'Pequeña y ágil: acelera al instante y gira muy cerrado.', e_pool: 'Tabla ancha para bowls y piscinas: rueda mucho y da más puntos por los grabs.', e_surf: 'Va como una ola: girar a izquierda y derecha te da velocidad, sin empujar.', e_offroad: 'Ruedas grandes de aire: salta más que ninguna y sube bordillos. No grinda.', e_electric: 'Con motor: la tabla más rápida, sin empujar. No grinda.', g_wallride: 'Haz un wallride en la pared de una casa', g_backflip: 'Clava un salto mortal', g_tricks12: 'Clava 12 trucos diferentes', low: 'Para el mortal necesitas más altura', flat: 'Flips', grabs: 'Grabs en el aire', grinds: 'Grinds y slides', rest: 'Suelo, pared y aire', hB: 'Pulsa J, K, L, I. Con A, D o S sale la variante.', hG: 'Mantén Shift con W, A, S, D en cualquier dirección.', hR: 'Cae sobre un raíl, un banco o un borde. Con W o S cambias de grind.', hO: 'U nollie, O boneless, G mortal o revert, Shift manual, S con A o D powerslide. Wallride: salta en diagonal contra una pared.',
       p_ciudad: 'Ciudad Sol', d_ciudad: 'Ciudad gigante: calles, casas, tiendas, 5 parques',
-      walkKey: 'Ir a pie o subir a la tabla', useKey: 'Comprar, usar', mapKey: 'Mapa y viajes (solo ciudad)', money: 'Monedas', useE: 'E: ', buy: 'Comprar', buyHome: 'Comprar esta casa', yourHome: 'Tu casa', house: 'Casa n.º {n}', u_skate: 'Tienda de skate', u_ropa: 'Tienda de ropa', u_super: 'Supermercado', u_cafe: 'Cafetería', u_pasaje: 'Pasaje al patio interior', close: 'Cerrar', owned: 'Es tuyo', on: 'En uso', wear: 'Usar', off: 'Quitar', price: '{n} monedas', poor: 'Aún te faltan monedas. ¡Haz trucos!', bought: 'Comprado: {n}', energy: '¡Energía! Más rápido durante {n} s', mapT: 'Mapa y viajes', parksT: 'Los 7 parques', go: 'Ir', homesT: 'Tus casas', numT: 'Viajar a un número de casa', numHint: 'Del 1 al {n}', rnd: 'A cualquier sitio de la ciudad', timeT: 'Hora del día', day: 'Día', eve: 'Tarde', night: 'Noche', centre: 'Volver al inicio', far: 'Estás a {n} km del inicio', noHouse: 'En ese sitio hay un parque o una plaza', hintCity: 'W impulsar · Espacio ollie · F a pie · E comprar · T mapa · C coche',
+      walkKey: 'Ir a pie o subir a la tabla', useKey: 'Comprar, usar', mapKey: 'Mapa y viajes', money: 'Monedas', useE: 'E: ', buy: 'Comprar', buyHome: 'Comprar esta casa', yourHome: 'Tu casa', house: 'Casa n.º {n}', u_skate: 'Tienda de skate', u_ropa: 'Tienda de ropa', u_super: 'Supermercado', u_cafe: 'Cafetería', u_pasaje: 'Pasaje al patio interior', close: 'Cerrar', owned: 'Es tuyo', on: 'En uso', wear: 'Usar', off: 'Quitar', price: '{n} monedas', poor: 'Aún te faltan monedas. ¡Haz trucos!', bought: 'Comprado: {n}', energy: '¡Energía! Más rápido durante {n} s', mapT: 'Mapa y viajes', parksT: 'Los 7 parques', go: 'Ir', homesT: 'Tus casas', numT: 'Viajar a un número de casa', numHint: 'Del 1 al {n}', rnd: 'A cualquier sitio de la ciudad', timeT: 'Hora del día', day: 'Día', eve: 'Tarde', night: 'Noche', centre: 'Volver al inicio', far: 'Estás a {n} km del inicio', noHouse: 'En ese sitio hay un parque o una plaza', hintCity: 'W impulsar · Espacio ollie · F a pie · E comprar · T mapa · C coche',
       place: 'Lugar', skater: 'Figura', p_hafen: 'Hafen Sol', p_plaza: 'Plaza Vieja', p_krater: 'Parque del Cráter',
       d_hafen: 'Junto al mar: bowl, piscina, halfpipe, mega salto', d_plaza: 'Casco viejo: escaleras, fuente, bordillos, bancos', d_krater: 'Atardecer en el volcán: cráter, río de lava, bowls',
       gap_mega: 'Mega salto', gap_canal: 'Salto del canal', gap_spine: 'Cambio de spine', gap_six: 'Seis escalones', gap_double: 'Doble set', gap_flower: 'Salto de flores', gap_blocks: 'Bloques', gap_lava: 'Salto de lava', gap_crater: 'Vuelo del cráter',
@@ -4230,7 +4347,7 @@ kbd{display:inline-block;min-width:16px;text-align:center;font:700 14px/1 var(--
     fr: {
       board: 'Planche', kFlips: 'Flips. Avec A, D ou S, un autre flip (varial, hardflip, laser, double ...)', kSpec: 'Nollie, boneless (longboard : pas de danse), salto en l\'air ou revert au sol', kSlide: 'Powerslide', kBoard: 'Changer de planche', kBook: 'Livre de tricks : tous les tricks', book: 'Livre de tricks', bookN: '{n} appris', b_trick: 'Street', b_long: 'Longboard', b_cruiser: 'Cruiser', b_pool: 'Pool', b_surf: 'Surfskate', b_offroad: 'Tout-terrain', b_electric: 'Électrique', e_trick: 'La polyvalente : saute haut, passe tous les flips et grinde tout.', e_long: 'Rapide et stable. O pour danser sur la planche, S avec A ou D pour de longues glisses.', e_cruiser: 'Petite et vive : accélère tout de suite et tourne court.', e_pool: 'Large, pour les bowls et les piscines : roule longtemps, plus de points pour les grabs.', e_surf: 'Comme sur une vague : tourner à gauche et à droite donne de la vitesse, sans pousser.', e_offroad: 'Gros pneus : saute le plus haut et passe les trottoirs. Pas de grind.', e_electric: 'Avec moteur : la plus rapide, sans pousser. Pas de grind.', g_wallride: 'Fais un wallride sur un mur', g_backflip: 'Replaque un salto', g_tricks12: 'Replaque 12 tricks différents', low: 'Il te faut plus de hauteur pour le salto', flat: 'Flips', grabs: 'Grabs en l\'air', grinds: 'Grinds et slides', rest: 'Sol, mur et air', hB: 'Appuie sur J, K, L, I. Avec A, D ou S, tu fais la variante.', hG: 'Tiens Shift avec W, A, S, D dans chaque direction.', hR: 'Atterris sur un rail, un banc ou un rebord. W ou S pour changer de grind.', hO: 'U nollie, O boneless, G salto ou revert, Shift manual, S avec A ou D powerslide. Wallride : saute de biais contre un mur.',
       p_ciudad: 'Ciudad Sol', d_ciudad: 'Ville immense : rues, maisons, magasins, 5 parks',
-      walkKey: 'À pied ou sur la planche', useKey: 'Acheter, utiliser', mapKey: 'Carte et voyages (ville)', money: 'Pièces', useE: 'E : ', buy: 'Acheter', buyHome: 'Acheter cette maison', yourHome: 'Ta maison', house: 'Maison n° {n}', u_skate: 'Skateshop', u_ropa: 'Magasin de vêtements', u_super: 'Supermarché', u_cafe: 'Café', u_pasaje: 'Passage vers la cour', close: 'Fermer', owned: 'À toi', on: 'Utilisé', wear: 'Utiliser', off: 'Enlever', price: '{n} pièces', poor: 'Il te manque des pièces. Fais des tricks !', bought: 'Acheté : {n}', energy: 'Énergie ! Plus rapide pendant {n} s', mapT: 'Carte et voyages', parksT: 'Les 7 parks', go: 'Y aller', homesT: 'Tes maisons', numT: 'Aller à un numéro de maison', numHint: 'De 1 à {n}', rnd: 'Quelque part en ville', timeT: 'Moment', day: 'Jour', eve: 'Soir', night: 'Nuit', centre: 'Retour au départ', far: 'Tu es à {n} km du départ', noHouse: 'Il y a un park ou une place à cet endroit', hintCity: 'W pousser · Espace ollie · F à pied · E acheter · T carte · C voiture',
+      walkKey: 'À pied ou sur la planche', useKey: 'Acheter, utiliser', mapKey: 'Carte et voyages', money: 'Pièces', useE: 'E : ', buy: 'Acheter', buyHome: 'Acheter cette maison', yourHome: 'Ta maison', house: 'Maison n° {n}', u_skate: 'Skateshop', u_ropa: 'Magasin de vêtements', u_super: 'Supermarché', u_cafe: 'Café', u_pasaje: 'Passage vers la cour', close: 'Fermer', owned: 'À toi', on: 'Utilisé', wear: 'Utiliser', off: 'Enlever', price: '{n} pièces', poor: 'Il te manque des pièces. Fais des tricks !', bought: 'Acheté : {n}', energy: 'Énergie ! Plus rapide pendant {n} s', mapT: 'Carte et voyages', parksT: 'Les 7 parks', go: 'Y aller', homesT: 'Tes maisons', numT: 'Aller à un numéro de maison', numHint: 'De 1 à {n}', rnd: 'Quelque part en ville', timeT: 'Moment', day: 'Jour', eve: 'Soir', night: 'Nuit', centre: 'Retour au départ', far: 'Tu es à {n} km du départ', noHouse: 'Il y a un park ou une place à cet endroit', hintCity: 'W pousser · Espace ollie · F à pied · E acheter · T carte · C voiture',
       place: 'Lieu', skater: 'Rider', p_hafen: 'Hafen Sol', p_plaza: 'Plaza Vieja', p_krater: 'Parc du Cratère',
       d_hafen: 'Bord de mer : bowl, piscine, halfpipe, méga saut', d_plaza: 'Vieille ville : escaliers, fontaine, arêtes, bancs', d_krater: 'Crépuscule au volcan : cratère, lave, bowls',
       gap_mega: 'Méga saut', gap_canal: 'Saut du canal', gap_spine: 'Transfert de spine', gap_six: 'Six marches', gap_double: 'Double set', gap_flower: 'Saut des fleurs', gap_blocks: 'Blocs', gap_lava: 'Saut de lave', gap_crater: 'Vol du cratère',
@@ -4269,6 +4386,8 @@ kbd{display:inline-block;min-width:16px;text-align:center;font:700 14px/1 var(--
     kCar: ['Eigenes Auto rufen, einsteigen, aussteigen (nur Stadt)', 'Call your car, get in, get out (city only)', 'Llamar a tu coche, subir y bajar (solo ciudad)', 'Appeler ta voiture, monter, descendre (ville)'], noCar: ['Du hast noch kein Auto. Kauf eins bei AUTO SOL.', 'No car yet. Buy one at AUTO SOL.', 'Aún no tienes coche. Compra uno en AUTO SOL.', 'Pas encore de voiture. Achète-la chez AUTO SOL.'], noRoom: ['Hier passt kein Auto hin', 'No room for a car here', 'Aquí no cabe un coche', 'Pas de place pour une voiture'], slowCar: ['Erst langsamer werden', 'Slow down first', 'Frena primero', 'Ralentis d\'abord'], getIn: ['einsteigen', 'get in', 'subir al coche', 'monter'], hintCar: ['W Gas · S Bremse und zurück · Leertaste Handbremse · C aussteigen · Q anderes Auto', 'W gas · S brake and reverse · Space handbrake · C get out · Q next car', 'W acelerar · S frenar y marcha atrás · Espacio freno de mano · C bajar · Q otro coche', 'W accélérer · S freiner et reculer · Espace frein à main · C descendre · Q autre voiture'], hintCarT: ['Links lenken, Gas und Bremse · CAR aussteigen', 'Left side steers, gas and brake · CAR to get out', 'A la izquierda giras, aceleras y frenas · CAR para bajar', 'À gauche tu tournes, accélères et freines · CAR pour descendre'], gotCar: ['{n} gehört dir! Taste C ruft es.', '{n} is yours! Press C to call it.', '¡{n} es tuyo! Pulsa C para llamarlo.', '{n} est à toi ! Touche C pour l\'appeler.'],
     trialsT: ['Vulkan-Prüfungen', 'Volcano trials', 'Pruebas del volcán', 'Épreuves du volcan'], trialN: ['Prüfung', 'Trial', 'Prueba', 'Épreuve'], p_flip: ['Lande einen Flip (J, K, L oder I)', 'Land a flip (J, K, L or I)', 'Clava un flip (J, K, L o I)', 'Replaque un flip (J, K, L ou I)'], p_grind: ['Grinde 8 Meter am Stück', 'Grind 8 metres in one go', 'Grinda 8 metros seguidos', 'Grinde 8 mètres d\'un coup'], p_tunel: ['Fahr im runden Tunnel über die Senkrechte', 'Ride past vertical in the round tunnel', 'Sube por la pared del túnel hasta pasar la vertical', 'Passe la verticale dans le tunnel rond'], p_giro: ['Dreh einen 360 in der Luft', 'Spin a 360 in the air', 'Gira un 360 en el aire', 'Tourne un 360 en l\'air'], p_aros: ['Fahr in 90 Sekunden durch alle 6 Feuerringe', 'Pass all 6 fire rings in 90 seconds', 'Cruza los 6 aros de fuego en 90 segundos', 'Traverse les 6 anneaux de feu en 90 secondes'], p_salto: ['Spring über den Lava-Graben', 'Jump the lava pit', 'Salta el foso de lava', 'Saute la fosse de lave'], p_combo: ['Combo mit 3.000 Punkten', 'Combo worth 3,000 points', 'Combo de 3.000 puntos', 'Combo à 3 000 points'], p_mortal: ['Lande einen Salto (G in der Luft)', 'Land a backflip (G in the air)', 'Clava un mortal (G en el aire)', 'Replaque un salto (G en l\'air)'],
     trialOk: ['Prüfung {n} geschafft!', 'Trial {n} passed!', '¡Prueba {n} superada!', 'Épreuve {n} réussie !'], ringN: ['Feuerring {n} von 6', 'Fire ring {n} of 6', 'Aro {n} de 6', 'Anneau {n} sur 6'], ringNo: ['Zeit um, die Ringe brennen wieder', 'Out of time, the rings burn again', 'Se acabó el tiempo: los aros vuelven a arder', 'Temps écoulé, les anneaux brûlent à nouveau'], boom: ['Der Vulkan bricht aus!', 'The volcano erupts!', '¡El volcán explota!', 'Le volcan explose !'], redo: ['Prüfungen wiederholen', 'Repeat the trials', 'Repetir las pruebas', 'Refaire les épreuves'], fireIn: ['Schaff alle 8 Prüfungen, dann bricht der Vulkan aus.', 'Pass all 8 trials and the volcano will erupt.', 'Supera las 8 pruebas y el volcán explotará.', 'Réussis les 8 épreuves et le volcan explosera.'],
+    mapHint: ['Tippe auf irgendeine Stelle und du bist sofort dort.', 'Tap any spot and you go straight there.', 'Pulsa en cualquier sitio y vas directo allí.', 'Touche un endroit et tu y vas directement.'], mapLista: ['Liste', 'List', 'Lista', 'Liste'], mzIn: ['Näher', 'Zoom in', 'Acercar', 'Zoomer'], mzOut: ['Weiter weg', 'Zoom out', 'Alejar', 'Dézoomer'], mzAll: ['Ganze Karte', 'Whole map', 'Mapa entero', 'Carte entière'], mzMe: ['Wo bin ich?', 'Where am I?', '¿Dónde estoy?', 'Où suis-je ?'], ruinas: ['Verlassene Häuser', 'Abandoned houses', 'Casas abandonadas', 'Maisons abandonnées'], plaza: ['Platz', 'Square', 'Plaza', 'Place'],
+    gap_hoyo: ['Sprung übers Dachloch', 'Roof hole jump', 'Salto del agujero', 'Saut du trou'], z_nave: ['Verlassene Fabrik', 'Abandoned factory', 'Fábrica abandonada', 'Usine abandonnée'],
     z_selva: ['Dschungel', 'Jungle', 'La selva', 'La jungle'], z_volcan: ['Land der Vulkane', 'Land of volcanoes', 'Tierra de volcanes', 'Terre des volcans'], z_templo: ['Tempel im Dschungel', 'Jungle temple', 'Templo de la selva', 'Temple de la jungle'], z_cima: ['Gipfel des Vulkans', 'Volcano summit', 'Cima del volcán', 'Sommet du volcan'], z_casa: ['Verlassenes Haus', 'Abandoned house', 'Casa abandonada', 'Maison abandonnée'], placesT: ['Orte', 'Places', 'Lugares', 'Lieux'], tubeT: ['Tunnel', 'Tunnel', 'Túnel', 'Tunnel'], hT: ['Schnell in den runden Tunnel fahren und nach links oder rechts lenken. Im Modus Locker geht es sogar über die Decke.', 'Ride fast into the round tunnel and steer left or right. In easy mode you even ride across the ceiling.', 'Entra rápido en el túnel redondo y gira a izquierda o derecha. En modo relajado pasas hasta por el techo.', 'Entre vite dans le tunnel rond et tourne à gauche ou à droite. En mode cool, tu passes même au plafond.']
   };
   Object.keys(TX).forEach(function (k) { ['de', 'en', 'es', 'fr'].forEach(function (l, i) { T[l][k] = TX[k][i]; }); });
@@ -4683,12 +4802,11 @@ kbd{display:inline-block;min-width:16px;text-align:center;font:700 14px/1 var(--
   }
   function openAir(y) { var c = cam.pos; if (camera.aspect > 2.6) return false; for (var a = 0; a < 6; a++) if (C.cam(c.x + Math.cos(a * 1.047) * 1.5, c.z + Math.sin(a * 1.047) * 1.5, y) > c.y - 0.9) return false; return true; }
   // Deckenhöhe im verlassenen Haus, sonst 0
-  function roofOver(s) { var h = casaAt(s); if (!h || s.y > h.y + 2.6) return 0; return h.u < -6 ? h.y + 2.68 : h.y + 5.3 - 2.2 * Math.abs(h.v) / 6.5; }
-  var HOUSE = null;
-  function casaAt(s) {
-    if (HOUSE === null) { HOUSE = 0; C.city.PK.forEach(function (p) { if (p.s === 5) { var c = C.city.cell(p.i, p.j); c.decor.forEach(function (d) { if (d.t === 'casa') HOUSE = { x: c.x + d.x, z: c.z + d.z, y: d.y }; }); } }); }
-    if (!HOUSE) return null; var u = s.x - HOUSE.x, v = s.z - HOUSE.z; return u > -18 && u < 10 && Math.abs(v) < 6 ? { u: u, v: v, y: HOUSE.y } : null;
+  function roofOver(s) {
+    var h = casaAt(s); if (!h) return 0; var y = h.u.y; if (h.u.k === 'nave') return s.y > y + 4.2 || (h.a > 3 && h.a < 8.6 && h.b > -7.8 && h.b < -1.2) ? 0 : y + 4.25;
+    if (s.y > y + 2.6) return 0; return h.a < -6 ? y + 2.68 : y + 5.3 - 2.2 * Math.abs(h.b) / 6.5;
   }
+  function casaAt(s) { return C.city.ruinAt(s.x, s.z); }
 
   // ------------------------------------------------------------ Ton (alles wird im Browser erzeugt)
   var AC = null, sfxG, musG, noiseBuf, rollG, rollF, grindG, rumbG, windG, engO, engB, engF, engG, bird = 1, music = { next: 0, step: 0, r: seeded(3) };
@@ -4798,7 +4916,7 @@ kbd{display:inline-block;min-width:16px;text-align:center;font:700 14px/1 var(--
     else if (c === 'KeyC' && ui === 'play') carKey();
     else if (c === 'KeyF' && ui === 'play') footOrBoard();
     else if (c === 'KeyE') { if (ui === 'play') act(); else if (ui === 'shop') setUi('play'); }
-    else if (c === 'KeyT') { if (ui === 'play' && game.park === 'ciudad') openMap(); else if (ui === 'map') setUi('play'); }
+    else if (c === 'KeyT') { if (ui === 'play') openMap(); else if (ui === 'map') setUi('play'); }
     else if (c === 'KeyR' && ui === 'play') { cine = 0; $('hud').className = ''; City.own = null; game.spawn(); game.combo = { items: [], base: 0 }; cam.yaw = game.sk.dir; cam.snap = true; anim.blink = 0.5; }
     else if (c === 'Enter') { if (ui === 'pause') setUi('play'); else if (ui === 'end') start(game.mode); else if (ui === 'menu') start('free'); }
   });
@@ -4959,7 +5077,7 @@ kbd{display:inline-block;min-width:16px;text-align:center;font:700 14px/1 var(--
   // Wo bin ich? Name des Ortes beim Betreten, Prüfungen im Feuerpark, Tacho
   var hudN = 0, zoneK = '', kmK = '', barK = '';
   function zone(s) {
-    var W = C.wild, b = W.biomeX(s.x), pk = C.city.parkAt(Math.floor(s.x / 120), Math.floor(s.z / 120)), z = pk ? 'P' + pk.n : hyp(s.x - W.TEMPLE.x, s.z - W.TEMPLE.z) < 34 ? 'z_templo' : b === 'volcan' && hyp(s.x - W.BIG.x, s.z - W.BIG.z) < 75 ? 'z_cima' : b ? 'z_' + b : ''; if (pk && casaAt(s)) z = 'z_casa';
+    var W = C.wild, b = W.biomeX(s.x), pk = C.city.parkAt(Math.floor(s.x / 120), Math.floor(s.z / 120)), z = pk ? 'P' + pk.n : hyp(s.x - W.TEMPLE.x, s.z - W.TEMPLE.z) < 34 ? 'z_templo' : b === 'volcan' && hyp(s.x - W.BIG.x, s.z - W.BIG.z) < 75 ? 'z_cima' : b ? 'z_' + b : ''; var ca = C.city.ruinAt(s.x, s.z, 1); if (ca) z = ca.u.k === 'nave' ? 'z_nave' : 'z_casa';
     if (z !== zoneK) { zoneK = z; if (z && toastT < 0.8) toast(z.charAt(0) === 'P' ? pk.name : t(z)); }
     var f = C.inFire(s); if (f !== inTrial) { inTrial = f; drawGoals(); if (f && game.trial < C.TRIALS.length) { el.hint.textContent = t('fireIn'); el.hint.className = 'hint'; hintT = 9; } }
     var tx = f && game.trial < C.TRIALS.length ? t('trialN') + ' ' + (game.trial + 1) + '/' + C.TRIALS.length + ': ' + t('p_' + C.TRIALS[game.trial]) + (game.ring.t > 0 ? '  ' + Math.ceil(game.ring.t) + ' s' : '') : ''; if (tx !== barK) { barK = tx; $('trialBar').textContent = tx; $('trialBar').hidden = !tx; }
@@ -5011,6 +5129,7 @@ kbd{display:inline-block;min-width:16px;text-align:center;font:700 14px/1 var(--
       var q = game.sk, y = mini.ctx, i0; if (mini.park !== 'ciudad') { mini.cv.width = 220; mini.cv.height = 160; mini.park = 'ciudad'; }
       City.plan(y, 220, 160, q.x, q.z, 0.34, 6);
       for (i0 = 0; i0 < C.tokens.length; i0++) { if (game.tokens[i0]) continue; var tx = clamp((C.tokens[i0][0] - q.x) * 0.34 + 110, 6, 214), ty = clamp((C.tokens[i0][2] - q.z) * 0.34 + 80, 6, 154); y.fillStyle = '#ffc531'; y.strokeStyle = '#16203a'; y.lineWidth = 1.5; y.beginPath(); y.arc(tx, ty, 3.6, 0, TAU); y.fill(); y.stroke(); }
+      CC.RUINS.forEach(function (u) { var hx = (u.x - q.x) * 0.34 + 110, hy = (u.z - q.z) * 0.34 + 80; if (hx < 8 || hx > 212 || hy < 8 || hy > 152) return; y.fillStyle = '#ff8a5c'; y.strokeStyle = '#16203a'; y.lineWidth = 2; y.beginPath(); y.moveTo(hx - 8, hy); y.lineTo(hx, hy - 8); y.lineTo(hx + 8, hy); y.lineTo(hx + 5.5, hy); y.lineTo(hx + 5.5, hy + 7); y.lineTo(hx - 5.5, hy + 7); y.lineTo(hx - 5.5, hy); y.closePath(); y.fill(); y.stroke(); });      // verlassene Häuser
       var ts = trialSpot(); if (ts) { var ax = clamp((ts[0] - q.x) * 0.34 + 110, 9, 211), ay = clamp((ts[1] - q.z) * 0.34 + 80, 9, 151); y.fillStyle = '#ff5a1a'; y.strokeStyle = '#fff6e4'; y.lineWidth = 2; y.beginPath(); y.arc(ax, ay, 6 + Math.sin(clock * 5) * 1.5, 0, TAU); y.fill(); y.stroke(); }
       if (City.own) { y.fillStyle = '#2f9a8a'; y.strokeStyle = '#fff6e4'; y.lineWidth = 1.5; y.beginPath(); y.rect(clamp((City.own.x - q.x) * 0.34 + 106, 3, 210), clamp((City.own.z - q.z) * 0.34 + 76, 3, 150), 8, 8); y.fill(); y.stroke(); }
       City.cars.forEach(function (c) { y.fillStyle = '#3a4a6a'; y.fillRect((c.x - q.x) * 0.34 + 108.5, (c.z - q.z) * 0.34 + 78.5, 3, 3); });
@@ -5077,7 +5196,7 @@ kbd{display:inline-block;min-width:16px;text-align:center;font:700 14px/1 var(--
   var CC = C.city, boostT = 0, lastIn = null, promptK = '';
   function nm(it) { return it.n[store.lang] || it.n.en; }
   function earn(n) { store.money += n; save(); $('money').textContent = $('purse1').textContent = $('purse2').textContent = fmt(store.money); }
-  function cityUi() { var c = game.park === 'ciudad'; $('btnMap').hidden = !c; $('moneyBox').hidden = !c; $('money').textContent = fmt(store.money); $('tMap').hidden = !c; $('tUse').hidden = !c; $('tCar').hidden = !c || !Object.keys(store.cars).length; }
+  function cityUi() { var c = game.park === 'ciudad'; $('btnMap').hidden = $('tMap').hidden = !c && game.mode === 'run'; $('moneyBox').hidden = !c; $('money').textContent = fmt(store.money); $('tUse').hidden = !c; $('tCar').hidden = !c || !Object.keys(store.cars).length; }
   // Eigenes Auto: rufen, einsteigen, aussteigen, wechseln
   function carSpot(k) {
     var s = game.sk, D = CC.CAR[k], r, a, y; for (r = 0; r <= 16; r += 2) for (a = 0; a < (r ? 10 : 1); a++) for (y = 0; y < 2; y++) {
@@ -5137,27 +5256,118 @@ kbd{display:inline-block;min-width:16px;text-align:center;font:700 14px/1 var(--
       box.appendChild(b);
     });
   }
-  function travel(x, z, dir) { cine = 0; $('hud').className = ''; City.own = null; touchMode(false); game.spawn(x, z, dir); game.combo = { items: [], base: 0 }; C.city.near(x, z); City.reset(); cam.yaw = dir; cam.snap = true; anim.yaw = dir; anim.bailK = 0; anim.inBail = false; acc = 0; setUi('play'); }
-  function clear(x, z) { for (var r = 0; r < 30; r += 1.5) for (var a = 0; a < 8; a++) { var px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r; if (C.H(px, pz) < 0.2 && C.H(px + 0.6, pz) < 0.2 && C.H(px - 0.6, pz) < 0.2 && C.H(px, pz + 0.6) < 0.2 && C.H(px, pz - 0.6) < 0.2) return [px, pz]; } return [x, z]; }
+  function travel(x, z, dir) { if (game.park !== 'ciudad') { game.spawn(x, z, dir); game.combo = { items: [], base: 0 }; cam.yaw = dir; cam.snap = true; anim.yaw = dir; anim.bailK = 0; anim.inBail = false; acc = 0; setUi('play'); return; } cine = 0; $('hud').className = ''; City.own = null; touchMode(false); game.spawn(x, z, dir); game.combo = { items: [], base: 0 }; C.city.near(x, z); City.reset(); cam.yaw = dir; cam.snap = true; anim.yaw = dir; anim.bailK = 0; anim.inBail = false; acc = 0; setUi('play'); }
   function toNumber(n) { var q = CC.fromNumber(n), d = CC.desc(q.i, q.j); if (d.kind !== 'block') { travel(q.i * CC.P + 60, q.j * CC.P + 11.8, PI / 2); toast(t('noHouse')); return; } var L = d.lots[q.k], p = CC.lotPoint(L, 0, -2.4); travel(q.i * CC.P + p[0], q.j * CC.P + p[1], L.yaw); toast(t('house', fmt(n))); }
   function shopSpot(use) { var d = CC.desc(0, 1), i; for (i = 0; i < d.lots.length; i++) if (d.lots[i].use === use) { var p = CC.lotPoint(d.lots[i], 0, -2.6); return [p[0], CC.P + p[1], d.lots[i].yaw]; } return [60, 11.8, 0]; }
-  function SPOTS() { var W = C.wild, a = shopSpot('skate'), b = shopSpot('coche'), c = casaAt({ x: 0, z: 0, y: 0 }) || HOUSE; return [[t('u_skate'), a[0], a[1], a[2] + PI], [t('u_coche'), b[0], b[1], b[2] + PI], [t('z_selva'), -985, W.roadS(-985), -PI / 2], [t('z_templo'), W.TEMPLE.x + 38, W.TEMPLE.z + 2, -PI / 2], [t('z_casa'), c.x + 4, c.z + 22, PI], [t('z_volcan'), 1100, W.RZ, PI / 2], [t('z_cima')].concat(TOP())]; }
-  function TOP() { var B = C.wild.BIG, a, r = B.rc + 5; a = PI; return [B.x + Math.cos(a) * r, B.z + Math.sin(a) * r, -PI / 2]; }
-  function openMap() {
-    var s = game.sk, cv = $('bigmap'), x = cv.getContext('2d'), sc = cv.width / 5000, away = hyp(s.x - 60, s.z - 60); City.plan(x, cv.width, cv.height, 420, 120, sc, 11);
-    x.fillStyle = '#ff5746'; x.strokeStyle = '#fff'; x.lineWidth = 3; x.beginPath(); x.arc(clamp((s.x - 420) * sc + cv.width / 2, 10, cv.width - 10), clamp((s.z - 120) * sc + cv.height / 2, 10, cv.height - 10), 8, 0, TAU); x.fill(); x.stroke();
-    $('farT').textContent = t('far', (away / 1000).toLocaleString(store.lang, { maximumFractionDigits: away < 10000 ? 1 : 0 }));
-    var pl = $('parkList'); pl.textContent = ''; CC.PK.forEach(function (p, i) { var b = document.createElement('button'); b.className = 'go'; b.textContent = (i + 1) + '  ' + p.name; b.addEventListener('click', function () { var q = clear((p.i + p.s / 2) * CC.P, (p.j + p.s) * CC.P - 15); travel(q[0], q[1], PI); zoneK = 'P' + p.n; toast(p.name); }); pl.appendChild(b); });
-    var ol = $('spotList'); ol.textContent = ''; SPOTS().forEach(function (e) { var b = document.createElement('button'); b.className = 'go'; b.textContent = e[0]; b.addEventListener('click', function () { travel(e[1], e[2], e[3]); zoneK = ''; toast(e[0]); }); ol.appendChild(b); });
-    var hl = $('homeList'); hl.textContent = ''; $('homesT').hidden = !store.homes.length; store.homes.forEach(function (n) { var b = document.createElement('button'); b.className = 'go'; b.textContent = t('house', fmt(n)); b.addEventListener('click', function () { toNumber(n); }); hl.appendChild(b); });
-    $('numHint').textContent = t('numHint', fmt(CC.total)); var tb = $('segTime').children; for (var i = 0; i < tb.length; i++) tb[i].className = tb[i].getAttribute('data-v') === store.time ? 'on' : '';
-    setUi('map');
+  // ------------------------------------------------------------ Karte: alles sehen, irgendwo hintippen, dort sein
+  // Startplatz bei einem verlassenen Haus, mit Blick auf den Eingang; a, b: Lage im Grundriss
+  function ruinGo(u) { var q = u.k === 'nave' ? [-8.5, 24] : [4, 22], c = [1, 0, -1, 0][u.r], s = [0, 1, 0, -1][u.r]; return [u.x + c * q[0] + s * q[1], u.z - s * q[0] + c * q[1], C.wrap(PI + u.r * PI / 2)]; }
+  function parkGo(p) { var q = land((p.i + p.s / 2) * CC.P, (p.j + p.s) * CC.P - 15); return [q[0], q[1], PI]; }
+  function homeGo(n) { var q = CC.fromNumber(n), d = CC.desc(q.i, q.j), L = d.lots && d.lots[q.k], p = L ? CC.lotPoint(L, 0, -2.4) : [60, 11.8]; return [q.i * CC.P + p[0], q.j * CC.P + p[1], L ? L.yaw : PI / 2]; }
+  function PINS() {
+    var W = C.wild, a = shopSpot('skate'), b = shopSpot('coche'), o = [], T = TOP();
+    CC.PK.forEach(function (p) { o.push({ k: 'park', n: p.n + 1, x: (p.i + p.s / 2) * CC.P, z: (p.j + p.s / 2) * CC.P, name: p.name, go: function () { return parkGo(p); } }); });
+    o.push({ k: 'cima', x: W.BIG.x, z: W.BIG.z, name: t('z_cima'), go: function () { return T; } }, { k: 'templo', x: W.TEMPLE.x, z: W.TEMPLE.z, name: t('z_templo'), go: function () { return [W.TEMPLE.x + 38, W.TEMPLE.z + 2, -PI / 2]; } });
+    CC.RUINS.forEach(function (u) { o.push({ k: u.k, x: u.x, z: u.z, inPark: !!u.park, name: t(u.k === 'nave' ? 'z_nave' : 'z_casa'), go: function () { return ruinGo(u); } }); });
+    o.push({ k: 'skate', x: a[0], z: a[1], name: t('u_skate'), go: function () { return [a[0], a[1], a[2] + PI]; } }, { k: 'coche', x: b[0], z: b[1], name: t('u_coche'), go: function () { return [b[0], b[1], b[2] + PI]; } });
+    store.homes.forEach(function (n) { var g = homeGo(n); o.push({ k: 'home', x: g[0], z: g[1], name: t('house', fmt(n)), go: function () { return g; } }); }); return o;
   }
+  function TOP() { var B = C.wild.BIG, r = B.rc + 5; return [B.x - r, B.z, -PI / 2]; }
+  // nächste freie, ebene Stelle: kein Stamm, keine Wand, kein Wasser, keine Lava
+  function flat(x, z) {
+    var W = C.wild, wild = game.park === 'ciudad' && !CC.parkAt(Math.floor(x / CC.P), Math.floor(z / CC.P)) && W.biomeX(x), h = C.top(x, z), i, q;
+    if (h < -0.3) return false; if (wild === 'selva' && Math.abs(x - W.river(z)) < 10) return false; if (!wild && game.park === 'ciudad' && h > 0.2) return false;
+    for (i = 0; i < 8; i++) { var X = x + Math.cos(i * PI / 4) * 0.7, Z = z + Math.sin(i * PI / 4) * 0.7; if (Math.abs(C.top(X, Z) - h) > (wild ? 0.45 : 0.1)) return false; if (wild && Math.abs(C.top(X, Z) - W.T(X, Z)) > 0.08) return false; }
+    q = game.park === 'ciudad' ? CC.cell(Math.floor(x / CC.P), Math.floor(z / CC.P)).lavas : C.lavas; for (i = 0; q && i < q.length; i++) if (x > q[i][0] - 2 && x < q[i][2] + 2 && z > q[i][1] - 2 && z < q[i][3] + 2) return false; return true;
+  }
+  function land(x, z) { for (var r = 0; r < 60; r += r < 9 ? 1 : 2) for (var a = 0; a < (r ? 12 : 1); a++) { var X = x + Math.cos(a * PI / 6 + r) * r, Z = z + Math.sin(a * PI / 6 + r) * r; if (flat(X, Z)) return [X, Z]; } return [x, z]; }
+  // Was liegt an dieser Stelle der Karte, und wo stellt man sich dort hin?
+  function spotAt(x, z) {
+    var W = C.wild, P = CC.P, i = Math.floor(x / P), j = Math.floor(z / P), k = CC.kindOf(i, j), q, s = game.sk, d = Math.atan2(x - s.x, z - s.z);
+    if (k === 'park') { var p = CC.parkAt(i, j), m = 9, x0 = p.i * P + m, z0 = p.j * P + m, S = p.s * P - 2 * m; q = land(clamp(x, x0, x0 + S), clamp(z, z0, z0 + S)); return { name: p.name, go: [q[0], q[1], Math.atan2((p.i + p.s / 2) * P - q[0], (p.j + p.s / 2) * P - q[1])] }; }
+    if (k === 'volcan') { var v = W.volcanoes(z), n; for (n = 0; n < v.length; n++) { var dx = x - v[n].x, dz = z - v[n].z, e = hyp(dx, dz) || 1; if (e < v[n].rc + 4) { var r = v[n].rc + 5; if (e < 1.5) { dx = -1; dz = 0; e = 1; } q = [v[n].x + dx / e * r, v[n].z + dz / e * r]; return { name: t(v[n] === W.BIG || hyp(v[n].x - W.BIG.x, v[n].z - W.BIG.z) < 5 ? 'z_cima' : 'z_volcan'), go: [q[0], q[1], Math.atan2(dx, dz)] }; } } }
+    if (k === 'selva' || k === 'volcan') { q = land(x, z); return { name: t('z_' + k), go: [q[0], q[1], d] }; }
+    if (k === 'plaza') { q = land(clamp(x, i * P + 10, i * P + P - 10), clamp(z, j * P + 10, j * P + P - 10)); return { name: t('plaza'), go: [q[0], q[1], d] }; }
+    // Stadt: auf den nächsten Gehweg, Blick die Straße entlang
+    var lx = x - i * P, lz = z - j * P, a = 10, b = P - 10, ex = Math.min(lx, P - lx), ez = Math.min(lz, P - lz); if (ex < ez) { lx = lx < P / 2 ? a : b; lz = clamp(lz, a, b); d = Math.cos(d) < 0 ? PI : 0; } else { lz = lz < P / 2 ? a : b; lx = clamp(lx, a, b); d = Math.sin(d) < 0 ? -PI / 2 : PI / 2; }
+    q = land(i * P + lx, j * P + lz); return { name: t('p_ciudad'), go: [q[0], q[1], d] };
+  }
+  var MV = { x: 60, z: 120, sc: 0.15, w: 1, h: 1, dpr: 1, pins: [], hot: null, req: 0, solo: false, img: null }, bm = $('bigmap'), MW = 7900, MH = 2500;
+  function fitAll() { MV.sc = Math.min(MV.w / MW, MV.h / MH); MV.x = 60; MV.z = 120; drawMap(); }
+  function sizeMap() { var r = $('mapBox').getBoundingClientRect(); MV.w = Math.max(80, r.width); MV.h = Math.max(80, r.height); MV.dpr = Math.min(window.devicePixelRatio || 1, 2); bm.width = Math.round(MV.w * MV.dpr); bm.height = Math.round(MV.h * MV.dpr); }
+  function zoomMap(f, px, pz) { var lo = Math.min(MV.w / MW, MV.h / MH) * 0.75, n = clamp(MV.sc * f, lo, 1.8); if (px === undefined) { px = MV.w / 2; pz = MV.h / 2; } MV.x += (px - MV.w / 2) * (1 / MV.sc - 1 / n); MV.z += (pz - MV.h / 2) * (1 / MV.sc - 1 / n); MV.sc = n; drawMap(); }
+  function drawMap() { if (!MV.req) MV.req = requestAnimationFrame(function () { MV.req = 0; if (ui === 'map') paintMap(); }); }
+  function sx(v) { return (v - MV.x) * MV.sc + MV.w / 2; } function sz(v) { return (v - MV.z) * MV.sc + MV.h / 2; }
+  function glyph(x, k, n) {      // kleine Zeichen in einem Kreis mit Halbmesser 13
+    x.fillStyle = '#16203a'; x.strokeStyle = '#16203a'; x.lineWidth = 2; x.lineJoin = 'round'; x.lineCap = 'round'; x.beginPath();
+    if (k === 'park') { x.font = '800 15px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(n, 0, 1); }
+    else if (k === 'casa') { x.moveTo(-7, 0); x.lineTo(0, -7); x.lineTo(3, -4); x.lineTo(2, -1); x.lineTo(7, 0); x.lineTo(5, 1); x.lineTo(5, 7); x.lineTo(-5, 7); x.lineTo(-5, 1); x.closePath(); x.fill(); x.fillStyle = '#ff8a5c'; x.fillRect(-1.6, 2, 3.4, 5); }
+    else if (k === 'nave') { x.moveTo(-7, 6); x.lineTo(-7, -4); x.lineTo(-2.4, -1); x.lineTo(-2.4, -4); x.lineTo(2.2, -1); x.lineTo(2.2, -7); x.lineTo(7, -7); x.lineTo(7, 6); x.closePath(); x.fill(); }
+    else if (k === 'home') { x.moveTo(-7, 0); x.lineTo(0, -7); x.lineTo(7, 0); x.lineTo(5, 0); x.lineTo(5, 7); x.lineTo(-5, 7); x.lineTo(-5, 0); x.closePath(); x.fill(); }
+    else if (k === 'skate') { x.moveTo(-8, -3); x.lineTo(-5, 0); x.lineTo(5, 0); x.lineTo(8, -3); x.stroke(); x.beginPath(); x.arc(-3.6, 4, 2, 0, TAU); x.arc(3.6, 4, 2, 0, TAU); x.fill(); }
+    else if (k === 'coche') { x.moveTo(-8, 3); x.lineTo(-8, -1); x.lineTo(-4.4, -2); x.lineTo(-2.4, -5.5); x.lineTo(3, -5.5); x.lineTo(5, -2); x.lineTo(8, -1); x.lineTo(8, 3); x.closePath(); x.fill(); x.beginPath(); x.arc(-4.2, 4, 2.4, 0, TAU); x.arc(4.2, 4, 2.4, 0, TAU); x.fill(); }
+    else if (k === 'templo') { x.fillRect(-8, 4, 16, 3); x.fillRect(-5.6, 0, 11.2, 3); x.fillRect(-3.4, -4, 6.8, 3); }
+    else if (k === 'cima') { x.moveTo(-8, 6); x.lineTo(-3, -4); x.lineTo(3, -4); x.lineTo(8, 6); x.closePath(); x.fill(); x.strokeStyle = '#d8351a'; x.beginPath(); x.moveTo(-3, -5); x.lineTo(0, -1); x.lineTo(3, -5); x.stroke(); }
+  }
+  var PINC = { park: '#ffc531', casa: '#ff8a5c', nave: '#ff8a5c', home: '#8fe0d8', skate: '#fff6e4', coche: '#fff6e4', templo: '#d8e6a8', cima: '#ffb09a' };
+  function shownPin(p) { return !(p.inPark && MV.sc < 0.085) && !((p.k === 'skate' || p.k === 'coche') && MV.sc < 0.2); }
+  function pinR() { return MV.sc < 0.085 ? 10 : 13; }
+  function me(x, X, Z, dir, far) { x.save(); x.translate(X, Z); if (!far) { x.fillStyle = 'rgba(255,87,70,.28)'; x.beginPath(); x.arc(0, 0, 21, 0, TAU); x.fill(); } x.rotate(dir); x.fillStyle = '#ff5746'; x.strokeStyle = '#fff6e4'; x.lineWidth = 2.5; x.beginPath(); x.moveTo(0, -13); x.lineTo(9, 10); x.lineTo(0, 5); x.lineTo(-9, 10); x.closePath(); x.fill(); x.stroke(); x.restore(); }
+  function paintMap() {
+    var x = bm.getContext('2d'), k = MV.dpr, s = game.sk, i, p, X, Z, box = []; x.setTransform(1, 0, 0, 1, 0, 0);
+    if (MV.solo) { x.fillStyle = '#16203a'; x.fillRect(0, 0, bm.width, bm.height); x.setTransform(k, 0, 0, k, 0, 0); var q = MV.half; x.drawImage(MV.img, sx(-q[0]), sz(-q[1]), 2 * q[0] * MV.sc, 2 * q[1] * MV.sc); me(x, sx(s.x), sz(s.z), PI - s.dir); return; }
+    City.plan(x, bm.width, bm.height, MV.x, MV.z, MV.sc * k, 0); x.setTransform(k, 0, 0, k, 0, 0);
+    function word(txt, X, Z, px, al, fill) { x.font = '800 ' + px + 'px "Barlow Condensed",sans-serif'; x.textAlign = al || 'center'; x.textBaseline = 'middle'; var w = x.measureText(txt).width, l = al === 'left' ? X : al === 'right' ? X - w : X - w / 2, b = [l - 3, Z - px * 0.6, l + w + 3, Z + px * 0.6]; if (b[0] < 0 || b[2] > MV.w) return false; for (var n = 0; n < box.length; n++) { var o = box[n]; if (b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]) return false; } box.push(b); x.lineJoin = 'round'; x.strokeStyle = 'rgba(22,32,58,.86)'; x.lineWidth = px * 0.26; x.strokeText(txt, X, Z); x.fillStyle = fill || '#fff6e4'; x.fillText(txt, X, Z); return true; }
+    var R = pinR(), on = MV.pins.filter(shownPin); on.forEach(function (p) { X = sx(p.x); Z = sz(p.z); if (X > -20 && X < MV.w + 20 && Z > -20 && Z < MV.h + 20) box.push([X - R - 1, Z - R - 1, X + R + 1, Z + R + 1]); });
+    var zb = $('mapZoom').getBoundingClientRect(), bb = bm.getBoundingClientRect(); box.push([zb.left - bb.left - 4, zb.top - bb.top - 4, zb.right - bb.left + 4, zb.bottom - bb.top + 4]);
+    if (MV.sc < 0.3) { var big = clamp(MV.w / 44, 15, 26); word(t('z_selva').toUpperCase(), sx(-2500), sz(760), big, 'center', '#d6f0b0') || word(t('z_selva').toUpperCase(), sx(-2700), sz(-760), big, 'center', '#d6f0b0'); word(t('z_volcan').toUpperCase(), sx(2650), sz(1130), big, 'center', '#ffd9a8') || word(t('z_volcan').toUpperCase(), sx(2350), sz(1130), big * 0.72, 'center', '#ffd9a8'); word(t('p_ciudad').toUpperCase(), sx(80), sz(1230), big, 'center'); }
+    for (i = on.length - 1; i >= 0; i--) { p = on[i]; X = sx(p.x); Z = sz(p.z); if (X < -20 || X > MV.w + 20 || Z < -20 || Z > MV.h + 20) continue; x.save(); x.translate(X, Z); var g = R / 13 * (p === MV.hot ? 1.25 : 1); x.scale(g, g); x.fillStyle = p === MV.hot ? '#fff' : PINC[p.k]; x.strokeStyle = '#16203a'; x.lineWidth = 2.5; x.beginPath(); x.arc(0, 0, 13, 0, TAU); x.fill(); x.stroke(); glyph(x, p.k, p.n); x.restore(); }
+    on.forEach(function (p) { var pk = p.k === 'park'; if (MV.sc < (pk ? 0.1 : p.k === 'cima' || p.k === 'templo' ? 0.12 : 0.3)) return; var f = pk ? 17 : 16, X = sx(p.x), Z = sz(p.z); word(p.name, X, Z + R + 12, f) || word(p.name, X, Z - R - 12, f) || word(p.name, X + R + 6, Z, f, 'left') || word(p.name, X - R - 6, Z, f, 'right'); });
+    X = sx(s.x); Z = sz(s.z); if (X < 0 || Z < 0 || X > MV.w || Z > MV.h) { var a = Math.atan2(X - MV.w / 2, Z - MV.h / 2); me(x, clamp(X, 24, MV.w - 24), clamp(Z, 24, MV.h - 24), PI - a, true); } else me(x, X, Z, PI - s.dir);
+  }
+  function pinAt(px, pz, r) { var b = null, d = r; MV.pins.forEach(function (p) { if (!shownPin(p)) return; var e = hyp(sx(p.x) - px, sz(p.z) - pz); if (e < d) { d = e; b = p; } }); return b; }
+  function goMap(px, pz, touch) {
+    var x = (px - MV.w / 2) / MV.sc + MV.x, z = (pz - MV.h / 2) / MV.sc + MV.z, q;
+    if (MV.solo) { q = MV.half; if (Math.abs(x) > q[0] || Math.abs(z) > q[1]) return; q = land(clamp(x, 2 - q[0], q[0] - 2), clamp(z, 2 - q[1], q[1] - 2)); travel(q[0], q[1], Math.atan2(-q[0], -q[1])); return; }
+    var p = pinAt(px, pz, touch ? 19 : 17), e = p ? { name: p.name, go: p.go() } : spotAt(x, z); travel(e.go[0], e.go[1], e.go[2]); zoneK = ''; toast(e.name);
+  }
+  function lists() {
+    function fill(id, a) { var o = $(id); o.textContent = ''; a.forEach(function (e) { var b = document.createElement('button'); b.className = 'go'; b.textContent = e[0]; b.addEventListener('click', e[1]); o.appendChild(b); }); }
+    function to(p) { return function () { var g = p.go(); travel(g[0], g[1], g[2]); zoneK = ''; toast(p.name); }; } function pin(k) { return MV.pins.filter(function (p) { return p.k === k; }).map(function (p) { return [(p.n ? p.n + '  ' : '') + p.name, to(p)]; }); }
+    var W = C.wild, ru = MV.pins.filter(function (p) { return p.k === 'casa' || p.k === 'nave'; });
+    fill('parkList', pin('park')); fill('homeList', pin('home')); $('homesT').hidden = !store.homes.length;
+    fill('spotList', [[t('ruinas') + ' (' + ru.length + ')', function () { to(ru[MV.ru = ((MV.ru === undefined ? -1 : MV.ru) + 1) % ru.length])(); }]].concat(pin('skate'), pin('coche'), [[t('z_selva'), function () { travel(-985, W.roadS(-985), -PI / 2); zoneK = ''; toast(t('z_selva')); }]], pin('templo'), [[t('z_volcan'), function () { travel(1100, W.RZ, PI / 2); zoneK = ''; toast(t('z_volcan')); }]], pin('cima')));
+    var s = game.sk, away = hyp(s.x - 60, s.z - 60); $('farT').textContent = t('far', (away / 1000).toLocaleString(store.lang, { maximumFractionDigits: away < 10000 ? 1 : 0 }));
+    $('numHint').textContent = t('numHint', fmt(CC.total)); var tb = $('segTime').children; for (var i = 0; i < tb.length; i++) tb[i].className = tb[i].getAttribute('data-v') === store.time ? 'on' : '';
+  }
+  function openMap() {
+    var c = game.park === 'ciudad'; if (!c && game.mode === 'run') return; MV.solo = !c; MV.hot = null; $('mapTip').hidden = true; $('map').className = 'mapa' + (c ? '' : ' solo'); $('mapList').setAttribute('aria-expanded', 'false');
+    ['mzIn', 'mzOut', 'mzAll', 'mzMe'].forEach(function (k) { $(k).title = t(k); $(k).setAttribute('aria-label', t(k)); }); setUi('map'); sizeMap();
+    if (!c) { MV.half = C.sizeOf(game.park); MV.img = World.mapCanvas(game.park, 900); MV.x = MV.z = 0; MV.sc = Math.min(MV.w / 2 / MV.half[0], MV.h / 2 / MV.half[1]) * 0.98; paintMap(); return; }
+    MV.pins = PINS(); lists(); fitAll(); paintMap();
+  }
+  (function () {      // Finger, Maus und Rad auf der Karte
+    var pt = {}, moved = 0, two = 0, last = null; function pos(e) { var r = bm.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; } function ids() { return Object.keys(pt); }
+    function tip(p, q) { var h = $('mapTip'); if (MV.hot !== p) { MV.hot = p; drawMap(); } bm.className = p ? 'pin' : ''; h.hidden = !p; if (p) { h.textContent = p.name; var w = h.offsetWidth; h.style.transform = 'translate(' + Math.round(clamp(q[0] - w / 2, 4, MV.w - w - 4)) + 'px,' + Math.round(q[1] > 60 ? q[1] - 52 : q[1] + 26) + 'px)'; } }
+    bm.addEventListener('pointerdown', function (e) { if (e.button > 0) return; e.preventDefault(); if (!ids().length) { moved = 0; two = 0; } pt[e.pointerId] = pos(e); if (ids().length > 1) two = 1; try { bm.setPointerCapture(e.pointerId); } catch (x) { /* egal */ } });
+    bm.addEventListener('pointermove', function (e) {
+      var q = pos(e), o = pt[e.pointerId], k = ids(); if (!o) { if (e.pointerType === 'mouse' && !MV.solo) tip(pinAt(q[0], q[1], 18), q); return; } if (MV.solo) return;
+      if (k.length === 1) { moved += hyp(q[0] - o[0], q[1] - o[1]); if (moved > 6) { bm.className = 'drag'; $('mapTip').hidden = true; MV.x -= (q[0] - o[0]) / MV.sc; MV.z -= (q[1] - o[1]) / MV.sc; drawMap(); } }
+      else { var a = pt[k[0] === String(e.pointerId) ? k[1] : k[0]], d0 = hyp(o[0] - a[0], o[1] - a[1]), d1 = hyp(q[0] - a[0], q[1] - a[1]); MV.x -= (q[0] - o[0]) / 2 / MV.sc; MV.z -= (q[1] - o[1]) / 2 / MV.sc; if (d0 > 8 && d1 > 8) zoomMap(d1 / d0, (q[0] + a[0]) / 2, (q[1] + a[1]) / 2); }
+      pt[e.pointerId] = q;
+    });
+    function up(e) { var o = pt[e.pointerId]; if (!o) return; delete pt[e.pointerId]; if (ids().length) return; bm.className = ''; if (e.type === 'pointerup' && moved <= 6 && !two && ui === 'map') goMap(o[0], o[1], e.pointerType === 'touch'); }
+    bm.addEventListener('pointerup', up); bm.addEventListener('pointercancel', up); bm.addEventListener('pointerleave', function () { if (!ids().length) tip(null); });
+    bm.addEventListener('wheel', function (e) { e.preventDefault(); if (MV.solo) return; var q = pos(e); zoomMap(Math.exp(-clamp(e.deltaY * (e.deltaMode ? 24 : 1), -240, 240) * (e.ctrlKey ? 0.01 : 0.0022)), q[0], q[1]); tip(pinAt(q[0], q[1], 18), q); }, { passive: false });
+    $('mzIn').addEventListener('click', function () { zoomMap(1.6); }); $('mzOut').addEventListener('click', function () { zoomMap(1 / 1.6); }); $('mzAll').addEventListener('click', fitAll); $('mzMe').addEventListener('click', function () { MV.x = game.sk.x; MV.z = game.sk.z; MV.sc = Math.max(MV.sc, 0.45); drawMap(); });
+    $('mapList').addEventListener('click', function () { var on = $('map').classList.toggle('list'); this.setAttribute('aria-expanded', String(on)); });
+    window.addEventListener('resize', function () { if (ui !== 'map') return; sizeMap(); if (MV.solo) { MV.sc = Math.min(MV.w / 2 / MV.half[0], MV.h / 2 / MV.half[1]) * 0.98; paintMap(); } else drawMap(); });
+  })();
   $('numGo').addEventListener('submit', function (e) { e.preventDefault(); var n = parseInt(($('num').value || '').replace(/\D/g, ''), 10); if (n >= 1 && n <= CC.total) toNumber(n); });
   $('rndGo').addEventListener('click', function () { toNumber(1 + Math.floor(Math.random() * CC.total)); });
   $('startGo').addEventListener('click', function () { var p = C.spawnOf('ciudad'); travel(p[0], p[1], p[2]); });
-  $('segTime').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; store.time = b.getAttribute('data-v'); save(); World.setTime(store.time); openMap(); });
-  $('btnMap').addEventListener('click', function () { if (ui === 'play') openMap(); });
+  $('segTime').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; store.time = b.getAttribute('data-v'); save(); World.setTime(store.time); lists(); });
+  $('btnMap').addEventListener('click', function () { if (ui === 'play') openMap(); }); $('mini').addEventListener('pointerdown', function (e) { e.preventDefault(); e.stopPropagation(); if (ui === 'play') openMap(); });
   $('prompt').addEventListener('click', act); $('shopX').addEventListener('click', function () { setUi('play'); }); $('mapX').addEventListener('click', function () { setUi('play'); });
   [['tFoot', footOrBoard], ['tUse', act], ['tMap', openMap], ['tCar', carKey]].forEach(function (e) { $(e[0]).addEventListener('pointerdown', function (v) { v.preventDefault(); if (ui === 'play') e[1](); }); });
   $('goFree').addEventListener('click', function () { start('free'); });
@@ -5207,7 +5417,7 @@ kbd{display:inline-block;min-width:16px;text-align:center;font:700 14px/1 var(--
     World.follow(sk.x - O.x, sk.z - O.z);
     if (ui === 'play' && (mini.n++ % 3 === 0)) drawMini();
     soundFrame();
-    if (!noDraw) renderer.render(scene, camera);
+    if (!noDraw && ui !== 'map') renderer.render(scene, camera);
   }
   function frame(now) {
     if (!running) return;
