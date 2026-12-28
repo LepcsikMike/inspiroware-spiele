@@ -3335,16 +3335,16 @@ kbd{display:inline-block;min-width:16px;text-align:center;font:700 14px/1 var(--
     ER.smoke = []; var sm = K.TX.humo; for (var i = 0; i < 46; i++) { var s = new THREE.Sprite(new THREE.SpriteMaterial({ map: sm, transparent: true, depthWrite: false, fog: false, opacity: 0, rotation: i * 1.7 })); s.userData = { t: i / 46 * 20, a: i * 2.4, k: 0.7 + (i * 7 % 10) / 14 }; s.renderOrder = 4; ER.smoke.push(s); ER.g.add(s); }
     // Gesteinsbrocken mit Glutspur
     ER.bombs = []; var bm = new THREE.MeshBasicMaterial({ color: 0xff7a2a, fog: false }), bg = stone(5, 1); for (i = 0; i < 16; i++) { var me = new THREE.Mesh(bg, bm); me.userData = { life: 0, v: new V3() }; me.visible = false; ER.bombs.push(me); ER.g.add(me); }
-    ER.light = new THREE.PointLight(0xff6a22, 0, 1400, 1.1); ER.light.position.set(0, B.H * 0.95, 0); ER.g.add(ER.light);
+    ER.light = new THREE.PointLight(0xff6a22, 0, 1400, 1.1); root.add(ER.light);      // immer in der Szene, sonst müssten beim Ausbruch alle Materialien neu übersetzt werden
     var gl = ER.glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: K.TX.glow, color: 0xff5a1a, transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending, opacity: 0 })); gl.position.set(0, B.H * 0.92, 0); gl.scale.set(420, 330, 1); ER.g.add(gl);
   }
   function erupt(quiet) { if (!ER.g) flows(); ER.on = true; ER.t = quiet ? 60 : 0; ER.prog.value = quiet ? 1e4 : 0; ER.g.visible = true; }
-  function calm() { ER.on = false; ER.live = 0; ER.shake = 0; if (ER.g) ER.g.visible = false; }
+  function calm() { ER.on = false; ER.live = 0; ER.shake = 0; if (ER.g) { ER.g.visible = false; ER.light.intensity = 0; } }
   var next = 0;
   function spark(p, h, sp, big) { var i = next; next = (next + 1) % ER.N; var a = Math.random() * TAU, r = Math.random(); ER.pos[i * 3] = Math.cos(a) * r * 9; ER.pos[i * 3 + 1] = h; ER.pos[i * 3 + 2] = Math.sin(a) * r * 9; ER.vel[i * 3] = Math.cos(a) * r * sp * 0.34; ER.vel[i * 3 + 1] = sp * (0.55 + Math.random() * 0.5); ER.vel[i * 3 + 2] = Math.sin(a) * r * sp * 0.34; ER.life[i] = 2.6 + Math.random() * 3.4; }
   function stepErupt(dt) {
     if (!ER.on) return; ER.t += dt; var t = ER.t, pow = t < 1.6 ? 0.12 : t < 26 ? 1 : t < 40 ? lerp(1, 0.28, (t - 26) / 14) : 0.24 + 0.1 * Math.sin(t * 0.5), i, h0 = W.lakeOf(B) + 2; ER.live = pow; ER.prog.value = t < 1e3 ? Math.max(0, t - 2.4) * 26 : 1e4;
-    ER.g.position.set(B.x - O.x, 0, B.z - O.z); var n = pow * 620 * dt; n = Math.floor(n) + (Math.random() < n % 1 ? 1 : 0); while (n-- > 0) spark(0, h0, 30 + 55 * pow, 0);
+    ER.g.position.set(B.x - O.x, 0, B.z - O.z); ER.light.position.set(B.x - O.x, B.H * 0.95, B.z - O.z); var n = pow * 620 * dt; n = Math.floor(n) + (Math.random() < n % 1 ? 1 : 0); while (n-- > 0) spark(0, h0, 30 + 55 * pow, 0);
     for (i = 0; i < ER.N; i++) { if (ER.life[i] <= 0) continue; ER.life[i] -= dt; ER.vel[i * 3 + 1] -= 17 * dt; var k = i * 3; ER.pos[k] += ER.vel[k] * dt; ER.pos[k + 1] += ER.vel[k + 1] * dt; ER.pos[k + 2] += ER.vel[k + 2] * dt; var q = clamp(ER.life[i] / 4, 0, 1); ER.col[k] = 1.2 * q + 0.25; ER.col[k + 1] = 0.75 * q * q + 0.06; ER.col[k + 2] = 0.24 * q * q * q; if (ER.life[i] <= 0 || (ER.vel[k + 1] < 0 && ER.pos[k + 1] < 60)) { ER.life[i] = 0; ER.pos[k + 1] = -999; } }
     ER.pts.geometry.attributes.position.needsUpdate = true; ER.pts.geometry.attributes.color.needsUpdate = true;
     ER.smoke.forEach(function (s) { var u = s.userData; u.t += dt * (0.55 + 0.5 * pow); if (u.t > 20) u.t -= 20; var f = u.t / 20, y = h0 + 8 + f * 430, r = 6 + f * f * 120; s.position.set(Math.cos(u.a + f * 2) * r * 0.35 + f * f * 210, y, Math.sin(u.a + f * 2) * r * 0.35 - f * f * 90); var sc = (54 + f * 390) * u.k * (0.6 + 0.4 * pow); s.scale.set(sc, sc, 1); s.material.rotation += dt * 0.05 * (u.k - 0.9); s.material.opacity = clamp(t / 3, 0, 1) * Math.sin(PI * Math.min(1, f * 1.06 + 0.05)) * (0.5 + 0.42 * pow); var w = clamp(1 - f * 4.5, 0, 1) * (0.5 + pow), g = 0.10 + f * 0.24 * (1 - 0.75 * night); s.material.color.setRGB(g + w * 0.85, g + w * 0.24, g + w * 0.05); });
@@ -3370,7 +3370,7 @@ kbd{display:inline-block;min-width:16px;text-align:center;font:700 14px/1 var(--
     init: function (o) {
       K = o.K; Pool = o.Pool; root = o.root; O = o.O; L3 = o.L3; ['selva', 'tierra', 'lava', 'roca', 'corteza', 'dosel'].forEach(function (n) { X[n] = K.file(n); X[n + '_n'] = K.file(n + '_n', 1); }); X.agua = K.file('agua_n', 1); X.hojas = K.file('hojas'); X.hojas.wrapS = X.hojas.wrapT = THREE.ClampToEdgeWrapping; X.asphalt = o.asphalt;
       mats.selva = ground('selva'); mats.volcan = ground('volcan'); mats.fern = ground('volcan', farU); mats.dosel = new THREE.MeshStandardMaterial({ map: X.dosel, normalMap: X.dosel_n, roughness: 0.9, envMapIntensity: 0.4, side: THREE.DoubleSide }); mats.dosel.normalScale.set(1.6, 1.6);
-      mats.agua = new THREE.MeshStandardMaterial({ color: K.col(0x2c4a3c), normalMap: X.agua, roughness: 0.06, metalness: 0.1, envMapIntensity: 1.3, transparent: true, opacity: 0.8, depthWrite: false }); mats.agua.normalScale.set(0.5, 0.5); makePools(); farVolcanoes();
+      mats.agua = new THREE.MeshStandardMaterial({ color: K.col(0x2c4a3c), normalMap: X.agua, roughness: 0.06, metalness: 0.1, envMapIntensity: 1.3, transparent: true, opacity: 0.8, depthWrite: false }); mats.agua.normalScale.set(0.5, 0.5); makePools(); farVolcanoes(); flows();
     },
     refill: function (px, pz, jump) { plan(px, pz); if (jump) pump(900); farG.children.forEach(function (m) { var v = m.userData; m.position.set(v.x - O.x, v.y || 0, v.z - O.z); m.visible = Math.hypot(v.x - px, v.z - pz) < 3300; }); for (var k in cells) cells[k].g.position.set(cells[k].i * P - O.x, 0, cells[k].j * P - O.z); lx = 1e9; },
     update: function (dt, game, world, cam) {
