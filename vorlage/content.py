@@ -14,13 +14,81 @@ Die Texte sind HTML: Anführungszeichen " in Titel und Beschreibung vermeiden. R
 
 SPIELE = [
     {
+        'slug': 'skate-sol',
+        'farbe': '#ffc42e',
+        'download': '',
+        'spielmodus': 'SinglePlayer',
+        'galerie': [0, 2],
+        'galerie_umbruch': False,
+        'en': {
+            'name': 'Skate Sol 3D',
+            'art': 'Skateboarding',
+            'titel': 'Skate Sol 3D: free 3D skateboard game in your browser',
+            'desc': 'Skate through a giant city with five huge parks, seven boards and 58 tricks. Free 3D skateboard game in your browser, no ads and no purchases.',
+            'kurz': 'Your board. Your city. Just roll.',
+            'lead': 'Skateboarding in 3D through Ciudad Sol, a giant city with streets, traffic, benches, houses and shops you can enter. Choose your board, chain your tricks and find your favourite spot.',
+            'laedt': 'Loads in your browser, about 9 MB. No installation.',
+            'spieler': '1',
+            'geraet': 'Computer with keyboard',
+            'punkte': [
+                'Seven boards that ride differently: trick board, longboard, cruiser, pool board, surfskate, off-road board and e-board.',
+                '58 tricks with a trick book: flips, grabs, grinds, wallrides, slides, body flips and longboard dance steps.',
+                'Ciudad Sol: a city without end, with five giant skateparks, a map and fast travel.',
+                'Three more places: Hafen Sol by the sea, Plaza Vieja in the old town and Crater Park at the volcano.',
+                'Free session without a clock, or a two minute run for the best score.',
+                'Collect coins with your tricks and spend them in the city on clothes, board designs or even a house. It is play money, nothing costs real money.',
+                'Easy mode for beginners, real mode for precise landings. By day, in the evening or at night.',
+            ],
+        },
+        'de': {
+            'name': 'Skate Sol 3D',
+            'art': 'Skateboard',
+            'titel': 'Skate Sol 3D: kostenloses 3D-Skateboardspiel im Browser',
+            'desc': 'Skate durch eine riesige Stadt mit fünf großen Parks, sieben Boards und 58 Tricks. Kostenloses 3D-Skateboardspiel im Browser, ohne Werbung und Käufe.',
+            'kurz': 'Dein Board. Deine Stadt. Einfach rollen.',
+            'lead': 'Skateboard in 3D durch Ciudad Sol, eine riesige Stadt mit Straßen, Verkehr, Bänken, Häusern und Läden, in die du hineingehen kannst. Wähle dein Board, verbinde deine Tricks und finde deinen Lieblingsplatz.',
+            'laedt': 'Lädt im Browser, etwa 9 MB. Keine Installation.',
+            'spieler': '1',
+            'geraet': 'Computer mit Tastatur',
+            'punkte': [
+                'Sieben Boards, die sich verschieden fahren: Trickboard, Longboard, Cruiser, Poolboard, Surfskate, Geländeboard und E-Board.',
+                '58 Tricks mit Trickbuch: Flips, Grabs, Grinds, Wallrides, Slides, Saltos und Tanzschritte auf dem Longboard.',
+                'Ciudad Sol: eine Stadt ohne Ende, mit fünf riesigen Skateparks, Karte und Schnellreise.',
+                'Drei weitere Plätze: Hafen Sol am Meer, Plaza Vieja in der Altstadt und Crater Park am Vulkan.',
+                'Freie Session ohne Uhr oder ein Lauf von zwei Minuten um die beste Punktzahl.',
+                'Sammle mit deinen Tricks Münzen und gib sie in der Stadt für Kleidung, Board-Designs oder sogar ein Haus aus. Das ist Spielgeld, nichts kostet echtes Geld.',
+                'Einfacher Modus zum Einsteigen, echter Modus für genaue Landungen. Bei Tag, am Abend oder in der Nacht.',
+            ],
+        },
+        'es': {
+            'name': 'Skate Sol 3D',
+            'art': 'Skate',
+            'titel': 'Skate Sol 3D: juego de skate 3D gratis en el navegador',
+            'desc': 'Patina por una ciudad gigante con cinco parques enormes, siete tablas y 58 trucos. Juego de skate 3D gratis en el navegador, sin anuncios ni compras.',
+            'kurz': 'Tu tabla. Tu ciudad. A rodar.',
+            'lead': 'Skate en 3D por Ciudad Sol, una ciudad gigante con calles, tráfico, bancos, casas y tiendas en las que puedes entrar. Elige tu tabla, encadena trucos y encuentra tu lugar favorito.',
+            'laedt': 'Se carga en el navegador, unos 9 MB. Sin instalación.',
+            'spieler': '1',
+            'geraet': 'Ordenador con teclado',
+            'punkte': [
+                'Siete tablas que se conducen de forma distinta: tabla de trucos, longboard, cruiser, tabla de piscina, surfskate, tabla todoterreno y tabla eléctrica.',
+                '58 trucos con su libro: flips, grabs, grinds, wallrides, slides, mortales y pasos de baile en el longboard.',
+                'Ciudad Sol: una ciudad sin fin, con cinco skateparks gigantes, mapa y viaje rápido.',
+                'Tres lugares más: Hafen Sol junto al mar, Plaza Vieja en el casco antiguo y Crater Park en el volcán.',
+                'Sesión libre sin reloj o una ronda de dos minutos para lograr la mejor puntuación.',
+                'Gana monedas con tus trucos y gástalas en la ciudad en ropa, diseños de tabla o incluso una casa. Es dinero de juego, nada cuesta dinero real.',
+                'Modo fácil para empezar, modo real para aterrizajes precisos. De día, al atardecer o de noche.',
+            ],
+        },
+    },
+    {
         'slug': 'voley-sol',
         'farbe': '#3fd0c4',
         'download': '',
         'spielmodus': ['SinglePlayer', 'MultiPlayer'],
         'galerie': [0, 2],
         'galerie_umbruch': False,
-        'weitere': ['tennis-sol', 'basket-sol', 'liga-sol', 'inselbaron', 'schach'],
+        'weitere': ['skate-sol', 'tennis-sol', 'basket-sol', 'liga-sol', 'inselbaron', 'schach'],
         'en': {
             'name': 'Voley Sol 3D',
             'art': 'Volleyball',
@@ -92,7 +160,7 @@ SPIELE = [
         'spielmodus': ['SinglePlayer', 'MultiPlayer'],
         'galerie': [0, 2],
         'galerie_umbruch': False,
-        'weitere': ['voley-sol', 'tennis-sol', 'liga-sol', 'inselbaron', 'schach'],
+        'weitere': ['skate-sol', 'voley-sol', 'tennis-sol', 'liga-sol', 'inselbaron', 'schach'],
         'en': {
             'name': 'Basket Sol 3D',
             'art': 'Basketball',
@@ -164,7 +232,7 @@ SPIELE = [
         'spielmodus': ['SinglePlayer', 'MultiPlayer'],
         'galerie': [0, 2],
         'galerie_umbruch': False,
-        'weitere': ['voley-sol', 'basket-sol', 'liga-sol', 'inselbaron', 'schach'],
+        'weitere': ['skate-sol', 'voley-sol', 'basket-sol', 'liga-sol', 'inselbaron', 'schach'],
         'en': {
             'name': 'Tennis Sol 3D',
             'art': 'Tennis',
@@ -665,7 +733,7 @@ EINZELSEITEN = {
 <p class="small" style="margin-top:16px"><a href="https://www.inspiroware.com/privacy">Full privacy policy of Inspiroware OÜ →</a></p>
 <h2 style="font-size:24px;margin-top:40px">Third party licences</h2>
 <p class="muted">Our games are made by Inspiroware OÜ. They use the following free building blocks. Thank you to everyone who shares their work.</p>
-<div class="lic"><div class="panel"><h3><a href="https://threejs.org">three.js</a></h3><p class="muted" style="margin:0">3D graphics in all games. MIT License, Copyright 2010 to 2023 three.js authors</p></div><div class="panel"><h3><a href="https://github.com/microsoft/Microsoft-Rocketbox">Microsoft Rocketbox Avatar Library</a></h3><p class="muted" style="margin:0">Player and spectator figures in Liga Sol 3D, Tennis Sol 3D, Basket Sol 3D and Voley Sol 3D. MIT License, Copyright (c) 2020 Microsoft</p></div><div class="panel"><h3><a href="https://peerjs.com">PeerJS</a></h3><p class="muted" style="margin:0">Online play for two (or up to four) players. MIT License, Copyright (c) 2015 Michelle Bu and Eric Zhang</p></div><div class="panel"><h3><a href="https://elevenlabs.io">ElevenLabs</a></h3><p class="muted" style="margin:0">Narrator, sounds and music in Inselbaron 3D, crowd and music in Liga Sol 3D, Tennis Sol 3D, Basket Sol 3D and Voley Sol 3D, made with ElevenLabs</p></div></div>
+<div class="lic"><div class="panel"><h3><a href="https://threejs.org">three.js</a></h3><p class="muted" style="margin:0">3D graphics in all games. MIT License, Copyright 2010 to 2023 three.js authors</p></div><div class="panel"><h3><a href="https://github.com/microsoft/Microsoft-Rocketbox">Microsoft Rocketbox Avatar Library</a></h3><p class="muted" style="margin:0">Figures in Liga Sol 3D, Tennis Sol 3D, Basket Sol 3D, Voley Sol 3D and Skate Sol 3D. MIT License, Copyright (c) 2020 Microsoft</p></div><div class="panel"><h3><a href="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept">Car Concept</a></h3><p class="muted" style="margin:0">Sports car in Skate Sol 3D, by Eric Chadwick, © 2024 Darmstadt Graphics Group GmbH, from the Khronos glTF Sample Assets, modified (simplified, logos removed). <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p></div><div class="panel"><h3><a href="https://fonts.google.com/specimen/Bowlby+One">Bowlby One</a> &amp; <a href="https://github.com/jpt/barlow">Barlow</a></h3><p class="muted" style="margin:0">Fonts in Skate Sol 3D. <a href="/play/skate-sol/fonts/OFL.txt">SIL Open Font License 1.1</a></p></div><div class="panel"><h3><a href="https://peerjs.com">PeerJS</a></h3><p class="muted" style="margin:0">Online play for two (or up to four) players. MIT License, Copyright (c) 2015 Michelle Bu and Eric Zhang</p></div><div class="panel"><h3><a href="https://elevenlabs.io">ElevenLabs</a></h3><p class="muted" style="margin:0">Narrator, sounds and music in Inselbaron 3D, crowd and music in Liga Sol 3D, Tennis Sol 3D, Basket Sol 3D and Voley Sol 3D, made with ElevenLabs</p></div></div>
 <h3 style="margin-top:28px">MIT License</h3>
 <pre class="mit">{{mit}}</pre>
 <h2 style="font-size:24px;margin-top:40px">Company</h2>
@@ -683,7 +751,7 @@ EINZELSEITEN = {
 <p class="small" style="margin-top:16px"><a href="https://www.inspiroware.com/de/privacy">Vollständige Datenschutzerklärung der Inspiroware OÜ →</a></p>
 <h2 style="font-size:24px;margin-top:40px">Lizenzen von Drittanbietern</h2>
 <p class="muted">Unsere Spiele sind von Inspiroware OÜ. Sie nutzen diese freien Bausteine. Danke an alle, die ihre Arbeit teilen.</p>
-<div class="lic"><div class="panel"><h3><a href="https://threejs.org">three.js</a></h3><p class="muted" style="margin:0">3D-Grafik in allen Spielen. MIT License, Copyright 2010 to 2023 three.js authors</p></div><div class="panel"><h3><a href="https://github.com/microsoft/Microsoft-Rocketbox">Microsoft Rocketbox Avatar Library</a></h3><p class="muted" style="margin:0">Spieler- und Zuschauerfiguren in Liga Sol 3D, Tennis Sol 3D, Basket Sol 3D und Voley Sol 3D. MIT License, Copyright (c) 2020 Microsoft</p></div><div class="panel"><h3><a href="https://peerjs.com">PeerJS</a></h3><p class="muted" style="margin:0">Online-Spiel zu zweit (oder bis zu viert). MIT License, Copyright (c) 2015 Michelle Bu and Eric Zhang</p></div><div class="panel"><h3><a href="https://elevenlabs.io">ElevenLabs</a></h3><p class="muted" style="margin:0">Erzähler, Geräusche und Musik in Inselbaron 3D, Publikum und Musik in Liga Sol 3D, Tennis Sol 3D, Basket Sol 3D und Voley Sol 3D, erzeugt mit ElevenLabs</p></div></div>
+<div class="lic"><div class="panel"><h3><a href="https://threejs.org">three.js</a></h3><p class="muted" style="margin:0">3D-Grafik in allen Spielen. MIT License, Copyright 2010 to 2023 three.js authors</p></div><div class="panel"><h3><a href="https://github.com/microsoft/Microsoft-Rocketbox">Microsoft Rocketbox Avatar Library</a></h3><p class="muted" style="margin:0">Figuren in Liga Sol 3D, Tennis Sol 3D, Basket Sol 3D, Voley Sol 3D und Skate Sol 3D. MIT License, Copyright (c) 2020 Microsoft</p></div><div class="panel"><h3><a href="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept">Car Concept</a></h3><p class="muted" style="margin:0">Sportwagen in Skate Sol 3D, von Eric Chadwick, © 2024 Darmstadt Graphics Group GmbH, aus den Khronos glTF Sample Assets, verändert (vereinfacht, Logos entfernt). <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p></div><div class="panel"><h3><a href="https://fonts.google.com/specimen/Bowlby+One">Bowlby One</a> &amp; <a href="https://github.com/jpt/barlow">Barlow</a></h3><p class="muted" style="margin:0">Schriften in Skate Sol 3D. <a href="/play/skate-sol/fonts/OFL.txt">SIL Open Font License 1.1</a></p></div><div class="panel"><h3><a href="https://peerjs.com">PeerJS</a></h3><p class="muted" style="margin:0">Online-Spiel zu zweit (oder bis zu viert). MIT License, Copyright (c) 2015 Michelle Bu and Eric Zhang</p></div><div class="panel"><h3><a href="https://elevenlabs.io">ElevenLabs</a></h3><p class="muted" style="margin:0">Erzähler, Geräusche und Musik in Inselbaron 3D, Publikum und Musik in Liga Sol 3D, Tennis Sol 3D, Basket Sol 3D und Voley Sol 3D, erzeugt mit ElevenLabs</p></div></div>
 <h3 style="margin-top:28px">MIT License</h3>
 <pre class="mit">{{mit}}</pre>
 <h2 style="font-size:24px;margin-top:40px">Anbieter</h2>
@@ -701,7 +769,7 @@ EINZELSEITEN = {
 <p class="small" style="margin-top:16px"><a href="https://www.inspiroware.com/es/privacy">Política de privacidad completa de Inspiroware OÜ →</a></p>
 <h2 style="font-size:24px;margin-top:40px">Licencias de terceros</h2>
 <p class="muted">Nuestros juegos son de Inspiroware OÜ. Usan estas piezas libres. Gracias a todas las personas que comparten su trabajo.</p>
-<div class="lic"><div class="panel"><h3><a href="https://threejs.org">three.js</a></h3><p class="muted" style="margin:0">Gráficos 3D en todos los juegos. MIT License, Copyright 2010 to 2023 three.js authors</p></div><div class="panel"><h3><a href="https://github.com/microsoft/Microsoft-Rocketbox">Microsoft Rocketbox Avatar Library</a></h3><p class="muted" style="margin:0">Jugadores y público en Liga Sol 3D, Tennis Sol 3D, Basket Sol 3D y Voley Sol 3D. MIT License, Copyright (c) 2020 Microsoft</p></div><div class="panel"><h3><a href="https://peerjs.com">PeerJS</a></h3><p class="muted" style="margin:0">Juego online entre dos (o hasta cuatro). MIT License, Copyright (c) 2015 Michelle Bu and Eric Zhang</p></div><div class="panel"><h3><a href="https://elevenlabs.io">ElevenLabs</a></h3><p class="muted" style="margin:0">Narrador, sonidos y música en Inselbaron 3D, público y música en Liga Sol 3D, Tennis Sol 3D, Basket Sol 3D y Voley Sol 3D, creados con ElevenLabs</p></div></div>
+<div class="lic"><div class="panel"><h3><a href="https://threejs.org">three.js</a></h3><p class="muted" style="margin:0">Gráficos 3D en todos los juegos. MIT License, Copyright 2010 to 2023 three.js authors</p></div><div class="panel"><h3><a href="https://github.com/microsoft/Microsoft-Rocketbox">Microsoft Rocketbox Avatar Library</a></h3><p class="muted" style="margin:0">Figuras en Liga Sol 3D, Tennis Sol 3D, Basket Sol 3D, Voley Sol 3D y Skate Sol 3D. MIT License, Copyright (c) 2020 Microsoft</p></div><div class="panel"><h3><a href="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept">Car Concept</a></h3><p class="muted" style="margin:0">Deportivo en Skate Sol 3D, de Eric Chadwick, © 2024 Darmstadt Graphics Group GmbH, de los Khronos glTF Sample Assets, modificado (simplificado, sin logotipos). <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p></div><div class="panel"><h3><a href="https://fonts.google.com/specimen/Bowlby+One">Bowlby One</a> &amp; <a href="https://github.com/jpt/barlow">Barlow</a></h3><p class="muted" style="margin:0">Tipografías en Skate Sol 3D. <a href="/play/skate-sol/fonts/OFL.txt">SIL Open Font License 1.1</a></p></div><div class="panel"><h3><a href="https://peerjs.com">PeerJS</a></h3><p class="muted" style="margin:0">Juego online entre dos (o hasta cuatro). MIT License, Copyright (c) 2015 Michelle Bu and Eric Zhang</p></div><div class="panel"><h3><a href="https://elevenlabs.io">ElevenLabs</a></h3><p class="muted" style="margin:0">Narrador, sonidos y música en Inselbaron 3D, público y música en Liga Sol 3D, Tennis Sol 3D, Basket Sol 3D y Voley Sol 3D, creados con ElevenLabs</p></div></div>
 <h3 style="margin-top:28px">MIT License</h3>
 <pre class="mit">{{mit}}</pre>
 <h2 style="font-size:24px;margin-top:40px">Empresa</h2>
@@ -755,6 +823,8 @@ LIZENZTEXT = r"""Inspiroware Spiele, third party notices
 three.js (https://threejs.org): MIT License, Copyright 2010 to 2023 three.js authors
 Microsoft Rocketbox Avatar Library (https://github.com/microsoft/Microsoft-Rocketbox): MIT License, Copyright (c) 2020 Microsoft
 Adobe Mixamo (https://www.mixamo.com): motion capture animations used in Liga Sol 3D, Tennis Sol 3D, Basket Sol 3D, Voley Sol 3D and Inselbaron 3D under the Adobe Mixamo terms; the animation source files are not distributed
+Car Concept (https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept): sports car in Skate Sol 3D, by Eric Chadwick, Copyright (c) 2024 Darmstadt Graphics Group GmbH, Creative Commons Attribution 4.0 International (https://creativecommons.org/licenses/by/4.0/), modified: simplified, logos and number plate removed
+Bowlby One (Copyright (c) 2011 by vernon adams) and Barlow Condensed (Copyright 2017 The Barlow Project Authors): fonts in Skate Sol 3D, SIL Open Font License 1.1, full text in play/skate-sol/fonts/OFL.txt
 PeerJS (https://peerjs.com): MIT License, Copyright (c) 2015 Michelle Bu and Eric Zhang
 ElevenLabs (https://elevenlabs.io): see website
 
