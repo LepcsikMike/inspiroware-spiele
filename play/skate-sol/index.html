@@ -2548,8 +2548,10 @@ kbd{display:inline-block;min-width:16px;text-align:center;font:700 14px/1 var(--
     TX.humo = new THREE.CanvasTexture(c);
   }
   // Materialien aus Dateien, siehe tools/tex.py; roh: ohne Farbkorrektur (Normalen)
+  var upQ = [];
+  W.pump = function () { if (upQ.length && W.rdr) { var t = upQ.shift(); if (W.rdr.initTexture) W.rdr.initTexture(t); } };      // Bilder einzeln auf die Grafikkarte legen
   var FT = {}, AVG = {'cesped': '#52622d', 'corteza': '#63533d', 'dosel': '#273a15', 'hormigon': '#dcd9d0', 'klinker': '#96715c', 'lava': '#48403e', 'pared': '#ae9880', 'roca': '#958879', 'selva': '#514522', 'suelos': '#a7a18c', 'tablas': '#7b6b58', 'tejas': '#875232', 'tierra': '#9f7d5b'};      // Durchschnittsfarbe, bis das Bild da ist
-  function file(name, raw) { if (FT[name]) return FT[name]; var t = new THREE.TextureLoader().load('tex/' + name + '.webp', undefined, undefined, function () { if (window.console) console.warn('Bild fehlt', name); }); if (!raw) t.encoding = THREE.sRGBEncoding; var ph = canvas(4, 4), px = ph.getContext('2d'); if (raw || AVG[name]) { px.fillStyle = raw ? '#8080ff' : AVG[name]; px.fillRect(0, 0, 4, 4); } t.image = ph; t.needsUpdate = true; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = maxAniso; return (FT[name] = t); }
+  function file(name, raw) { if (FT[name]) return FT[name]; var t = new THREE.TextureLoader().load('tex/' + name + '.webp', function (q) { upQ.push(q); }, undefined, function () { if (window.console) console.warn('Bild fehlt', name); }); if (!raw) t.encoding = THREE.sRGBEncoding; var ph = canvas(4, 4), px = ph.getContext('2d'); if (raw || AVG[name]) { px.fillStyle = raw ? '#8080ff' : AVG[name]; px.fillRect(0, 0, 4, 4); } t.image = ph; t.needsUpdate = true; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = maxAniso; return (FT[name] = t); }
   // Hausfassade mit Fenstern, Fensterläden und Balkonen
   function facade(wall, shutter, night) {
     var c = canvas(256, 256), x = c.getContext('2d'), i, j;
@@ -2929,7 +2931,7 @@ kbd{display:inline-block;min-width:16px;text-align:center;font:700 14px/1 var(--
   };
 
   // ------------------------------------------------------------ Aufbau und Umschalten
-  W.init = function (rdr) {
+  W.init = function (rdr) { W.rdr = rdr;
     renderer = rdr; maxAniso = renderer.capabilities.getMaxAnisotropy();
     renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -5178,8 +5180,9 @@ kbd{display:inline-block;min-width:16px;text-align:center;font:700 14px/1 var(--
     renderer.setSize(w, h, false); camera.aspect = w / Math.max(h, 1); camera.updateProjectionMatrix();
   }
   window.addEventListener('resize', resize); resize();
+  var warm = 0;
   function tick(dt, noDraw) {
-    clock += dt;
+    clock += dt; if (!noDraw) { World.pump(); if (warm < 90 && ++warm === 90 && ui === 'menu') { try { renderer.compile(scene, camera); } catch (e) { /* dann eben beim ersten Anblick */ } } }      // im Menü schon alles vorbereiten, dann ruckelt es unterwegs nicht
     if (ui === 'play') {
       readInput(dt);
       acc += dt; var n = 0;
@@ -5216,7 +5219,7 @@ kbd{display:inline-block;min-width:16px;text-align:center;font:700 14px/1 var(--
   var qSum = 0, qN = 0, qLev = 0;
   function quality(dt) {
     if (ui !== 'play' || document.hidden) { qSum = qN = 0; return; } qSum += dt; qN++; if (qN < 120) return; var a = qSum / qN; qSum = qN = 0;
-    if (a > 0.03 && qLev < 3) { qLev++; if (qLev === 1) renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1)); else if (qLev === 2) City.setRange(5); else { City.setRange(4); renderer.setPixelRatio(0.75); } resize(); }
+    var dpr = window.devicePixelRatio || 1; if (qLev === 0 && dpr <= 1.35) qLev = 1; if (a > (qLev ? 0.027 : 0.0205) && qLev < 4) { qLev++; if (qLev === 1) renderer.setPixelRatio(1.35); else if (qLev === 2) renderer.setPixelRatio(Math.min(dpr, 1)); else if (qLev === 3) City.setRange(5); else { City.setRange(4); renderer.setPixelRatio(0.75); } resize(); }
   }
   function honk() { if (!AC || store.sound === 2) return; var n = AC.currentTime; [392, 494].forEach(function (f) { tone(f, n, 0.28, 0.12, 'sawtooth'); }); }
 
