@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Vuelo Sol 3D</title>
+<meta name="description" content="Vuelo Sol 3D: Flugsimulator über den Kanarischen Inseln mit echten Flugplätzen, echten Hausgrundrissen und Flugschule. Online spielen oder installieren.">
+<meta name="theme-color" content="#0a121c">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="canonical" href="https://spiele.inspiroware.com/vuelo-sol/">
+<meta property="og:title" content="Vuelo Sol 3D">
+<meta property="og:image" content="https://spiele.inspiroware.com/img/vuelo-sol-og.jpg">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="view"></canvas>
+
+<!-- Ladebildschirm -->
+<div id="loading" class="overlay center">
+  <div class="brand big"><span class="sun"></span><span>VUELO SOL <b>3D</b></span></div>
+  <p class="lead">Flugsimulator Kanarische Inseln</p>
+  <div class="bar"><i id="loadbar"></i></div>
+  <p id="loadtext" class="mute">Lade Inseln …</p>
+  <p class="mute small">Häuser und Straßen: © OpenStreetMap-Mitwirkende</p>
+</div>
+
+<!-- Hauptmenü -->
+<div id="menu" class="overlay" hidden>
+  <nav class="side">
+    <div class="brand"><span class="sun"></span><span>VUELO SOL <b>3D</b></span></div>
+    <p class="mute small">Flugsimulator Kanarische Inseln</p>
+    <button data-tab="school" class="navbtn">Flugschule<small>Schritt für Schritt fliegen lernen</small></button>
+    <button data-tab="free" class="navbtn">Freier Flug<small>Flugzeug, Platz und Wetter wählen</small></button>
+    <button data-tab="keys" class="navbtn">Steuerung<small>Tasten, Maus, Gamepad</small></button>
+    <button data-tab="settings" class="navbtn">Einstellungen<small>Ton, Grafik, Flughilfen</small></button>
+    <button data-tab="about" class="navbtn">Über das Spiel<small>Flugzeuge, Daten, Quellen</small></button>
+    <p class="mute small"><a href="https://spiele.inspiroware.com/de/" target="_blank" rel="noopener">Alle Spiele von Inspiroware</a></p>
+  </nav>
+  <main class="panel">
+    <section id="tab-school" hidden>
+      <h2>Flugschule</h2>
+      <p class="mute">Ein Fluglehrer führt dich durch jede Lektion und zeigt dir im Cockpit, welcher Schalter gemeint ist. Fang beim Schulflugzeug an.</p>
+      <div id="school-tabs" class="seg"></div>
+      <ol id="lesson-list" class="lessons"></ol>
+    </section>
+    <section id="tab-free" hidden>
+      <h2>Freier Flug</h2>
+      <div id="ac-cards" class="cards"></div>
+      <div class="grid2">
+        <label>Flugplatz<select id="f-apt"></select></label>
+        <label>Landebahn<select id="f-end"></select></label>
+        <label>Ausgangslage<select id="f-start">
+          <option value="runway">Auf der Piste, startbereit</option>
+          <option value="cold">Parkposition, alles aus</option>
+          <option value="final">Im Endanflug, 5 Seemeilen</option>
+          <option value="air">In der Luft über dem Platz</option>
+        </select></label>
+        <label>Wetter<select id="f-wx"></select></label>
+      </div>
+      <div class="rowlabel">Tageszeit</div><div id="f-time" class="seg"></div>
+      <div class="grid2">
+        <label>Wind aus <output id="f-wd-o"></output><input id="f-wd" type="range" min="0" max="350" step="10" value="30"></label>
+        <label>Windstärke <output id="f-ws-o"></output><input id="f-ws" type="range" min="0" max="35" step="1" value="10"></label>
+      </div>
+      <button id="f-go" class="primary">Los geht's</button>
+    </section>
+    <section id="tab-keys" hidden>
+      <h2>Steuerung</h2>
+      <div id="keys-body" class="keys"></div>
+    </section>
+    <section id="tab-settings" hidden>
+      <h2>Einstellungen</h2>
+      <div id="settings-body" class="settings"></div>
+    </section>
+    <section id="tab-about" hidden>
+      <h2>Über das Spiel</h2>
+      <p>Vuelo Sol 3D ist ein eigenständiger Flugsimulator. Die Cockpits sind eigene Entwürfe nach dem Aufbau echter Flugzeuge dieser Klassen, auch Flugverhalten und Namen sind eigene. Die Außenmodelle beruhen auf freien 3D-Modellen.</p>
+      <div id="about-ac" class="cards"></div>
+      <h3>Echte Welt</h3>
+      <p>Die neun Flugplätze liegen an ihrer echten Position, Bahnlängen und Bahnrichtungen stimmen. Das Gelände stammt aus Satellitenmessungen, die Bodenfarben aus Satellitenbildern. Rund 340.000 Häuser stehen dort, wo sie wirklich stehen.</p>
+      <h3>Quellen</h3>
+      <ul class="mute small">
+        <li>Flugplätze und Funkfeuer: OurAirports (gemeinfrei)</li>
+        <li>Gelände: Copernicus DEM, erzeugt mit Copernicus WorldDEM-30 © DLR e.V. 2010 bis 2014 und © Airbus Defence and Space GmbH 2014 bis 2018, bereitgestellt unter COPERNICUS durch die Europäische Union und ESA, alle Rechte vorbehalten</li>
+        <li>Luftbilder: enthält veränderte Copernicus Sentinel Daten 2017 bis 2023</li>
+        <li>Häuser, Straßen und Bäume: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-Mitwirkende</a>, Lizenz ODbL 1.0. Die daraus erzeugten Kacheln (data/city_*.bin) stehen ebenfalls unter der ODbL 1.0. Fehlende Haushöhen und alle Farben sind geschätzt.</li>
+        <li>Außenmodell Pardela: bearbeitet nach „<a href="https://sketchfab.com/3d-models/1284afa5a5554e19a91b9d5545ca66a8" target="_blank" rel="noopener">Tecnam P2010</a>“ von helijah, CC BY 4.0</li>
+        <li>Außenmodell Guincho: bearbeitet nach „<a href="https://sketchfab.com/3d-models/f24b42d883e744118244d29f5867bdea" target="_blank" rel="noopener">Dornier Do 228</a>“ von helijah, CC BY 4.0</li>
+        <li>Außenmodell Vencejo: bearbeitet nach „<a href="https://sketchfab.com/3d-models/09d408791ef444158166d017a46f1aa1" target="_blank" rel="noopener">a320 200 with cockpit (plain)</a>“ von TonyWony, CC BY 4.0, eigene Lackierung</li>
+        <li>Vuelo Sol 3D gehört zu keinem der genannten Flugzeughersteller.</li>
+        <li>Gelände und Luftbilder bezogen über Major TOM (ESA Φ-lab), Lizenz CC BY-SA 4.0</li>
+        <li>3D-Bibliothek: three.js (MIT)</li>
+      </ul>
+      <p class="mute small">Nur ein Spiel: nicht für echte Flugvorbereitung oder Navigation verwenden.</p>
+    </section>
+  </main>
+</div>
+
+<!-- Anzeigen im Flug -->
+<div id="hud" hidden>
+  <div id="strip"></div>
+  <div id="msg"></div>
+  <div id="lesson" hidden>
+    <div class="who"><span class="dot"></span><b id="l-title"></b><span id="l-count" class="mute"></span></div>
+    <p id="l-text"></p>
+    <p id="l-hint" class="hint" hidden></p>
+    <div class="lrow"><div class="hold"><i id="l-hold"></i></div><button id="l-next" class="primary small" hidden>Weiter (Eingabetaste)</button></div>
+  </div>
+  <div id="check" hidden></div>
+  <div id="tip" hidden></div>
+  <div id="corner" class="mute small"></div>
+</div>
+
+<!-- Karte -->
+<div id="mapview" class="overlay" hidden>
+  <canvas id="mapcanvas"></canvas>
+  <aside class="mapside">
+    <h2>Karte</h2>
+    <p class="mute small">Klicke einen Flugplatz an, um eine Landebahn als Ziel zu wählen. Das Ziel erscheint auf den Navigationsanzeigen und führt den Anflug.</p>
+    <div id="map-info"></div>
+    <button id="map-close" class="ghost">Schließen (M)</button>
+  </aside>
+</div>
+
+<!-- Pause -->
+<div id="pause" class="overlay center" hidden>
+  <div class="card">
+    <h2>Pause</h2>
+    <button data-act="resume" class="primary">Weiterfliegen</button>
+    <button data-act="restart" class="ghost">Neu starten</button>
+    <button data-act="map" class="ghost">Karte und Ziel</button>
+    <button data-act="keys" class="ghost">Steuerung ansehen</button>
+    <button data-act="menu" class="ghost">Zum Hauptmenü</button>
+    <div id="pause-keys" class="keys" hidden></div>
+  </div>
+</div>
+
+<!-- Ergebnis -->
+<div id="result" class="overlay center" hidden>
+  <div class="card">
+    <h2 id="r-title"></h2>
+    <p id="r-text"></p>
+    <div id="r-buttons" class="btnrow"></div>
+  </div>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

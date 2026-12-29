@@ -7,6 +7,7 @@ Car Concept (https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models
 Bowlby One (Copyright (c) 2011 by vernon adams) and Barlow Condensed (Copyright 2017 The Barlow Project Authors): fonts in Skate Sol 3D, SIL Open Font License 1.1, full text in play/skate-sol/fonts/OFL.txt
 Barlow (Copyright 2017 The Barlow Project Authors) and Big Shoulders Display (Copyright The Big Shoulders Project Authors): fonts in Kurvenjäger Welttour, SIL Open Font License 1.1, full text in play/kurvenjaeger/fonts/OFL.txt
 Poly Haven (https://polyhaven.com) and ambientCG (https://ambientcg.com): skies, surfaces, trees, street furniture and facades in Kurvenjäger Welttour, public domain (CC0 1.0)
+Vuelo Sol 3D, full text in play/vuelo-sol/LIZENZEN.txt: buildings, roads and trees (c) OpenStreetMap contributors, ODbL 1.0 (derived files data/city_*.bin also ODbL 1.0); terrain and ground images from Copernicus DEM and modified Copernicus Sentinel data 2017 to 2023 via Major TOM, CC BY-SA 4.0 (derived files under the same license); aircraft exteriors modified from "Tecnam P2010" and "Dornier Do 228" by helijah and "a320 200 with cockpit (plain)" by TonyWony, CC BY 4.0; airfields from OurAirports, public domain; earcut, ISC License, Copyright (c) 2026, Mapbox; meshoptimizer, MIT License, Copyright (c) 2016-2024 Arseny Kapoulkine
 PeerJS (https://peerjs.com): MIT License, Copyright (c) 2015 Michelle Bu and Eric Zhang
 ElevenLabs (https://elevenlabs.io): see website
 
