@@ -203,7 +203,7 @@ def erzeuge(C):
             ld = {"@context": "https://schema.org", "@type": "VideoGame", "name": w['name'], "url": f'{BASIS}{PRE[lang]}/{w["slug"]}/',
                   "description": w['desc'], "genre": w['art'], "image": f'{BASIS}/img/{w["slug"]}-og.jpg',
                   "gamePlatform": ["Web browser", "Windows", "macOS"] if w['download'] else ["Web browser"], "applicationCategory": "Game",
-                  "operatingSystem": "Windows, macOS, Web" if w['download'] else "Web", "inLanguage": ["de", "en", "es", "fr"],
+                  "operatingSystem": "Windows, macOS, Web" if w['download'] else "Web", "inLanguage": w.get('sprachen', ["de", "en", "es", "fr"]),
                   "isAccessibleForFree": True, "publisher": FIRMA, "author": FIRMA,
                   "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR", "availability": "https://schema.org/InStock"},
                   "playMode": w['spielmodus']}

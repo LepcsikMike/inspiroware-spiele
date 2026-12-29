@@ -3,8 +3,10 @@ Inspiroware Spiele, third party notices
 three.js (https://threejs.org): MIT License, Copyright 2010 to 2023 three.js authors
 Microsoft Rocketbox Avatar Library (https://github.com/microsoft/Microsoft-Rocketbox): MIT License, Copyright (c) 2020 Microsoft
 Adobe Mixamo (https://www.mixamo.com): motion capture animations used in Liga Sol 3D, Tennis Sol 3D, Basket Sol 3D, Voley Sol 3D and Inselbaron 3D under the Adobe Mixamo terms; the animation source files are not distributed
-Car Concept (https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept): sports car in Skate Sol 3D, by Eric Chadwick, Copyright (c) 2024 Darmstadt Graphics Group GmbH, Creative Commons Attribution 4.0 International (https://creativecommons.org/licenses/by/4.0/), modified: simplified, logos and number plate removed
+Car Concept (https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept): sports car in Skate Sol 3D and Kurvenjäger Welttour, by Eric Chadwick, Copyright (c) 2024 Darmstadt Graphics Group GmbH, Creative Commons Attribution 4.0 International (https://creativecommons.org/licenses/by/4.0/), modified: simplified, logos and number plate removed
 Bowlby One (Copyright (c) 2011 by vernon adams) and Barlow Condensed (Copyright 2017 The Barlow Project Authors): fonts in Skate Sol 3D, SIL Open Font License 1.1, full text in play/skate-sol/fonts/OFL.txt
+Barlow (Copyright 2017 The Barlow Project Authors) and Big Shoulders Display (Copyright The Big Shoulders Project Authors): fonts in Kurvenjäger Welttour, SIL Open Font License 1.1, full text in play/kurvenjaeger/fonts/OFL.txt
+Poly Haven (https://polyhaven.com) and ambientCG (https://ambientcg.com): skies, surfaces, trees, street furniture and facades in Kurvenjäger Welttour, public domain (CC0 1.0)
 PeerJS (https://peerjs.com): MIT License, Copyright (c) 2015 Michelle Bu and Eric Zhang
 ElevenLabs (https://elevenlabs.io): see website
 
