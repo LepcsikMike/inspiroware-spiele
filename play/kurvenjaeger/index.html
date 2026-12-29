@@ -8947,7 +8947,7 @@ function start(hot) {
   try {
     G.renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' });
   } catch (e) {
-    el('keinGl').hidden = false; el('menu').hidden = true; return;
+    el('keinGl').hidden = false; el('menu').hidden = true; Sprache.start(); return;
   }
   const r = G.renderer;
   r.outputEncoding = THREE.sRGBEncoding; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1;
