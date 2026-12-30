@@ -1,5 +1,6 @@
 // Einheiten, Winkelhilfen und die Kartenprojektion der Spielwelt.
 // Weltkoordinaten: e = Ost, n = Nord (Meter). In der 3D-Szene gilt x = e, y = Hoehe, z = -n.
+import { tr } from './i18n.js';
 import { WORLD } from './data/world.js';
 
 export const DEG = Math.PI / 180;
@@ -40,7 +41,7 @@ export function worldToLl(e, n) {
 }
 export function fmtLatLon(lat, lon) {
   const f = (v, pos, neg) => { const a = Math.abs(v), d = Math.floor(a), m = (a - d) * 60; return `${d}°${m.toFixed(1).padStart(4, '0')}'${v >= 0 ? pos : neg}`; };
-  return `${f(lat, 'N', 'S')} ${f(lon, 'O', 'W')}`;
+  return `${f(lat, 'N', 'S')} ${f(lon, tr('O§himmel'), tr('W§himmel'))}`;
 }
 // Kurs (rechtweisend, Grad) und Entfernung (m) von a nach b in Weltkoordinaten
 export function bearingDist(ae, an, be, bn) {

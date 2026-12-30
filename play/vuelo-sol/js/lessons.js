@@ -2,6 +2,7 @@
 // Ein Schritt: say = Text des Fluglehrers, focus = Bedienelement oder Instrument, das markiert wird,
 // view = Blickrichtung im Cockpit, until = Bedingung zum Weitergehen (g = Flugdaten), hold = so viele Sekunden
 // muss die Bedingung halten, next = Weiter mit Eingabetaste, hint = Tipp, wenn es hakt, mark = Bodenmarke [s, t].
+import { t } from './i18n.js';
 import { wrap180 } from './geo.js';
 
 const hdg = (g, h, tol) => Math.abs(wrap180(g.I.hdg - h)) <= tol;
@@ -104,7 +105,7 @@ export const LESSONS = [
       { say: 'Das ist die Überziehwarnung. Sofort: Nase runter (Pfeil nach oben), Vollgas (W) und die Flügel gerade halten.', view: 'pilot', enter: (g) => { g.m.low = g.I.alt; }, until: (g) => { g.m.low = Math.min(g.m.low, g.I.alt); return g.I.ias > 62 && !g.ac.warn.stall && g.c.throttle > 0.9; }, hold: 1 },
       { say: 'Gut. Fange sanft ab und steige wieder.', view: 'pilot', until: (g) => { g.m.low = Math.min(g.m.low, g.I.alt); return g.I.vs > 100 && g.I.ias > 62; }, hold: 2 },
     ],
-    done: (g) => `Abgefangen. Du hast dabei etwa ${Math.max(0, Math.round((g.m.top - g.m.low) / 10) * 10)} Fuß Höhe verloren. Deshalb ist zu wenig Fahrt in Bodennähe so gefährlich.`,
+    done: (g) => t`Abgefangen. Du hast dabei etwa ${Math.max(0, Math.round((g.m.top - g.m.low) / 10) * 10)} Fuß Höhe verloren. Deshalb ist zu wenig Fahrt in Bodennähe so gefährlich.`,
   },
   {
     id: 'p7', ac: 'pardela', title: 'Die Landung', sub: 'Endanflug auf Gran Canaria, Bahn 03 links', min: 5,
@@ -116,7 +117,7 @@ export const LESSONS = [
       { say: 'Kurz über der Bahn: Gas ganz heraus und die Nase langsam anheben, bis das Flugzeug fast waagerecht ausschwebt. Lass es von selbst aufsetzen.', view: 'pilot', until: (g) => g.o.onGround },
       { say: 'Aufgesetzt. Nase sanft ablassen, mit A und D in der Mitte bleiben und mit der Leertaste bremsen.', view: 'pilot', until: (g) => g.I.gs < 3 },
     ],
-    done: (g) => `Gelandet. Aufgesetzt mit ${Math.round((g.touchVs || 0) * 197)} Fuß pro Minute. Unter 300 ist eine weiche Landung.`,
+    done: (g) => t`Gelandet. Aufgesetzt mit ${Math.round((g.touchVs || 0) * 197)} Fuß pro Minute. Unter 300 ist eine weiche Landung.`,
   },
   {
     id: 'p8', ac: 'pardela', title: 'Die Platzrunde', sub: 'Start, vier Kurven und Landung in El Berriel', min: 10,
@@ -198,7 +199,7 @@ export const LESSONS = [
       { say: 'Über der Bahn: Gas heraus, abfangen, aufsetzen.', view: 'pilot', until: (g) => g.o.onGround },
       { say: 'Bremsen (Leertaste) und Schubumkehr (Taste B halten).', view: 'pilot', until: (g) => g.I.gs < 5 },
     ],
-    done: (g) => `Gelandet auf Teneriffa Süd, aufgesetzt mit ${Math.round((g.touchVs || 0) * 197)} Fuß pro Minute. So landen Flugzeuge auch bei schlechter Sicht sicher.`,
+    done: (g) => t`Gelandet auf Teneriffa Süd, aufgesetzt mit ${Math.round((g.touchVs || 0) * 197)} Fuß pro Minute. So landen Flugzeuge auch bei schlechter Sicht sicher.`,
   },
   {
     id: 'g5', ac: 'guincho', title: 'Ein Triebwerk fällt aus', sub: 'Mit einer Turbine sicher weiterfliegen', min: 4,
@@ -281,7 +282,7 @@ export const LESSONS = [
       { say: 'In 30 Fuß: Schub auf Leerlauf (S halten) und ganz leicht ziehen. Der Jet setzt sich.', focus: 'pfd', view: 'pilot', until: (g) => g.o.onGround },
       { say: 'Schubumkehr: Taste B halten. Störklappen und Autobremse arbeiten von selbst. Mit A und D auf der Mittellinie bleiben.', view: 'pilot', until: (g) => g.I.gs < 20 },
     ],
-    done: (g) => `Willkommen in Gran Canaria. Aufgesetzt mit ${Math.round((g.touchVs || 0) * 197)} Fuß pro Minute. Unter 300 gilt bei Verkehrsflugzeugen als weich.`,
+    done: (g) => t`Willkommen in Gran Canaria. Aufgesetzt mit ${Math.round((g.touchVs || 0) * 197)} Fuß pro Minute. Unter 300 gilt bei Verkehrsflugzeugen als weich.`,
   },
 ];
 

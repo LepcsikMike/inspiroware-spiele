@@ -1,5 +1,6 @@
 // Zeichnet alle Instrumente auf kleine Leinwaende, die im Cockpit als Bildflaechen haengen.
 // Jede Funktion bekommt (g, w, h, ac, x) : g = 2D-Kontext, ac = Flugzeug, x = Zusatzdaten (Karte, Tageszeit).
+import { LANG, tr, fit } from './i18n.js';
 import { DEG, clamp, wrap180, wrap360, toMag, NM, KT, FT } from './geo.js';
 import { airports, navaids } from './terrainData.js';
 
@@ -20,10 +21,11 @@ function needle(g, s, a, len, w, col = '#f4f4f0', tail = 0.08) {
   g.save(); g.translate(s / 2, s / 2); g.rotate(a); g.fillStyle = col; g.beginPath(); g.moveTo(-s * tail, -s * w); g.lineTo(s * len, 0); g.lineTo(-s * tail, s * w); g.closePath(); g.fill(); g.restore();
   g.fillStyle = '#2a2c30'; g.beginPath(); g.arc(s / 2, s / 2, s * 0.035, 0, TAU); g.fill();
 }
-function label(g, t, x, y, px, col = '#f1f1ee', al = 'center', bold = true) { g.font = `${bold ? 'bold ' : ''}${px}px ${F}`; g.textAlign = al; g.textBaseline = 'middle'; g.fillStyle = col; g.fillText(t, x, y); }
+function label(g, t, x, y, px, col = '#f1f1ee', al = 'center', bold = true) { if (LANG !== 'de' && typeof t === 'string') { const q = tr(t); px *= fit(t, q); t = q; } g.font = `${bold ? 'bold ' : ''}${px}px ${F}`; g.textAlign = al; g.textBaseline = 'middle'; g.fillStyle = col; g.fillText(t, x, y); }
 function off(g, w, h) { g.fillStyle = '#050607'; g.fillRect(0, 0, w, h); }
 const up = -Math.PI / 2;
 
+const OST = tr('O§himmel'), WEST = tr('W§himmel');
 export const DRAW = {
   // ---------- Rundinstrumente ----------
   asi(g, s, _h, ac) {
@@ -74,7 +76,7 @@ export const DRAW = {
     dial(g, s); const hdg = ac.inst.hdg;
     g.save(); g.translate(s / 2, s / 2); g.rotate(-hdg * DEG);
     for (let d = 0; d < 360; d += 5) { const a = (d - 90) * DEG, l = d % 10 ? 0.04 : 0.07; g.strokeStyle = '#f1f1ee'; g.lineWidth = s * 0.008; g.beginPath(); g.moveTo(Math.cos(a) * s * 0.44, Math.sin(a) * s * 0.44); g.lineTo(Math.cos(a) * s * (0.44 - l), Math.sin(a) * s * (0.44 - l)); g.stroke(); }
-    for (let d = 0; d < 360; d += 30) { g.save(); g.rotate(d * DEG); label(g, d === 0 ? 'N' : d === 90 ? 'O' : d === 180 ? 'S' : d === 270 ? 'W' : d / 10, 0, -s * 0.3, s * 0.09); g.restore(); }
+    for (let d = 0; d < 360; d += 30) { g.save(); g.rotate(d * DEG); label(g, d === 0 ? 'N' : d === 90 ? OST : d === 180 ? 'S' : d === 270 ? WEST : d / 10, 0, -s * 0.3, s * 0.09); g.restore(); }
     g.save(); g.rotate(ac.ap.hdg * DEG); g.fillStyle = '#f08a00'; g.fillRect(-s * 0.04, -s * 0.46, s * 0.08, s * 0.045); g.restore();
     g.restore();
     g.strokeStyle = '#f5a800'; g.lineWidth = s * 0.014; g.beginPath(); g.moveTo(s / 2, s * 0.3); g.lineTo(s / 2, s * 0.7); g.moveTo(s * 0.36, s * 0.47); g.lineTo(s * 0.64, s * 0.47); g.moveTo(s * 0.44, s * 0.66); g.lineTo(s * 0.56, s * 0.66); g.stroke();
@@ -194,7 +196,7 @@ export const DRAW = {
     // Kursrose unten
     const hy = h * 1.08, hr = h * 0.33; g.save(); g.beginPath(); g.rect(0, h * 0.74, w, h * 0.26); g.clip(); g.fillStyle = '#3a3f45'; g.beginPath(); g.arc(cx, hy, hr, 0, TAU); g.fill();
     g.translate(cx, hy); g.rotate(-I.hdg * DEG);
-    for (let d = 0; d < 360; d += 10) { g.save(); g.rotate(d * DEG); g.fillStyle = '#fff'; g.fillRect(-1, -hr, 2, d % 30 ? h * 0.018 : h * 0.03); if (d % 30 === 0) label(g, d === 0 ? 'N' : d === 90 ? 'O' : d === 180 ? 'S' : d === 270 ? 'W' : d / 10, 0, -hr + h * 0.055, w * 0.036); g.restore(); }
+    for (let d = 0; d < 360; d += 10) { g.save(); g.rotate(d * DEG); g.fillStyle = '#fff'; g.fillRect(-1, -hr, 2, d % 30 ? h * 0.018 : h * 0.03); if (d % 30 === 0) label(g, d === 0 ? 'N' : d === 90 ? OST : d === 180 ? 'S' : d === 270 ? WEST : d / 10, 0, -hr + h * 0.055, w * 0.036); g.restore(); }
     g.rotate(ap.hdg * DEG); g.fillStyle = '#35d7ff'; g.fillRect(-w * 0.02, -hr - 2, w * 0.04, h * 0.02); g.restore();
     g.fillStyle = '#ffd400'; g.beginPath(); g.moveTo(cx, h * 0.765); g.lineTo(cx - w * 0.015, h * 0.74); g.lineTo(cx + w * 0.015, h * 0.74); g.fill(); label(g, String(Math.round(wrap360(I.hdg))).padStart(3, '0') + '°', cx, h * 0.955, w * 0.04);
     if (ac.def.type === 'jet') label(g, 'M ' + I.mach.toFixed(2), tx + tw / 2, ty + th + h * 0.03, w * 0.032, '#44e36b');

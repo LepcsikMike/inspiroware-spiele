@@ -1,5 +1,5 @@
 // Macht das Spiel installierbar und nach dem ersten Laden auch ohne Internet spielbar (alles einmal Gesehene bleibt gespeichert)
-const V = 'vuelosol-2';
+const V = 'vuelosol-3';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((n) => n.startsWith('vuelosol-') && n !== V).map((n) => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', (e) => {

@@ -36,7 +36,8 @@
     <button data-tab="keys" class="navbtn">Steuerung<small>Tasten, Maus, Gamepad</small></button>
     <button data-tab="settings" class="navbtn">Einstellungen<small>Ton, Grafik, Flughilfen</small></button>
     <button data-tab="about" class="navbtn">Über das Spiel<small>Flugzeuge, Daten, Quellen</small></button>
-    <p class="mute small"><a href="https://spiele.inspiroware.com/de/" target="_blank" rel="noopener">Alle Spiele von Inspiroware</a></p>
+    <div id="langs" class="seg" aria-label="Sprache"></div>
+    <p class="mute small"><a id="allgames" href="https://spiele.inspiroware.com/de/" target="_blank" rel="noopener">Alle Spiele von Inspiroware</a></p>
   </nav>
   <main class="panel">
     <section id="tab-school" hidden>
@@ -110,6 +111,7 @@
   </div>
   <div id="check" hidden></div>
   <div id="tip" hidden></div>
+  <div id="timebar"></div>
   <div id="corner" class="mute small"></div>
 </div>
 
@@ -149,7 +151,8 @@
 <script>
 // Klarer Hinweis statt endlosem Laden, wenn 3D-Grafik fehlt, das Laden scheitert oder nur ein Touchscreen da ist
 (function () {
-  var de = /^de/i.test(navigator.language), es = /^es/i.test(navigator.language), t = document.getElementById('loadtext');
+  var l = ''; try { l = new URLSearchParams(location.search).get('lang') || localStorage.getItem('vuelosol3d-sprache') || (/spiele\.inspiroware\.com\/(de|es)/.exec(document.referrer) || [])[1] || ''; } catch (e) { l = ''; }
+  l = l || navigator.language || 'en'; var de = /^de/i.test(l), es = /^es/i.test(l), t = document.getElementById('loadtext');
   var say = function (d, e, s) { t.textContent = de ? d : es ? s : e; t.style.maxWidth = '34em'; t.style.color = '#fff'; };
   var ok = false; try { var c = document.createElement('canvas'), g = c.getContext('webgl2') || c.getContext('webgl'); ok = !!g; var x = g && g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } catch (e) { ok = false; }
   if (!ok) { document.getElementById('loadbar').parentNode.hidden = true; return say('Dieses Gerät oder dieser Browser kann keine 3D-Grafik zeigen. Bitte öffne das Spiel in einem aktuellen Browser wie Chrome, Edge, Firefox oder Safari auf einem Computer.', 'This device or browser cannot show 3D graphics. Please open the game in a current browser such as Chrome, Edge, Firefox or Safari on a computer.', 'Este dispositivo o navegador no puede mostrar gráficos 3D. Abre el juego en un navegador actual como Chrome, Edge, Firefox o Safari en un ordenador.'); }

@@ -1,5 +1,6 @@
 // Baukasten fuer die Cockpits: Formen, Oberflaechen, Beschriftung, Leuchtfelder.
 // Unbewegliche Teile werden je Material zu einem Netz verschmolzen, bewegliche gleichartige Teile laufen als Instanzen.
+import { LANG, tr, fit } from '../i18n.js';
 import * as THREE from '../../vendor/three.module.min.js';
 import { RoundedBoxGeometry } from '../../vendor/RoundedBoxGeometry.js';
 
@@ -102,7 +103,7 @@ export class Kit {
   // Instanz aus einem Vorrat gleicher Teile
   inst(kind, make, color = '#ffffff') { let P = this.pools[kind]; if (!P) { const by = {}; for (const [mat, geom, q = {}] of make()) Kit.bake(by[mat] = by[mat] || { p: [], n: [], u: [], c: [] }, geom, this.mat(q), q.c || '#ffffff', 9, null); P = this.pools[kind] = { by, list: [] }; } const h = { base: this.top.clone(), i: P.list.length, P, col: color, set: (o) => { const m = h.base.clone().multiply(this.mat(o)); h.m = m; if (P.meshes) for (const q of P.meshes) { q.setMatrixAt(h.i, m); q.instanceMatrix.needsUpdate = true; } } }; h.set({}); P.list.push(h); return h; }
   // Beschriftung: Hoehe in Metern
-  text(t, u, v, h, { c = '#e8e8e2', al = 'center', z = 0.0006, bold = true, rot = 0 } = {}) { if (t === '' || t == null) return; const e = this.atlas.get(String(t), bold), H = h * 44 / 25, W = H * e.a, x0 = al === 'left' ? 0 : al === 'right' ? -W : -W / 2; this.quad(x0, -H / 2, W, H, e.uv, c, u, v, z, rot); }
+  text(t, u, v, h, { c = '#e8e8e2', al = 'center', z = 0.0006, bold = true, rot = 0, raw = false } = {}) { if (t === '' || t == null) return; if (LANG !== 'de' && !raw || String(t).includes('§')) { const q = tr(String(t)); h *= fit(String(t), q); t = q; } const e = this.atlas.get(String(t), bold), H = h * 44 / 25, W = H * e.a, x0 = al === 'left' ? 0 : al === 'right' ? -W : -W / 2; this.quad(x0, -H / 2, W, H, e.uv, c, u, v, z, rot); }
   rect(u, v, w, h, c, z = 0.0005) { this.quad(-w / 2, -h / 2, w, h, this.atlas.solid, c, u, v, z, 0); }
   line(u0, v0, u1, v1, w, c = '#cfd2cf', z = 0.0005) { const L = Math.hypot(u1 - u0, v1 - v0); this.quad(0, -w / 2, L, w, this.atlas.solid, c, u0, v0, z, Math.atan2(v1 - v0, u1 - u0)); }
   frame(u, v, w, h, t = 0.0006, c = '#aeb3b0') { const a = w / 2, b = h / 2; this.line(u - a, v - b, u + a, v - b, t, c); this.line(u - a, v + b, u + a, v + b, t, c); this.line(u - a, v - b, u - a, v + b, t, c); this.line(u + a, v - b, u + a, v + b, t, c); }
@@ -112,6 +113,7 @@ export class Kit {
   }
   // Leuchtfeld (Text oder volle Flaeche), Helligkeit spaeter ueber set(0..1)
   lamp(t, u, v, h, color, { w = 0, z = 0.001 } = {}) {
+    if (t) { const q = tr(t); h *= fit(t, q); t = q; }
     const L = this.lamps, i = L.v.length; _c.set(color); const on = [_c.r, _c.g, _c.b]; if (t) { const e = this.atlas.get(t), H = h * 44 / 25, W = H * e.a; this.quad(-W / 2, -H / 2, W, H, e.uv, '#fff', u, v, z, 0, { p: L.p, u: L.u }); } else this.quad(-w / 2, -h / 2, w, h, this.atlas.solid, '#fff', u, v, z, 0, { p: L.p, u: L.u });
     L.on.push(on); L.v.push(0); return { set: (k) => { if (L.v[i] === k) return; L.v[i] = k; L.dirty = true; } };
   }

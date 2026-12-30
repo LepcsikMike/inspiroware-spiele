@@ -1,8 +1,9 @@
 // Weitere Anzeigen fuer die Cockpits: kleine Rundinstrumente, Funk, Kompass, Ersatzhorizont, Systembildschirm, Flugrechner.
+import { LANG, tr, fit } from '../i18n.js';
 import { DEG, NM, clamp, wrap360, toMag } from '../geo.js';
 import { nearestAirport } from '../terrainData.js';
 const TAU = Math.PI * 2, F = '"Helvetica Neue", Arial, sans-serif', MONO = '"Courier New", Courier, monospace';
-const T = (g, t, x, y, px, c = '#f1f1ee', al = 'center', b = true, f = F) => { g.font = `${b ? '600 ' : ''}${px}px ${f}`; g.textAlign = al; g.textBaseline = 'middle'; g.fillStyle = c; g.fillText(t, x, y); };
+const T = (g, t, x, y, px, c = '#f1f1ee', al = 'center', b = true, f = F) => { if (LANG !== 'de' && typeof t === 'string') { const q = tr(t); px *= fit(t, q); t = q; } g.font = `${b ? '600 ' : ''}${px}px ${f}`; g.textAlign = al; g.textBaseline = 'middle'; g.fillStyle = c; g.fillText(t, x, y); };
 const face = (g, s) => { g.clearRect(0, 0, s, s); g.fillStyle = '#0d0e10'; g.beginPath(); g.arc(s / 2, s / 2, s / 2, 0, TAU); g.fill(); };
 const hand = (g, x, y, a, l, w, c = '#f4f4f0') => { g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = c; g.beginPath(); g.moveTo(-l * 0.18, -w); g.lineTo(l * 0.8, -w * 0.7); g.lineTo(l, 0); g.lineTo(l * 0.8, w * 0.7); g.lineTo(-l * 0.18, w); g.fill(); g.restore(); g.fillStyle = '#26282c'; g.beginPath(); g.arc(x, y, w * 2.4, 0, TAU); g.fill(); };
 // Doppelinstrument: zwei Zeiger links und rechts
@@ -41,7 +42,7 @@ export const DRAW2 = {
   ampg(g, s, _h, ac) { const r = ac.gen ? 1 : 0; dual(g, s, { v: ac.eng[0].running ? 5.1 : 0, lo: 0, hi: 8, g0: 4.5, g1: 5.5, n: 'VAK' }, { v: ac.powered ? (r ? 12 : -18) : 0, lo: -60, hi: 60, g0: -5, g1: 40, n: 'AMP' }); },
   compass(g, w, h, ac) {
     g.fillStyle = '#101214'; g.fillRect(0, 0, w, h); const hd = wrap360(ac.inst.hdg), k = w / 70; g.fillStyle = '#f1f1ee';
-    for (let d = -40; d <= 40; d += 1) { const a = Math.round(hd) + d; if (a % 5) continue; const x = w / 2 - (a - hd) * k; g.fillRect(x - 1, a % 10 ? h * 0.62 : h * 0.5, 2, h * 0.5); if (((a % 30) + 30) % 30 === 0) { const q = ((a % 360) + 360) % 360; T(g, q === 0 ? 'N' : q === 90 ? 'O' : q === 180 ? 'S' : q === 270 ? 'W' : q / 10, x, h * 0.27, h * 0.36); } }
+    for (let d = -40; d <= 40; d += 1) { const a = Math.round(hd) + d; if (a % 5) continue; const x = w / 2 - (a - hd) * k; g.fillRect(x - 1, a % 10 ? h * 0.62 : h * 0.5, 2, h * 0.5); if (((a % 30) + 30) % 30 === 0) { const q = ((a % 360) + 360) % 360; T(g, q === 0 ? 'N' : q === 90 ? tr('O§himmel') : q === 180 ? 'S' : q === 270 ? tr('W§himmel') : q / 10, x, h * 0.27, h * 0.36); } }
     g.fillStyle = '#ff7a2a'; g.fillRect(w / 2 - 1.5, 0, 3, h); const gr = g.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, 'rgba(0,0,0,0.85)'); gr.addColorStop(0.25, 'rgba(0,0,0,0)'); gr.addColorStop(0.75, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,0.85)'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
   },
   radio1(g, w, h, ac) { radio(g, w, h, ac, 1); }, radio2(g, w, h, ac) { radio(g, w, h, ac, 2); },

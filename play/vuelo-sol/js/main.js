@@ -1,4 +1,5 @@
 // Vuelo Sol 3D: Spielablauf. Laedt die Welt, baut Menue und Anzeigen, startet Fluege und Lektionen.
+import { LANG, LANGS, setLang, tr, t, fit, walk } from './i18n.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { Environment, WEATHER, TIMES } from './env.js';
 import { Terrain } from './terrain.js';
@@ -18,7 +19,7 @@ import { School } from './school.js';
 import { DEG, KT, FT, NM, clamp, lerp, wrap180, wrap360, toMag, toTrue, approach } from './geo.js';
 
 const $ = (id) => document.getElementById(id);
-const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; };
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) { e.innerHTML = html; walk(e); } return e; };
 const STORE = 'vuelosol3d';
 
 const G = {
@@ -72,7 +73,7 @@ function clearFlight() {
 function startFlight(cfg) {
   clearFlight(); G.sound.start(); G.sound.setVolume(G.settings.volume);
   const def = AIRCRAFT[cfg.ac], ac = new Aircraft(def), apt = airportById[cfg.apt];
-  G.cfg = cfg; G.ac = ac; G.apt = apt; G.touchVs = 0; G.resultShown = false; G.crashT = 0; G.timeScale = 1; G.landedSaid = false;
+  G.cfg = cfg; G.ac = ac; G.apt = apt; G.touchVs = 0; G.resultShown = false; G.crashT = 0; G.timeScale = 1; G.route = null; G.lastDist = null; G.fuelSaid = false; G.landedSaid = false;
   ac.assist.autoRudder = G.settings.autoRudder; ac.assist.autoTrim = G.settings.autoTrim;
   const end = cfg.end ? apt.ends.find((e) => e.id === cfg.end) : apt.ends[0]; G.end = end;
   env.hour = TIMES[cfg.time || 'mittag'].h; env.setWeather(WEATHER[cfg.wx || 'heiter'], cfg.windDir ?? 40, cfg.windKt);
@@ -106,7 +107,7 @@ function startFlight(cfg) {
   placeModel(); updateCamera(0); terrain.prewarm(camera.position);
   $('menu').hidden = true; $('pause').hidden = true; $('result').hidden = true; $('mapview').hidden = true; $('hud').hidden = false; $('check').hidden = true; $('msg').innerHTML = ''; G.msgs.length = 0;
   G.mode = 'flight';
-  if (cfg.lesson) { const L = LESSONS.find((l) => l.id === cfg.lesson); school.start(L); } else { $('lesson').hidden = true; G.toast(`${def.name} in ${apt.name}. Taste L zeigt die Checkliste, Esc die Pause.`, '', 6); }
+  if (cfg.lesson) { const L = LESSONS.find((l) => l.id === cfg.lesson); school.start(L); } else { $('lesson').hidden = true; G.toast(t`${def.name} in ${apt.name}. Taste L zeigt die Checkliste, Esc die Pause.`, '', 6); }
   G.last = { ac: cfg.ac, apt: cfg.apt, end: cfg.end, start: cfg.start, time: cfg.time, wx: cfg.wx, windDir: cfg.windDir, windKt: cfg.windKt }; save();
 }
 function lessonCfg(L) { return { ac: L.ac, time: 'mittag', wx: 'klar', windDir: 40, windKt: 5, ...L.setup, start: L.setup.start, lesson: L.id }; }
@@ -156,10 +157,51 @@ function flightKey(code, e) {
     case 'KeyM': openMap(); break;
     case 'KeyL': $('check').hidden = !$('check').hidden; break;
     case 'KeyE': if (!school.active) { if (!ac.allRunning()) { ac.autoStart(); G.toast('Triebwerke automatisch angelassen', 'good'); } } else G.toast('In der Lektion lassen wir von Hand an.'); break;
-    case 'KeyN': G.timeScale = G.timeScale >= 4 ? 1 : G.timeScale * 2; G.toast(G.timeScale === 1 ? 'Normale Geschwindigkeit' : `Zeitraffer ${G.timeScale}fach`); break;
+    case 'KeyN': case 'Period': case 'NumpadAdd': setTime(e && e.shiftKey ? G.timeScale / 2 : G.timeScale >= 16 ? 1 : G.timeScale * 2); break;
+    case 'Comma': case 'NumpadSubtract': setTime(G.timeScale / 2); break;
     case 'Enter': case 'NumpadEnter': school.ack(); break;
     default: break;
   }
+}
+// ---------- Zeitraffer ----------
+// Bis 4fach von Hand, darueber fliegt der Autopilot. Vor dem Ziel, bei Bergen und Warnungen laeuft die Zeit von selbst wieder normal.
+const SPEEDS = [1, 2, 4, 8, 16], NEAR = 10 * NM;
+function setTime(n, why) {
+  const ac = G.ac, o = ac.fm.out; n = clamp(n, 1, 16); if (ac.fm.crashed) n = 1;
+  if (n > 1 && !why) { if (n > 4 && school.active) { n = 4; G.toast('In der Lektion geht es höchstens 4fach.'); } else if (n > 4 && (o.onGround || o.agl < 150)) { n = Math.min(G.timeScale, 4); G.toast('Schneller als 4fach geht erst in sicherer Höhe.', 'bad'); } }
+  if (n > 4 && !ac.ap.on) { ac.apToggle(); if (!ac.ap.on) n = 4; else if (ac.nav.target) ac.apMode('NAV'); }
+  G.route = n > 4 && ac.ap.on && ac.ap.lat === 'NAV' ? G.route || { hdg: null, side: 0 } : n > 4 ? G.route : null;
+  if (n > 1 && mountain(n)) { n = 1; why = 'Berg voraus: erst höher steigen, dann geht es schneller.'; }
+  if (why && G.route && ac.ap.on && ac.nav.target) ac.apMode('NAV'); if (n < 8) G.route = null;
+  if (n === G.timeScale && !why) return; G.timeScale = n; input.keys.delete('KeyW'); input.keys.delete('KeyS');
+  if (why) G.toast(why, n === 1 && /^Berg/.test(why) ? 'bad' : 'good', 6); else G.toast(n === 1 ? 'Normale Geschwindigkeit' : t`Zeitraffer ${n}fach`); timeBar(true);
+}
+function mountain(n) {
+  const f = G.ac.fm, o = f.out, v = f.vel, h = Math.hypot(v.x, v.z); if (school.active || o.onGround || h < 10) return false; const far = G.route && n > 4 ? 22 : n > 4 ? 45 + n * 4 : 24, air = n > 4 ? 120 : 40;
+  for (let s = 0; s <= far; s += 3) { const y = f.pos.y + Math.min(0, v.y) * Math.min(s, 40); if (groundAt(f.pos.x + v.x * s, f.pos.z + v.z * s) + air > y && s > 2) { const d = G.ac.nav.target; return !(d && G.ac.nav.dist < NEAR); } } return false;
+}
+// Im schnellen Zeitraffer sucht der Autopilot den kuerzesten freien Weg um Berge herum
+function flyAround() {
+  const R = G.route, ac = G.ac, ap = ac.ap, tg = ac.nav.target; if (!R || G.frame % 8) return;
+  if (!ap.on || !tg || ap.lat !== 'NAV' && !(ap.lat === 'HDG' && ap.hdg === R.hdg)) { G.route = null; return; }
+  const f = ac.fm, lim = ac.nav.dist - 7000, brg = ac.nav.brg;
+  const free = (d, max) => { const a = (brg + d) * DEG, sx = Math.sin(a), sz = -Math.cos(a); for (let r = 400; r < max; r += 350) if (groundAt(f.pos.x + sx * r, f.pos.z + sz * r) + 170 > f.pos.y) return false; return true; };
+  if (free(0, Math.min(26000, lim))) { if (ap.lat === 'HDG') { ac.apMode('NAV'); R.hdg = null; } return; }
+  for (const far of [26000, 14000, 8000]) for (let d = 10; d <= 130; d += 10) for (const s of R.side ? [R.side, -R.side] : [1, -1]) if (d <= 60 || !R.side || s === R.side) if (free(d * s, Math.min(far, lim))) { R.side = s; R.hdg = Math.round(toMag(wrap360(brg + (d + 6) * s))) % 360; ap.lat = 'HDG'; ap.hdg = R.hdg; if (!R.said) { R.said = true; G.toast('Der Autopilot fliegt um die Berge herum.', 'good', 5); } return; }
+}
+function watchTime() {
+  const ac = G.ac, tg = ac.nav.target, d = tg ? ac.nav.dist : 0, was = G.lastDist; G.lastDist = tg ? d : null; if (G.timeScale === 1) return; flyAround();
+  const W = ac.warn, back = (w) => setTime(1, w);
+  if (ac.fm.crashed) { G.timeScale = 1; return timeBar(true); }
+  if (tg && was && was > NEAR && d <= NEAR) return back(t`Noch 10 Seemeilen bis ${tr(tg.apt.name)}. Die Zeit läuft wieder normal.`);
+  if (W.stall || W.overspeed || W.pullUp || W.lowFuel && !G.fuelSaid) { if (W.lowFuel) G.fuelSaid = true; return back('Warnung im Cockpit: Die Zeit läuft wieder normal.'); }
+  if (G.timeScale > 4 && !ac.ap.on) return back('Autopilot aus: Die Zeit läuft wieder normal.');
+  if (G.frame % 5 === 0 && mountain(G.timeScale)) back('Berg voraus: Die Zeit läuft wieder normal. Steig höher oder nimm „Zum Anflug springen“.');
+}
+function skipToApproach() { const e = G.ac.nav.target; if (!e || school.active) return; startFlight({ ...G.cfg, apt: e.apt.id, end: e.id, start: 'final', dist: 8, lesson: null, alt: undefined, ias: undefined, flaps: undefined, ap: false, athr: false }); }
+function timeBar(force) {
+  const box = $('timebar'), ac = G.ac; if (!box.firstChild) { box.appendChild(el('small', 'mute', 'Zeit')); for (const n of SPEEDS) { const b = el('button', '', n + 'x'); b.dataset.n = n; b.onclick = () => { setTime(n); b.blur(); }; box.appendChild(b); } const s = el('button', 'skip', 'Zum Anflug springen'); s.onclick = () => { s.blur(); skipToApproach(); }; box.appendChild(s); }
+  if (!force && G.frame % 15) return; for (const b of box.querySelectorAll('[data-n]')) b.classList.toggle('on', +b.dataset.n === G.timeScale); box.querySelector('.skip').hidden = !(ac.nav.target && !school.active && ac.nav.dist > 9 * NM);
 }
 input.onKey = (code, e) => {
   if (G.mode === 'flight') { if (code === 'Escape') return setPause(true); flightKey(code, e); }
@@ -206,24 +248,24 @@ canvas.addEventListener('wheel', (e) => {
 // ---------- Flugschule: Rueckmeldungen ----------
 G.onStep = (st, i, n, L) => {
   if (!st) { $('lesson').hidden = true; if (G.cockpit) G.cockpit.highlight(null); marker.visible = false; return; }
-  $('lesson').hidden = false; $('l-title').textContent = 'Fluglehrer'; $('l-count').textContent = `${L.title} · Schritt ${i + 1} von ${n}`; $('l-text').textContent = st.say; $('l-hint').hidden = true; $('l-next').hidden = !st.next; $('l-hold').style.width = '0';
+  $('lesson').hidden = false; $('l-title').textContent = tr('Fluglehrer'); $('l-count').textContent = t`${tr(L.title)} · Schritt ${i + 1} von ${n}`; $('l-text').textContent = tr(st.say); $('l-hint').hidden = true; $('l-next').hidden = !st.next; $('l-hold').style.width = '0';
   G.cockpit.highlight(st.focus && G.cockpit.has(st.focus) ? st.focus : null);
   if (st.view && G.view === 'cockpit') lookAtControl(st.focus, st.view);
   if (st.mark) { const w = G.apt.toXZ(st.mark[0], st.mark[1]); marker.position.set(w.x, groundAt(w.x, w.z) + 0.08, w.z); marker.visible = true; } else marker.visible = false;
 };
 G.onHold = (k) => { $('l-hold').style.width = Math.round(k * 100) + '%'; };
-G.onHint = (t) => { $('l-hint').textContent = 'Tipp: ' + t; $('l-hint').hidden = false; };
+G.onHint = (h) => { $('l-hint').textContent = tr('Tipp:') + ' ' + tr(h); $('l-hint').hidden = false; };
 G.onLessonDone = (L, text) => {
   G.progress[L.id] = true; save(); G.sound.fanfare(); $('lesson').hidden = true; G.cockpit.highlight(null); marker.visible = false;
   const idx = LESSONS.indexOf(L), nx = LESSONS[idx + 1], btn = [];
-  if (nx) btn.push([nx.ac === L.ac ? 'Nächste Lektion' : `Weiter mit der ${AIRCRAFT[nx.ac].name}`, () => startFlight(lessonCfg(nx)), 'primary']);
+  if (nx) btn.push([nx.ac === L.ac ? 'Nächste Lektion' : t`Weiter mit der ${AIRCRAFT[nx.ac].name}`, () => startFlight(lessonCfg(nx)), 'primary']);
   btn.push(['Einfach weiterfliegen', () => { $('result').hidden = true; G.mode = 'flight'; }, 'ghost'], ['Nochmal', () => startFlight(lessonCfg(L)), 'ghost'], ['Zum Menü', () => showMenu('school'), 'ghost']);
   showResult('Lektion geschafft', text, btn);
 };
 $('l-next').onclick = () => school.ack();
 
 function showResult(title, text, buttons) {
-  G.mode = 'result'; G.sound.silence(); $('r-title').textContent = title; $('r-text').textContent = text; const b = $('r-buttons'); b.innerHTML = '';
+  G.mode = 'result'; G.sound.silence(); $('r-title').textContent = tr(title); $('r-text').textContent = tr(text); const b = $('r-buttons'); b.innerHTML = '';
   for (const [label, fn, cls] of buttons) { const x = el('button', cls || 'ghost', label); x.onclick = fn; b.appendChild(x); }
   $('result').hidden = false;
 }
@@ -231,16 +273,16 @@ function crashResult(why) {
   const L = school.active ? school.l : (G.cfg.lesson ? LESSONS.find((l) => l.id === G.cfg.lesson) : null);
   const txt = { water: 'Das Flugzeug ist im Meer gelandet.', house: 'Das Flugzeug hat ein Haus gestreift. Über Orten immer genug Höhe halten.', hard: 'Das war zu hart aufgesetzt, das Fahrwerk hat nicht gehalten. Beim nächsten Mal früher abfangen und sanfter sinken.', ground: G.ac.def.retract && G.ac.ctl.gearPos < 0.9 && G.ac.fm.out.agl < 5 ? 'Bodenberührung mit eingefahrenem Fahrwerk. Vor der Landung: Fahrwerk aus (Taste G).' : 'Das Flugzeug hat den Boden berührt, wo es nicht sollte.' }[why] || 'Der Flug ist zu Ende.';
   school.l = null; G.cockpit.highlight(null); $('lesson').hidden = true;
-  showResult('Das ging daneben', txt + ' In der Flugschule ist das kein Problem: einfach noch einmal.', [['Nochmal versuchen', () => startFlight(G.cfg), 'primary'], ['Zum Menü', () => showMenu(L ? 'school' : 'free'), 'ghost']]);
+  showResult('Das ging daneben', tr(txt) + ' ' + tr('Kein Problem: einfach noch einmal.'), [['Nochmal versuchen', () => startFlight(G.cfg), 'primary'], ['Zum Menü', () => showMenu(L ? 'school' : 'free'), 'ghost']]);
 }
 function handleEvents() {
   const ac = G.ac;
   for (const ev of ac.events) {
     G.sound.event(ev);
-    if (ev.type === 'touchdown' && ev.vs > 0.2) { G.touchVs = ev.vs; if (!school.active && ac.airTime > 3) { const s = surfaceAt(ac.fm.pos.x, ac.fm.pos.z), fpm = Math.round(ev.vs * 197); G.toast(`Aufgesetzt mit ${fpm} Fuß pro Minute${s && s.kind === 'runway' ? ' in ' + s.apt.name : ''}${fpm < 200 ? ': butterweich' : fpm < 400 ? ': gute Landung' : ': ziemlich hart'}`, fpm < 400 ? 'good' : 'bad', 6); } }
+    if (ev.type === 'touchdown' && ev.vs > 0.2) { G.touchVs = ev.vs; if (!school.active && ac.airTime > 3) { const s = surfaceAt(ac.fm.pos.x, ac.fm.pos.z), fpm = Math.round(ev.vs * 197); G.toast(t`Aufgesetzt mit ${fpm} Fuß pro Minute: ${tr(fpm < 200 ? 'butterweich' : fpm < 400 ? 'gute Landung' : 'ziemlich hart')}` + (s && s.kind === 'runway' ? ` (${tr(s.apt.name)})` : ''), fpm < 400 ? 'good' : 'bad', 6); } }
     if (ev.type === 'apOff') G.toast('Autopilot aus', ev.warn ? 'bad' : ''); if (ev.type === 'apOn') G.toast('Autopilot ein', 'good');
-    if (ev.type === 'engineStart') G.toast(ac.def.engines > 1 ? `Triebwerk ${ev.i + 1} läuft` : 'Motor läuft', 'good'); if (ev.type === 'engineStop' && !ac.fm.crashed) G.toast(ac.def.engines > 1 ? `Triebwerk ${ev.i + 1} aus` : 'Motor aus', 'bad');
-    if (ev.type === 'gear') G.toast(ac.ctl.gearDown ? 'Fahrwerk fährt aus' : 'Fahrwerk fährt ein'); if (ev.type === 'flaps') G.toast('Klappen ' + ac.def.phys.flaps[ac.ctl.flapIdx].deg + '°');
+    if (ev.type === 'engineStart') G.toast(ac.def.engines > 1 ? t`Triebwerk ${ev.i + 1} läuft` : 'Motor läuft', 'good'); if (ev.type === 'engineStop' && !ac.fm.crashed) G.toast(ac.def.engines > 1 ? t`Triebwerk ${ev.i + 1} aus` : 'Motor aus', 'bad');
+    if (ev.type === 'gear') G.toast(ac.ctl.gearDown ? 'Fahrwerk fährt aus' : 'Fahrwerk fährt ein'); if (ev.type === 'flaps') G.toast(t`Klappen ${ac.def.phys.flaps[ac.ctl.flapIdx].deg}°`);
     if (ev.type === 'deny') G.toast(ac.fm.out.onGround ? 'Das geht am Boden nicht' : 'Dafür fehlt der Strom: Avionik einschalten', 'bad');
   }
   ac.events.length = 0;
@@ -251,24 +293,24 @@ function updateHud(dt) {
   const ac = G.ac, I = ac.inst, c = ac.ctl, W = ac.warn, show = G.settings.hud || G.view !== 'cockpit';
   $('strip').hidden = !show;
   if (show && G.frame % 6 === 0) {
-    const chip = (k, v, cls = '') => `<span class="${cls}">${k}<b>${v}</b></span>`;
-    let h = chip('Fahrt', Math.round(I.ias) + ' kn', W.stall || W.overspeed ? 'warn' : '') + chip('Höhe', Math.round(I.alt / 10) * 10 + ' ft') + chip('Kurs', String(Math.round(wrap360(I.hdg))).padStart(3, '0') + '°') + chip('Steigen', (I.vs >= 0 ? '+' : '') + Math.round(I.vs / 10) * 10) + chip('Gas', Math.round(c.throttle * 100) + ' %') + chip('Klappen', ac.def.phys.flaps[c.flapIdx].deg + '°');
-    if (ac.def.retract) h += chip('Fahrwerk', c.gearPos === 1 ? 'aus' : c.gearPos === 0 ? 'ein' : 'fährt', c.gearPos === 1 ? 'ok' : W.gear ? 'warn' : '');
-    if (c.parkBrake) h += chip('Parkbremse', 'fest', 'warn'); if (ac.ap.on) h += chip('Autopilot', 'ein', 'ok'); if (G.timeScale > 1) h += chip('Zeit', G.timeScale + 'x', 'warn');
-    if (ac.nav.target) h += chip('Ziel ' + ac.nav.target.apt.id + ' ' + ac.nav.target.id, (ac.nav.dist / NM).toFixed(1) + ' NM');
+    const chip = (k, v, cls = '') => `<span class="${cls}">${tr(k)}<b>${tr(v)}</b></span>`;
+    let h = chip('Fahrt', Math.round(I.ias) + ' ' + tr('kn'), W.stall || W.overspeed ? 'warn' : '') + chip('Höhe', Math.round(I.alt / 10) * 10 + ' ft') + chip('Kurs', String(Math.round(wrap360(I.hdg))).padStart(3, '0') + '°') + chip('Steigen', (I.vs >= 0 ? '+' : '') + Math.round(I.vs / 10) * 10) + chip('Gas', Math.round(c.throttle * 100) + ' %') + chip('Klappen', ac.def.phys.flaps[c.flapIdx].deg + '°');
+    if (ac.def.retract) h += chip('Fahrwerk', c.gearPos === 1 ? 'aus§fw' : c.gearPos === 0 ? 'ein§fw' : 'fährt', c.gearPos === 1 ? 'ok' : W.gear ? 'warn' : '');
+    if (c.parkBrake) h += chip('Parkbremse', 'fest', 'warn'); if (ac.ap.on) h += chip('Autopilot', 'ein', 'ok');
+    if (ac.nav.target) h += chip(tr('Ziel') + ' ' + ac.nav.target.apt.id + ' ' + ac.nav.target.id, (ac.nav.dist / NM).toFixed(1) + ' NM') + (I.gs > 40 && !ac.fm.out.onGround ? chip('Ankunft in', Math.max(1, Math.round(ac.nav.dist / NM / I.gs * 60 / G.timeScale)) + ' min') : '');
     $('strip').innerHTML = h;
   }
   // Warnungen als Text
   if (G.frame % 30 === 0) { if (W.stall) G.toast('Überziehwarnung: Nase runter, Gas rein', 'bad', 1.2); else if (W.overspeed) G.toast('Zu schnell: Gas raus', 'bad', 1.2); else if (W.gear) G.toast('Fahrwerk ist noch eingefahren (G)', 'bad', 1.2); else if (W.pullUp) G.toast('Zu tief, zu schnell sinkend: hochziehen', 'bad', 1.2); }
   // Checkliste
-  if (!$('check').hidden && G.frame % 10 === 0) { const list = CHECKLISTS[ac.def.type]; $('check').innerHTML = '<h4>Checkliste Anlassen</h4>' + list.map(([t, f]) => `<div class="${f(ac) ? 'ok' : ''}">${t}</div>`).join('') + '<div class="mute small" style="padding-left:0">Taste E lässt automatisch an</div>'; }
+  if (!$('check').hidden && G.frame % 10 === 0) { const list = CHECKLISTS[ac.def.type]; $('check').innerHTML = '<h4>Checkliste Anlassen</h4>' + list.map(([t, f]) => `<div class="${f(ac) ? 'ok' : ''}">${t}</div>`).join('') + '<div class="mute small" style="padding-left:0">Taste E lässt automatisch an</div>'; walk($('check')); }
   // Erklaerung beim Zeigen auf ein Bedienelement
   const tip = $('tip');
   if (G.frame % 4 === 0) {
     const m = G.mouse, ctl = m && !G.drag ? pick(m) : null; G.hover = ctl; canvas.style.cursor = ctl ? 'pointer' : '';
-    if (ctl) { const t = G.cockpit.tip(ctl); tip.innerHTML = `<em>${t.state}</em><b>${t.title}</b>${t.text}`; tip.hidden = false; tip.style.left = Math.min(innerWidth - 320, m.clientX + 18) + 'px'; tip.style.top = Math.min(innerHeight - 120, m.clientY + 18) + 'px'; } else tip.hidden = true;
+    if (ctl) { const q = G.cockpit.tip(ctl); tip.innerHTML = `<em>${tr(q.state)}</em><b>${tr(q.title)}</b>${tr(q.text)}`; tip.hidden = false; tip.style.left = Math.min(innerWidth - 320, m.clientX + 18) + 'px'; tip.style.top = Math.min(innerHeight - 120, m.clientY + 18) + 'px'; } else tip.hidden = true;
   }
-  $('corner').innerHTML = G.view === 'cockpit' ? 'C Außenansicht · 1 bis 4 Blickrichtungen · M Karte · Esc Pause' : 'C Cockpit · Maus ziehen: umsehen · Mausrad: Abstand';
+  $('corner').textContent = tr(G.view === 'cockpit' ? 'C Außenansicht · 1 bis 4 Blickrichtungen · M Karte · Esc Pause' : 'C Cockpit · Maus ziehen: umsehen · Mausrad: Abstand');
 }
 
 // ---------- Karte ----------
@@ -281,7 +323,7 @@ function drawBigMap() {
   const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#0b2a45'); gr.addColorStop(1, '#0a2036'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
   g.imageSmoothingQuality = 'high'; for (const t of mapCtx.tiles) { const [a, b] = T(t.x0, t.z0); g.drawImage(t.canvas, a, b, (t.x1 - t.x0) * sc, (t.z1 - t.z0) * sc); }
   g.textAlign = 'center'; g.font = `600 ${13 * devicePixelRatio}px system-ui`;
-  for (const i of islands) { const [a, b] = T((i.x0 + i.x1) / 2, i.z1); g.fillStyle = 'rgba(255,255,255,0.55)'; g.fillText(i.label, a, b + 4 * devicePixelRatio); }
+  for (const i of islands) { const [a, b] = T((i.x0 + i.x1) / 2, i.z1); g.fillStyle = 'rgba(255,255,255,0.55)'; g.fillText(tr(i.label), a, b + 4 * devicePixelRatio); }
   const tg = G.ac && G.ac.nav.target;
   for (const a of airports) { const [x, y] = T(a.x, a.z); g.fillStyle = tg && tg.apt === a ? '#e04fd8' : '#ffd21f'; g.beginPath(); g.arc(x, y, 5 * devicePixelRatio, 0, 7); g.fill(); g.strokeStyle = '#0a121c'; g.lineWidth = 2; g.stroke(); g.fillStyle = '#fff'; g.font = `700 ${12 * devicePixelRatio}px system-ui`; g.fillText(a.id, x, y - 9 * devicePixelRatio); }
   if (G.ac) { const p = G.ac.fm.pos, [x, y] = T(p.x, p.z); if (tg) { const [tx, ty] = T(tg.x, tg.z); g.strokeStyle = '#e04fd8'; g.lineWidth = 2; g.setLineDash([8, 6]); g.beginPath(); g.moveTo(x, y); g.lineTo(tx, ty); g.stroke(); g.setLineDash([]); }
@@ -289,10 +331,10 @@ function drawBigMap() {
 }
 function mapInfo(a) {
   const box = $('map-info'); box.innerHTML = '';
-  if (!a) { box.innerHTML = '<p class="mute small">Noch kein Flugplatz gewählt.</p>'; return; }
-  box.appendChild(el('h3', '', `${a.name} (${a.id})`)); box.appendChild(el('p', 'mute small', `${a.sub}<br>Höhe ${Math.round(a.elev0 / FT)} Fuß${a.freq && a.freq.TWR ? ' · Turm ' + a.freq.TWR.toFixed(3) : ''}`));
-  for (const e of a.ends) { const b = el('button', 'ghost', `Ziel: Bahn ${e.id} <small class="mute">${Math.round(e.len)} m, Kurs ${String(Math.round(toMag(e.course))).padStart(3, '0')}°${e.ils ? ', Leitstrahl' : ''}</small>`); b.onclick = () => { G.ac.nav.target = e; G.end = e; G.toast(`Ziel gesetzt: ${a.name}, Bahn ${e.id}`, 'good'); drawBigMap(); }; box.appendChild(b); }
-  if (!school.active) for (const e of a.ends) { const b = el('button', 'ghost', `Hierher versetzen: Endanflug Bahn ${e.id}`); b.onclick = () => { const c = { ...G.cfg, apt: a.id, end: e.id, start: 'final', dist: 5, lesson: null, alt: undefined, ias: undefined, flaps: undefined, ap: false, athr: false }; startFlight(c); }; box.appendChild(b); }
+  if (!a) { box.appendChild(el('p', 'mute small', 'Noch kein Flugplatz gewählt.')); return; }
+  box.appendChild(el('h3', '', `${tr(a.name)} (${a.id})`)); box.appendChild(el('p', 'mute small', `${a.sub}<br>` + t`Höhe ${Math.round(a.elev0 / FT)} Fuß` + (a.freq && a.freq.TWR ? ' · ' + t`Turm ${a.freq.TWR.toFixed(3)}` : '')));
+  for (const e of a.ends) { const b = el('button', 'ghost', t`Ziel: Bahn ${e.id}` + ` <small class="mute">${Math.round(e.len)} m, ` + t`Kurs ${String(Math.round(toMag(e.course))).padStart(3, '0')}°` + (e.ils ? ', ' + tr('Leitstrahl') : '') + '</small>'); b.onclick = () => { G.ac.nav.target = e; G.end = e; G.toast(t`Ziel gesetzt: ${tr(a.name)}, Bahn ${e.id}`, 'good'); drawBigMap(); }; box.appendChild(b); }
+  if (!school.active) for (const e of a.ends) { const b = el('button', 'ghost', t`Hierher versetzen: Endanflug Bahn ${e.id}`); b.onclick = () => { const c = { ...G.cfg, apt: a.id, end: e.id, start: 'final', dist: 5, lesson: null, alt: undefined, ias: undefined, flaps: undefined, ap: false, athr: false }; startFlight(c); }; box.appendChild(b); }
 }
 function openMap() { if (!G.ac) return; G.prevMode = G.mode; G.mode = 'map'; G.sound.silence(); $('mapview').hidden = false; $('pause').hidden = true; drawBigMap(); mapInfo(G.ac.nav.target ? G.ac.nav.target.apt : null); }
 function closeMap() { $('mapview').hidden = true; G.mode = 'flight'; }
@@ -301,12 +343,12 @@ $('mapcanvas').addEventListener('click', (e) => { if (!mapT) return; const r = e
 
 // ---------- Pause und Menue ----------
 function setPause(on) { if (on) { G.mode = 'pause'; G.sound.silence(); $('pause').hidden = false; $('pause-keys').hidden = true; } else { $('pause').hidden = true; G.mode = 'flight'; } }
-$('pause').addEventListener('click', (e) => { const a = e.target.dataset && e.target.dataset.act; if (!a) return; if (a === 'resume') setPause(false); if (a === 'restart') startFlight(G.cfg); if (a === 'map') openMap(); if (a === 'menu') showMenu(G.cfg && G.cfg.lesson ? 'school' : 'free'); if (a === 'keys') { const k = $('pause-keys'); k.hidden = !k.hidden; k.innerHTML = KEYS_HTML; } });
+$('pause').addEventListener('click', (e) => { const a = e.target.dataset && e.target.dataset.act; if (!a) return; if (a === 'resume') setPause(false); if (a === 'restart') startFlight(G.cfg); if (a === 'map') openMap(); if (a === 'menu') showMenu(G.cfg && G.cfg.lesson ? 'school' : 'free'); if (a === 'keys') { const k = $('pause-keys'); k.hidden = !k.hidden; k.innerHTML = KEYS_HTML; walk(k); } });
 
 const KEYS = [['Fliegen'], ['<kbd>↑</kbd><kbd>↓</kbd>', 'Nase runter und hoch (wie am Steuerhorn: drücken und ziehen)'], ['<kbd>←</kbd><kbd>→</kbd>', 'Nach links und rechts rollen'], ['<kbd>A</kbd><kbd>D</kbd>', 'Seitenruder, am Boden lenken'], ['<kbd>W</kbd><kbd>S</kbd>', 'Mehr und weniger Gas'], ['<kbd>U</kbd><kbd>J</kbd>', 'Trimmung: Nase hoch und runter'],
   ['<kbd>F</kbd><kbd>R</kbd>', 'Klappen weiter aus und wieder ein'], ['<kbd>G</kbd>', 'Fahrwerk ein und aus'], ['<kbd>Leertaste</kbd>', 'Bremsen (halten)'], ['<kbd>P</kbd>', 'Parkbremse'], ['<kbd>B</kbd>', 'Schubumkehr nach der Landung (halten)'], ['<kbd>X</kbd>', 'Störklappen im Jet'], ['<kbd>Q</kbd>', 'Autopilot ein und aus'],
   ['Cockpit und Blick'], ['Linke Maustaste', 'Schalter, Knöpfe und Hebel bedienen'], ['Rechte Maustaste', 'Zurückschalten oder halten und umsehen'], ['Mausrad', 'Drehknöpfe drehen, Hebel schieben, sonst zoomen'], ['<kbd>1</kbd> bis <kbd>4</kbd>', 'Blickrichtungen: Pilot, Instrumente, Mittelkonsole, oben'], ['<kbd>C</kbd>', 'Cockpit oder Außenansicht'], ['<kbd>V</kbd>', 'Blick geradeaus'],
-  ['Hilfen'], ['<kbd>E</kbd>', 'Triebwerke automatisch anlassen'], ['<kbd>L</kbd>', 'Checkliste zum Anlassen'], ['<kbd>M</kbd>', 'Karte und Ziel wählen'], ['<kbd>H</kbd>', 'Flugdaten oben ein und aus'], ['<kbd>N</kbd>', 'Zeitraffer für lange Strecken'], ['<kbd>Esc</kbd>', 'Pause'],
+  ['Hilfen'], ['<kbd>E</kbd>', 'Triebwerke automatisch anlassen'], ['<kbd>L</kbd>', 'Checkliste zum Anlassen'], ['<kbd>M</kbd>', 'Karte und Ziel wählen'], ['<kbd>H</kbd>', 'Flugdaten oben ein und aus'], ['<kbd>N</kbd>', 'Zeitraffer: 2x, 4x, 8x, 16x (mit Umschalttaste langsamer)'], ['<kbd>Esc</kbd>', 'Pause'],
   ['Gamepad'], ['Linker Stick', 'Rollen und Nicken'], ['Rechter Stick', 'Seitenruder'], ['Trigger', 'Gas'], ['A, B, X, Y', 'Bremse, Fahrwerk, Klappen aus, Klappen ein']];
 const KEYS_HTML = KEYS.map((k) => (k.length === 1 ? `<div class="h">${k[0]}</div>` : `<div>${k[0]}</div><div>${k[1]}</div>`)).join('');
 
@@ -316,29 +358,29 @@ function buildMenu() {
   for (const b of document.querySelectorAll('.navbtn')) b.onclick = () => showTab(b.dataset.tab);
   // Flugschule
   const tabs = $('school-tabs'); let cur = 'pardela';
-  const lessons = () => { const ol = $('lesson-list'); ol.innerHTML = ''; LESSONS.filter((l) => l.ac === cur).forEach((l, i) => { const li = el('li', G.progress[l.id] ? 'done' : ''), b = el('button', '', `<span class="num">${G.progress[l.id] ? '✓' : i + 1}</span><span><b>${l.title}</b><small>${l.sub}</small></span><small class="mute">etwa ${l.min} min</small>`); b.onclick = () => startFlight(lessonCfg(l)); li.appendChild(b); ol.appendChild(li); }); for (const b of tabs.children) b.classList.toggle('on', b.dataset.ac === cur); };
+  const lessons = () => { const ol = $('lesson-list'); ol.innerHTML = ''; LESSONS.filter((l) => l.ac === cur).forEach((l, i) => { const li = el('li', G.progress[l.id] ? 'done' : ''), b = el('button', '', `<span class="num">${G.progress[l.id] ? '✓' : i + 1}</span><span><b>${l.title}</b><small>${l.sub}</small></span><small class="mute">${t`etwa ${l.min} min`}</small>`); b.onclick = () => startFlight(lessonCfg(l)); li.appendChild(b); ol.appendChild(li); }); for (const b of tabs.children) b.classList.toggle('on', b.dataset.ac === cur); };
   tabs.innerHTML = ''; for (const id of AIRCRAFT_ORDER) { const d = AIRCRAFT[id], b = el('button', '', `${d.name} <small>${d.kind}</small>`); b.dataset.ac = id; b.onclick = () => { cur = id; lessons(); }; tabs.appendChild(b); }
   G.refreshLessons = lessons; lessons();
   // Freier Flug
   const cards = (box, click) => { box.innerHTML = ''; for (const id of AIRCRAFT_ORDER) { const d = AIRCRAFT[id], b = el(click ? 'button' : 'div', 'cardbtn', `<i>${d.kind}</i><b>${d.name}</b><p>${d.blurb}</p><ul>${d.facts.map((f) => `<li>${f}</li>`).join('')}</ul>`); b.dataset.ac = id; if (click) b.onclick = () => { free.ac = id; sync(); }; box.appendChild(b); } };
   cards($('ac-cards'), true); cards($('about-ac'), false);
   const sa = $('f-apt'), se = $('f-end'), sw = $('f-wx'), st = $('f-time');
-  sa.innerHTML = airports.map((a) => `<option value="${a.id}">${a.name} (${a.id})</option>`).join('');
-  sw.innerHTML = Object.entries(WEATHER).map(([k, w]) => `<option value="${k}">${w.name}</option>`).join('');
-  st.innerHTML = ''; for (const [k, t] of Object.entries(TIMES)) { const b = el('button', '', t.name); b.dataset.t = k; b.onclick = () => { free.time = k; sync(); }; st.appendChild(b); }
-  const ends = () => { const a = airportById[free.apt]; se.innerHTML = a.ends.map((e) => `<option value="${e.id}">Bahn ${e.id}, ${Math.round(e.len)} m${e.ils ? ', mit Leitstrahl' : ''}</option>`).join(''); if (!a.ends.find((e) => e.id === free.end)) free.end = a.ends[0].id; se.value = free.end; };
-  const sync = () => { for (const b of $('ac-cards').children) b.classList.toggle('on', b.dataset.ac === free.ac); for (const b of st.children) b.classList.toggle('on', b.dataset.t === free.time); sa.value = free.apt; ends(); $('f-start').value = free.start; sw.value = free.wx; $('f-wd-o').textContent = String($('f-wd').value).padStart(3, '0') + '°'; $('f-ws-o').textContent = $('f-ws').value + ' Knoten'; };
+  sa.innerHTML = airports.map((a) => `<option value="${a.id}">${tr(a.name)} (${a.id})</option>`).join('');
+  sw.innerHTML = Object.entries(WEATHER).map(([k, w]) => `<option value="${k}">${tr(w.name)}</option>`).join('');
+  st.innerHTML = ''; for (const [k, T] of Object.entries(TIMES)) { const b = el('button', '', T.name); b.dataset.t = k; b.onclick = () => { free.time = k; sync(); }; st.appendChild(b); }
+  const ends = () => { const a = airportById[free.apt]; se.innerHTML = a.ends.map((e) => `<option value="${e.id}">` + t`Bahn ${e.id}` + `, ${Math.round(e.len)} m${e.ils ? ', ' + tr('mit Leitstrahl') : ''}</option>`).join(''); if (!a.ends.find((e) => e.id === free.end)) free.end = a.ends[0].id; se.value = free.end; };
+  const sync = () => { for (const b of $('ac-cards').children) b.classList.toggle('on', b.dataset.ac === free.ac); for (const b of st.children) b.classList.toggle('on', b.dataset.t === free.time); sa.value = free.apt; ends(); $('f-start').value = free.start; sw.value = free.wx; $('f-wd-o').textContent = String($('f-wd').value).padStart(3, '0') + '°'; $('f-ws-o').textContent = $('f-ws').value + ' ' + tr('Knoten'); };
   sa.onchange = () => { free.apt = sa.value; free.end = null; sync(); }; se.onchange = () => { free.end = se.value; }; $('f-start').onchange = (e) => { free.start = e.target.value; }; sw.onchange = () => { free.wx = sw.value; $('f-ws').value = WEATHER[free.wx].wind; sync(); };
   $('f-wd').oninput = sync; $('f-ws').oninput = sync; if (free.windDir !== undefined) $('f-wd').value = free.windDir; if (free.windKt !== undefined) $('f-ws').value = free.windKt;
   $('f-go').onclick = () => startFlight({ ...free, windDir: +$('f-wd').value, windKt: +$('f-ws').value, lesson: null });
   sync();
-  $('keys-body').innerHTML = KEYS_HTML;
+  $('keys-body').innerHTML = KEYS_HTML; walk($('keys-body'));
   // Einstellungen
   const S = G.settings, sb = $('settings-body'); sb.innerHTML = '';
   const range = (label, key, min, max, step, fmt) => { const l = el('label', '', `${label} <output></output>`), i = el('input'); i.type = 'range'; i.min = min; i.max = max; i.step = step; i.value = S[key]; const o = l.querySelector('output'); const up = () => { S[key] = +i.value; o.textContent = fmt(S[key]); G.sound.setVolume(S.volume); save(); }; i.oninput = up; l.appendChild(i); sb.appendChild(l); o.textContent = fmt(S[key]); };
   const check = (label, key, note) => { const l = el('label', 'chk'), i = el('input'); i.type = 'checkbox'; i.checked = S[key]; i.onchange = () => { S[key] = i.checked; input.invert = S.invert; if (G.ac) { G.ac.assist.autoRudder = S.autoRudder; G.ac.assist.autoTrim = S.autoTrim; } save(); }; l.appendChild(i); l.appendChild(el('span', '', `${label}<br><small class="mute">${note}</small>`)); sb.appendChild(l); };
   range('Lautstärke', 'volume', 0, 1, 0.05, (v) => Math.round(v * 100) + ' %');
-  const ql = el('label', '', 'Grafik'), qs = el('select'); qs.innerHTML = '<option value="niedrig">Niedrig (für ältere Rechner)</option><option value="mittel">Mittel</option><option value="hoch">Hoch (scharf, braucht eine gute Grafikkarte)</option>'; qs.value = S.quality; qs.onchange = () => { S.quality = qs.value; resize(); if (city) city.setQuality(S.quality); save(); }; ql.appendChild(qs); sb.appendChild(ql);
+  const ql = el('label', '', 'Grafik'), qs = el('select'); qs.innerHTML = '<option value="niedrig">Niedrig (für ältere Rechner)</option><option value="mittel">Mittel</option><option value="hoch">Hoch (scharf, braucht eine gute Grafikkarte)</option>'; walk(qs); qs.value = S.quality; qs.onchange = () => { S.quality = qs.value; resize(); if (city) city.setQuality(S.quality); save(); }; ql.appendChild(qs); sb.appendChild(ql);
   check('Seitenruder automatisch mitführen', 'autoRudder', 'Hält Kurven sauber. Zum echten Üben ausschalten.');
   check('Trimmung automatisch nachführen', 'autoTrim', 'Das Flugzeug merkt sich die Lage, wenn du die Pfeiltasten loslässt.');
   check('Höhenruder umkehren', 'invert', 'Dann hebt Pfeil nach oben die Nase.');
@@ -358,7 +400,7 @@ function frame(now) {
     applyInput(dt);
     for (let i = 0; i < G.timeScale; i++) ac.update(dt, physEnv());
     if (!ac.fm.crashed && ac.fm.out.agl < 260 && city) { const f = ac.fm.pos, b = ac.def.phys.b * 0.42, hd = ac.fm.out.heading * DEG, cx = Math.cos(hd) * b, cz = Math.sin(hd) * b; if (city.hit(f.x, f.y, f.z) || city.hit(f.x + cx, f.y, f.z + cz) || city.hit(f.x - cx, f.y, f.z - cz)) { ac.fm.crashed = 'house'; ac.fm.events.push({ type: 'crash', why: 'house' }); } }
-    handleEvents(); school.update(dt * G.timeScale);
+    handleEvents(); school.update(dt * G.timeScale); watchTime(); timeBar();
     if (ac.fm.crashed) { G.crashT += dt; if (G.crashT > 1.4 && !G.resultShown) { G.resultShown = true; crashResult(ac.fm.crashed); } }
     placeModel(); G.model.update(ac, dt, env.night); updateCamera(dt); G.cockpit.update(dt, G.frame, env.day, G.look);
     const p = ac.fm.pos, gy = Math.max(0, groundAt(p.x, p.z)), sh = G.model.shadow, agl = p.y - gy;
@@ -378,12 +420,14 @@ function frame(now) {
 // ---------- Start ----------
 async function boot(data) {
   load(data); resize(); input.invert = G.settings.invert;
+  for (const id of ['loading', 'menu', 'hud', 'mapview', 'pause', 'result']) walk($(id)); $('allgames').href = 'https://spiele.inspiroware.com/' + (LANG === 'en' ? '' : LANG + '/');
+  for (const l in LANGS) { const b = document.createElement('button'); b.textContent = LANGS[l]; b.lang = l; b.classList.toggle('on', l === LANG); b.onclick = () => { if (l !== LANG) setLang(l); }; $('langs').appendChild(b); }
   if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => ({ settings: G.settings, progress: G.progress, last: G.last }));
   requestAnimationFrame(frame);
   let n = 0;
-  for (const isl of islands) { $('loadtext').textContent = `Lade ${isl.label} …`; await loadIslandHeights(isl); n++; $('loadbar').style.width = Math.round((n / (islands.length + 1)) * 100) + '%'; await new Promise((r) => setTimeout(r, 0)); }
-  $('loadtext').textContent = 'Lade Flugzeuge …'; await Promise.all(AIRCRAFT_ORDER.map((id) => loadPlane(id).catch((e) => console.warn('Modell fehlt', id, e))));
-  $('loadtext').textContent = 'Baue Gelände und Flugplätze …'; await new Promise((r) => setTimeout(r, 30));
+  for (const isl of islands) { $('loadtext').textContent = t`Lade ${tr(isl.label)} …`; await loadIslandHeights(isl); n++; $('loadbar').style.width = Math.round((n / (islands.length + 1)) * 100) + '%'; await new Promise((r) => setTimeout(r, 0)); }
+  $('loadtext').textContent = tr('Lade Flugzeuge …'); await Promise.all(AIRCRAFT_ORDER.map((id) => loadPlane(id).catch((e) => console.warn('Modell fehlt', id, e))));
+  $('loadtext').textContent = tr('Baue Gelände und Flugplätze …'); await new Promise((r) => setTimeout(r, 30));
   terrain = new Terrain(scene, env.shared, renderer); window.__terrain = terrain; env.initWater(terrain.detail);
   for (const isl of islands) terrain.addIsland(isl);
   aps = new AirportScene(scene, renderer, env); city = new City(scene, env); city.setQuality(G.settings.quality); window.__city = city; mapCtx.tiles = buildMapTiles();

@@ -101,3 +101,11 @@ kbd { display: inline-block; min-width: 26px; text-align: center; padding: 3px 7
 .btnrow { display: flex; gap: 10px; flex-wrap: wrap; }
 @media (max-width: 900px) { #menu { grid-template-columns: 1fr; padding: 14px; } .cards { grid-template-columns: 1fr; } #lesson { width: calc(100vw - 32px); } #mapview { grid-template-columns: 1fr; } .mapside { display: none; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* Zeitraffer */
+#timebar { position: absolute; right: 14px; bottom: 48px; display: flex; align-items: center; gap: 4px; background: var(--glass); border: 1px solid var(--line); border-radius: 11px; padding: 5px 7px 5px 11px; pointer-events: auto; }
+#timebar small { margin-right: 4px; } #timebar button { font: 600 13px/1 inherit; font-family: inherit; color: var(--ink); background: transparent; border: 1px solid transparent; border-radius: 7px; padding: 7px 9px; cursor: pointer; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#timebar button:hover { border-color: var(--line); } #timebar button.on { background: var(--sun); color: #14202b; } #timebar .skip { margin-left: 6px; border-color: var(--line); }
+#langs { margin: 14px 0 10px; }
+#allgames { color: var(--ink); text-underline-offset: 3px; } #allgames:hover { color: var(--sun); }
+#langs button { padding: 7px 10px; font-size: 13px; } #langs { gap: 6px; }
