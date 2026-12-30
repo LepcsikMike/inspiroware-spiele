@@ -4063,7 +4063,7 @@ const G = {
 const QUAL = {
   niedrig: { px: 1, shadow: 0, sky: 1024, phys: false, lambert: true, far: 2600, dichte: 0.55, post: false, glatt: 0, spiegel: 0, raum: 0 },
   mittel: { px: 1.5, shadow: 1024, sky: 1024, phys: true, lambert: false, far: 4200, dichte: 0.8, post: true, glatt: 0, spiegel: 128, raum: 8 },
-  hoch: { px: 1.75, shadow: 2048, sky: 2048, phys: true, lambert: false, far: 5200, dichte: 1, post: true, glatt: 4, spiegel: 256, raum: 14 },
+  hoch: { px: 1.5, shadow: 2048, sky: 2048, phys: true, lambert: false, far: 5200, dichte: 1, post: true, glatt: 4, spiegel: 256, raum: 14 },
 };
 
 /* Zufall mit festem Startwert, damit jede Stadt immer gleich aussieht */
@@ -9273,7 +9273,7 @@ function setzeGrafik(name) {
   G.q = G.mobile ? Object.assign({}, QUAL[G.qName], { raum: 0 }) : QUAL[G.qName];
   G.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, G.q.px));
   G.renderer.shadowMap.enabled = G.q.shadow > 0;
-  const vorher = Post.an;
+  const vorher = Post.an; G.pxFest = false;
   Post.schalte(G.q.post);
   /* die Garage rechnet ihre Farben passend zu den Bildeffekten: bei einem Wechsel neu aufbauen */
   if (G.garage && vorher !== Post.an) { raeumeSzene(G.garage.scene); baueGarage(); garageZeige(aktuellesAuto()); }
@@ -9290,8 +9290,14 @@ function groesse() {
 function waechter(dt) {
   if (G.save.einst.grafik !== 'auto' || !G.race || G.race.zustand !== 'rennen' || G.pausiert) return;
   G.bilder++; G.langsam += dt;
-  if (G.bilder < 160) return;
+  if (G.bilder < (G.pxFest ? 160 : 70)) return;
   const mittel = G.langsam / G.bilder; G.bilder = 0; G.langsam = 0;
+  /* zuerst nur die Auflösung in kleinen Schritten senken, das fällt beim Fahren kaum auf */
+  const px = Math.min(window.devicePixelRatio || 1, G.q.px);
+  if (G.qName === 'hoch' && !G.pxFest) {
+    if (mittel > 1 / 52 && px > 1.05) { G.q = Object.assign({}, G.q, { px: Math.max(1.05, px - (mittel > 1 / 36 ? 0.25 : 0.13)) }); G.renderer.setPixelRatio(G.q.px); G.renderer.setSize(innerWidth, innerHeight, false); Post.groesse(); return; }
+    G.pxFest = true;
+  }
   if (mittel > 1 / 27 && G.qName !== 'niedrig') {
     G.qName = G.qName === 'hoch' ? 'mittel' : 'niedrig';
     const q = QUAL[G.qName]; G.q = Object.assign({}, G.q, { px: q.px, shadow: q.shadow, glatt: 0, raum: G.mobile ? 0 : q.raum }); G.angepasst = true;
