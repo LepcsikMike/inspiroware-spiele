@@ -146,6 +146,17 @@
   </div>
 </div>
 
+<script>
+// Klarer Hinweis statt endlosem Laden, wenn 3D-Grafik fehlt, das Laden scheitert oder nur ein Touchscreen da ist
+(function () {
+  var de = /^de/i.test(navigator.language), es = /^es/i.test(navigator.language), t = document.getElementById('loadtext');
+  var say = function (d, e, s) { t.textContent = de ? d : es ? s : e; t.style.maxWidth = '34em'; t.style.color = '#fff'; };
+  var ok = false; try { var c = document.createElement('canvas'), g = c.getContext('webgl2') || c.getContext('webgl'); ok = !!g; var x = g && g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } catch (e) { ok = false; }
+  if (!ok) { document.getElementById('loadbar').parentNode.hidden = true; return say('Dieses Gerät oder dieser Browser kann keine 3D-Grafik zeigen. Bitte öffne das Spiel in einem aktuellen Browser wie Chrome, Edge, Firefox oder Safari auf einem Computer.', 'This device or browser cannot show 3D graphics. Please open the game in a current browser such as Chrome, Edge, Firefox or Safari on a computer.', 'Este dispositivo o navegador no puede mostrar gráficos 3D. Abre el juego en un navegador actual como Chrome, Edge, Firefox o Safari en un ordenador.'); }
+  if (window.matchMedia && matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches) { var n = document.createElement('p'); n.className = 'mute small'; n.textContent = de ? 'Zum Fliegen brauchst du Tastatur und Maus oder ein Gamepad.' : es ? 'Para volar necesitas teclado y ratón, o un mando.' : 'You need a keyboard and mouse or a gamepad to fly.'; t.parentNode.appendChild(n); document.querySelector('#menu .side').appendChild(n.cloneNode(true)); }
+  addEventListener('unhandledrejection', function () { if (!window.__ready) say('Beim Laden ist etwas schiefgegangen. Bitte lade die Seite neu.', 'Something went wrong while loading. Please reload the page.', 'Algo ha fallado al cargar. Vuelve a cargar la página.'); });
+})();
+</script>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>
