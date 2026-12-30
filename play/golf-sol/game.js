@@ -2488,10 +2488,10 @@ const Net = (() => {
   Leitung.on('join', L => { if (!host) return; Leitung.send({ t: 's', p: mine }, L); for (const v of seen.values()) Leitung.send({ t: 's', p: v.p }, L); });
   Leitung.on('leave', L => { if (host) { if (L.cid && !Leitung.conns().some(o => o.cid === L.cid)) { seen.delete(L.cid); refresh(); fire(); } } else if (code && state === 'ok') again('Verbindung zum Gastgeber unterbrochen, neuer Versuch läuft.'); });
   function stop(m) { gen++; Leitung.leave(); code = ''; host = false; seen.clear(); peers = []; ss.set('room', null); go(m ? 'err' : 'idle', m); }
-  function again(m) { const g = gen; if (++tries > 12) { stop('Der Gastgeber ist nicht mehr erreichbar.'); return; } msg = m; fire(); setTimeout(() => { if (g === gen && code) connect(); }, 2500); }
+  function again(m) { const g = gen; if (++tries > 6) { stop('Der Gastgeber ist nicht mehr erreichbar.'); return; } msg = m; fire(); setTimeout(() => { if (g === gen && code) connect(); }, 2500); }
   function connect() {
     const g = ++gen; if (state !== 'ok') go('wait', host ? 'Raum wird geöffnet.' : 'Raum ' + code + ' wird gesucht.');
-    if (host) Leitung.host(GAME, c => { if (g !== gen) return; code = c; ss.set('room', JSON.stringify({ code, host })); refresh(); go('ok'); post('s'); }, 5, () => { if (g === gen) stop('Keine Verbindung. Bitte die Internetverbindung prüfen.'); }, code || undefined);
+    if (host) Leitung.host(GAME, c => { if (g !== gen) return; code = c; ss.set('room', JSON.stringify({ code, host, inv: Leitung.clean(new URLSearchParams(location.search).get('raum')) })); refresh(); go('ok'); post('s'); }, 5, () => { if (g === gen) stop('Keine Verbindung. Bitte die Internetverbindung prüfen.'); }, code || undefined);
     else Leitung.join(GAME, code, (ok, why) => { if (g !== gen) return;
       if (ok) { tries = 0; was = true; ss.set('room', JSON.stringify({ code, host })); refresh(); go('ok'); post('s'); return; }
       if (was && why !== 'full') { again('Verbindung zum Gastgeber unterbrochen, neuer Versuch läuft.'); return; }
@@ -2501,7 +2501,7 @@ const Net = (() => {
   function create() { start('', true); }
   function join(c) { c = Leitung.clean(c); if (c.length !== 5) { go('err', 'Der Code hat fünf Zeichen.'); return; } start(c, false); }
   // nach einem Neuladen in denselben Raum zurück
-  function init() { if (state !== 'idle' || code) return; const q = new URLSearchParams(location.search), inv = q.get('raum') || q.get('join'); let r = null; try { r = JSON.parse(ss.get('room') || 'null'); } catch (e) { /* egal */ } if (r && r.code) { start(r.code, !!r.host); was = !r.host; } else if (inv) join(inv); }
+  function init() { if (state !== 'idle' || code) return; const q = new URLSearchParams(location.search), inv = q.get('raum') || q.get('join'); let r = null; try { r = JSON.parse(ss.get('room') || 'null'); } catch (e) { /* egal */ } const iv = Leitung.clean(inv); if (r && r.code && (!iv || iv === r.code || (r.host && iv === r.inv))) { start(r.code, !!r.host); was = !r.host; } else if (iv) join(iv); }
   function set(patch) { for (const k in patch) { if (patch[k] === null) delete mine[k]; else mine[k] = patch[k]; } const i = peers.findIndex(q => q.me); if (i >= 0) peers[i] = { me: true, p: mine }; if (!dirty) { dirty = true; Promise.resolve().then(() => post('s')); } }
   setInterval(() => { if (state === 'ok') { post('z'); if (refresh()) fire(); } }, 3000);
   return { cid, init, create, join, leave: () => stop(''), set, left, get state() { return state; }, get msg() { return msg; }, get code() { return code; }, get host() { return host; }, get mine() { return mine; }, get weg() { return Leitung.conns().map(Leitung.modeOf).join(','); }, peers: () => peers, onChange: f => subs.push(f), newId };
