@@ -6,6 +6,81 @@ if (typeof THREE === 'undefined') { // ohne 3D-Bibliothek ehrlich Bescheid geben
   document.getElementById('b-start').disabled = true; return;
 }
 // ===================================================================
+// lang.js : Sprachen. Deutsch steht im Code, Englisch und Spanisch hier. Lg('Text {0}', wert) liefert die gewählte Sprache.
+// ===================================================================
+const LANGS = { de: 'Deutsch', en: 'English', es: 'Español' }, LOCALE = { de: 'de-DE', en: 'en-GB', es: 'es-ES' };
+const WORDS = {
+  // Menü
+  'Spielansicht': ['Game view', 'Vista del juego'], 'Hauptmenü': ['Main menu', 'Menú principal'], 'Sprache': ['Language', 'Idioma'],
+  'Ruhiges Golf ohne Hektik: eine Runde auf Bandama oder Lahinch, Bälle schlagen auf der Range, kurzes Spiel oder Minigolf.': ['Golf at an easy pace: a round at Bandama or Lahinch, hitting balls on the range, a short game or minigolf.', 'Golf con calma: una vuelta en Bandama o Lahinch, bolas en el campo de prácticas, juego corto o minigolf.'],
+  'Spielart': ['Game', 'Modalidad'], 'Platzrunde': ['Round of golf', 'Vuelta al campo'], 'bis 18 Loch': ['up to 18 holes', 'hasta 18 hoyos'], 'Range': ['Range', 'Prácticas'], 'frei üben': ['free practice', 'práctica libre'],
+  '9 kurze Bahnen': ['9 short holes', '9 hoyos cortos'], 'Minigolf': ['Minigolf', 'Minigolf'], '18 Bahnen': ['18 lanes', '18 pistas'], 'Pitch & Putt': ['Pitch & Putt', 'Pitch & Putt'],
+  'Platz': ['Course', 'Campo'], 'Gran Canaria · Par 71 · 5.481 m': ['Gran Canaria · par 71 · 5,481 m', 'Gran Canaria · par 71 · 5.481 m'], 'Irland · Par 72 · 6.414 m': ['Ireland · par 72 · 6,414 m', 'Irlanda · par 72 · 6.414 m'],
+  'Umfang': ['Length', 'Recorrido'], 'Alle Bahnen': ['All holes', 'Todos los hoyos'], 'Erste 9': ['Front 9', 'Primeros 9'], 'Zweite 9': ['Back 9', 'Segundos 9'], '3 Bahnen': ['3 holes', '3 hoyos'], 'Einzelne Bahn': ['Single hole', 'Un solo hoyo'], 'Start bei Bahn': ['Start at hole', 'Empezar en el hoyo'],
+  'Spieler': ['Players', 'Jugadores'], 'Online': ['Online', 'En línea'], '1 bis 3 spielen am selben Gerät abwechselnd. Online spielt jeder an seinem eigenen Gerät, bis zu drei gegeneinander.': ['1 to 3 players take turns on the same device. Online, everyone plays on their own device, up to three against each other.', 'De 1 a 3 jugadores se turnan en el mismo dispositivo. En línea, cada uno juega en el suyo, hasta tres a la vez.'],
+  'Weißer Ball': ['White ball', 'Bola blanca'], 'Gelber Ball': ['Yellow ball', 'Bola amarilla'], 'Oranger Ball': ['Orange ball', 'Bola naranja'], 'Dein Name': ['Your name', 'Tu nombre'], 'Golfer im gestreiften Polo': ['Golfer in a striped polo', 'Golfista con polo de rayas'], 'Golferin in Pink': ['Golfer in pink', 'Golfista de rosa'], 'Golfer mit Rautenmuster': ['Golfer in argyle', 'Golfista con rombos'],
+  'Raum öffnen': ['Open a room', 'Abrir sala'], 'oder': ['or', 'o'], 'Code': ['Code', 'Código'], 'Raumcode': ['Room code', 'Código de sala'], 'Beitreten': ['Join', 'Entrar'], 'Link kopieren': ['Copy link', 'Copiar enlace'], 'Kopiert': ['Copied', 'Copiado'], 'Verlassen': ['Leave', 'Salir'],
+  'Schwierigkeit, Grafik und Klang': ['Difficulty, graphics and sound', 'Dificultad, gráficos y sonido'], 'Schwierigkeit': ['Difficulty', 'Dificultad'], 'Leicht': ['Easy', 'Fácil'], 'Normal': ['Normal', 'Normal'], 'Profi': ['Pro', 'Profesional'],
+  'Schlag': ['Swing', 'Golpe'], 'Durchziehen von Hand': ['Swing by hand', 'Swing a mano'], 'Bogen mit drei Klicks': ['Three-click arc', 'Arco de tres clics'], 'Grafik': ['Graphics', 'Gráficos'], 'Hoch': ['High', 'Alta'], 'Mittel': ['Medium', 'Media'], 'Niedrig': ['Low', 'Baja'],
+  'Ruhige Musik': ['Calm music', 'Música tranquila'], 'Vögel, Wind und Meer': ['Birds, wind and sea', 'Pájaros, viento y mar'],
+  'Bandama und Lahinch: Lage und Form der Bahnen, Grüns, Bunker, Wege, Häuser und Küste aus OpenStreetMap (© OpenStreetMap-Mitwirkende, ODbL), Gelände aus offenen Höhendaten (Terrain Tiles, 30 m Raster). Himmel, Böden, Pflanzen und Gegenstände: Fotos und Scans von Poly Haven und ambientCG (CC0). Golfer: Microsoft Rocketbox (MIT), Schwung aus der CMU Motion Capture Database. Bewuchs, Farben und Kleinrelief sind ergänzt. Golf Sol 3D ist ein eigenständiges Spiel ohne Verbindung zu den Clubs.': ['Bandama and Lahinch: position and shape of holes, greens, bunkers, paths, buildings and coast from OpenStreetMap (© OpenStreetMap contributors, ODbL), terrain from open elevation data (Terrain Tiles, 30 m grid). Sky, ground, plants and objects: photos and scans from Poly Haven and ambientCG (CC0). Golfers: Microsoft Rocketbox (MIT), swing from the CMU Motion Capture Database. Vegetation, colours and fine relief have been added. Golf Sol 3D is an independent game with no connection to the clubs.', 'Bandama y Lahinch: posición y forma de hoyos, greens, búnkeres, caminos, edificios y costa de OpenStreetMap (© colaboradores de OpenStreetMap, ODbL), terreno a partir de datos abiertos de elevación (Terrain Tiles, malla de 30 m). Cielo, suelos, plantas y objetos: fotos y escaneos de Poly Haven y ambientCG (CC0). Golfistas: Microsoft Rocketbox (MIT), swing de la CMU Motion Capture Database. La vegetación, los colores y el microrrelieve son añadidos. Golf Sol 3D es un juego independiente, sin relación con los clubes.'],
+  'Abschlag': ['Tee off', 'Jugar'], 'Runde starten': ['Start round', 'Empezar'],
+  'Zählspiel über die Bahnen des gewählten Platzes. Wer am weitesten von der Fahne liegt, schlägt zuerst.': ['Stroke play over the holes of the chosen course. Whoever is furthest from the pin plays first.', 'Juego por golpes en los hoyos del campo elegido. Juega primero quien está más lejos de la bandera.'],
+  'Alle Schläger, beliebig viele Bälle. Nach jedem Schlag siehst du Flugweite, Gesamtweite, Abweichung und Höhe.': ['All clubs, as many balls as you like. After each shot you see carry, total distance, offline distance and height.', 'Todos los palos y bolas sin límite. Tras cada golpe ves el vuelo, la distancia total, la desviación y la altura.'],
+  'Neun kurze Bahnen zwischen 46 und 94 Metern. Nur Wedges, Chip und Putter.': ['Nine short holes between 46 and 94 metres. Wedges, chip and putter only.', 'Nueve hoyos cortos de entre 46 y 94 metros. Solo wedges, chip y putter.'],
+  'Achtzehn Bahnen mit Banden, Hügeln, Windmühle und Pendel. Höchstens sechs Schläge je Bahn.': ['Eighteen lanes with banks, humps, a windmill and a pendulum. Six strokes at most per lane.', 'Dieciocho pistas con bandas, montículos, molino y péndulo. Seis golpes como máximo por pista.'],
+  'Real Club de Golf de Las Palmas am Krater von Bandama. Bahnen, Grüns, Bunker und Gelände nach Karten- und Höhendaten.': ['Real Club de Golf de Las Palmas beside the Bandama crater. Holes, greens, bunkers and terrain follow map and elevation data.', 'Real Club de Golf de Las Palmas, junto a la caldera de Bandama. Hoyos, greens, búnkeres y terreno según mapas y datos de elevación.'],
+  'Old Course von Lahinch an der Bucht von Liscannor. Bahnen, Grüns, Bunker, Küste und Ort nach Karten- und Höhendaten.': ['The Old Course at Lahinch on Liscannor Bay. Holes, greens, bunkers, coast and village follow map and elevation data.', 'El Old Course de Lahinch, en la bahía de Liscannor. Hoyos, greens, búnkeres, costa y pueblo según mapas y datos de elevación.'],
+  // Anzeige
+  'Wind': ['Wind', 'Viento'], 'Übersichtskarte der Bahn': ['Map of the hole', 'Mapa del hoyo'], 'Übersicht von oben (Taste V)': ['View from above (V key)', 'Vista desde arriba (tecla V)'], 'Übersicht': ['Overview', 'Desde arriba'], 'Ballsicht': ['Ball view', 'Vista de bola'], 'Scorekarte (Taste C)': ['Scorecard (C key)', 'Tarjeta (tecla C)'], 'Karte': ['Card', 'Tarjeta'], 'Pause (Esc)': ['Pause (Esc)', 'Pausa (Esc)'], 'Pause': ['Pause', 'Pausa'],
+  'Längerer Schläger': ['Longer club', 'Palo más largo'], 'Kürzerer Schläger': ['Shorter club', 'Palo más corto'], 'Treffpunkt am Ball: seitlich für Kurven, unten für hohe, oben für flache Bälle': ['Contact point on the ball: sideways for curves, low for high shots, high for low shots', 'Punto de impacto en la bola: a los lados para curvas, abajo para bolas altas, arriba para bolas bajas'], 'Treffpunkt': ['Contact', 'Impacto'], 'gerade': ['straight', 'recto'], 'hoch': ['high', 'alta'], 'flach': ['low', 'baja'], 'Rechtskurve': ['curves right', 'curva a la derecha'], 'Linkskurve ': ['curves left', 'curva a la izquierda'],
+  'Bereich der Schwunganzeige umschalten': ['Change the swing range', 'Cambiar la amplitud del swing'], 'Voller Schwung': ['Full swing', 'Swing completo'], 'Halber Schwung': ['Half swing', 'Medio swing'], 'Kurzer Schwung': ['Short swing', 'Swing corto'],
+  'Schwungfeld: nach unten ziehen zum Ausholen, nach oben durchziehen zum Schlagen': ['Swing pad: pull down for the backswing, push up through to hit', 'Zona de swing: arrastra hacia abajo para subir el palo y hacia arriba para golpear'],
+  'Schwung': ['Swing', 'Swing'], 'Stärke': ['Power', 'Fuerza'], 'Treffen': ['Hit', 'Golpear'], 'Warten': ['Wait', 'Espera'], 'Zur Fahne': ['To the pin', 'A bandera'], 'Ziel nach links': ['Aim left', 'Apuntar a la izquierda'], 'Ziel nach rechts': ['Aim right', 'Apuntar a la derecha'], 'Weiter': ['Continue', 'Continuar'],
+  'Schlagen: am Ball oder im Schwungfeld anfassen, nach unten ziehen (je weiter, desto stärker) und zügig nach oben durchziehen. Gerade durchziehen heißt gerader Ball. Langsam zurück nach oben verringert die Stärke, Loslassen bricht ab.': ['Hitting: grab the ball or the swing pad, pull down (the further, the stronger) and push up through quickly. A straight stroke means a straight ball. Moving back up slowly reduces the power, letting go cancels.', 'Golpear: agarra la bola o la zona de swing, arrastra hacia abajo (cuanto más lejos, más fuerza) y sube con decisión. Si subes recto, la bola sale recta. Subir despacio reduce la fuerza, soltar cancela.'],
+  'Zielen: in der Landschaft ziehen oder Pfeiltasten links und rechts. Schläger: Pfeil hoch und runter. Übersicht: V. Scorekarte: C. Leertaste: Schlag mit dem Bogen.': ['Aiming: drag in the landscape or use the left and right arrow keys. Clubs: up and down arrows. Overview: V. Scorecard: C. Space bar: shot with the arc.', 'Apuntar: arrastra en el paisaje o usa las flechas izquierda y derecha. Palos: flechas arriba y abajo. Vista desde arriba: V. Tarjeta: C. Barra espaciadora: golpe con el arco.'],
+  'Weiterspielen': ['Keep playing', 'Seguir jugando'], 'Scorekarte': ['Scorecard', 'Tarjeta'], 'Runde beenden': ['End round', 'Terminar la vuelta'], 'Gelände wird aufgebaut': ['Building the terrain', 'Preparando el terreno'],
+  'Die 3D-Bibliothek konnte nicht geladen werden. Bitte die Internetverbindung prüfen und die Seite neu laden.': ['The 3D library could not be loaded. Please check your internet connection and reload the page.', 'No se pudo cargar la biblioteca 3D. Comprueba tu conexión a internet y recarga la página.'],
+  'Landschaft wird geladen, {0} %': ['Loading the landscape, {0} %', 'Cargando el paisaje, {0} %'], 'Die Spieldateien konnten nicht geladen werden. ({0})': ['The game files could not be loaded. ({0})', 'No se pudieron cargar los archivos del juego. ({0})'], 'Bilder konnten nicht geladen werden': ['The images could not be loaded', 'No se pudieron cargar las imágenes'],
+  // Schläger und Lagen
+  'Driver': ['Driver', 'Driver'], 'Holz {0}': ['{0} wood', 'Madera {0}'], 'Hybrid {0}': ['{0} hybrid', 'Híbrido {0}'], 'Eisen {0}': ['{0} iron', 'Hierro {0}'], 'Pitching Wedge': ['Pitching wedge', 'Pitching wedge'], 'Gap Wedge': ['Gap wedge', 'Gap wedge'], 'Sand Wedge': ['Sand wedge', 'Sand wedge'], 'Lob Wedge': ['Lob wedge', 'Lob wedge'], 'Chip (flach)': ['Chip (low)', 'Chip (bajo)'], 'Putter': ['Putter', 'Putter'],
+  'Grün': ['green', 'green'], 'Vorgrün': ['fringe', 'antegreen'], 'Fairway': ['fairway', 'calle'], 'Abschlag ': ['tee', 'salida'], 'Semirough': ['semi rough', 'semirrough'], 'Rough': ['rough', 'rough'], 'Tiefes Rough': ['deep rough', 'rough alto'], 'Bunker': ['bunker', 'búnker'], 'Wasser': ['water', 'agua'], 'Aus': ['out of bounds', 'fuera de límites'], 'Bahn': ['lane', 'pista'], 'Strand': ['beach', 'playa'],
+  'Lage: {0}': ['Lie: {0}', 'Posición: {0}'], 'Eben': ['Level', 'Llano'], '{0} m bergauf': ['{0} m uphill', '{0} m cuesta arriba'], '{0} m bergab': ['{0} m downhill', '{0} m cuesta abajo'], 'Flugweite': ['Carry', 'Vuelo'], 'Flug {0} m': ['Carry {0} m', 'Vuelo {0} m'], 'Flug {0} m aus dieser Lage': ['Carry {0} m from this lie', 'Vuelo {0} m desde aquí'], 'Bogen bis {0} m': ['Up to {0} m', 'Hasta {0} m'],
+  // Ablauf
+  'Bahn {0}: {1}': ['Lane {0}: {1}', 'Pista {0}: {1}'], 'Loch {0}': ['Hole {0}', 'Hoyo {0}'], 'Bahn {0} von 18 · Par {1}': ['Lane {0} of 18 · par {1}', 'Pista {0} de 18 · par {1}'], 'Loch {0} · Par {1} · {2} m': ['Hole {0} · par {1} · {2} m', 'Hoyo {0} · par {1} · {2} m'], 'Driving Range': ['Driving range', 'Campo de prácticas'], 'Übungswiese': ['Practice ground', 'Zona de prácticas'],
+  'Ball {0}': ['Ball {0}', 'Bola {0}'], 'nicht da': ['away', 'ausente'], 'andere Bahn': ['other hole', 'otro hoyo'], 'Schlag {0}': ['Shot {0}', 'Golpe {0}'], 'Abschlag  ': ['Tee shot', 'Salida'], '{0} (du)': ['{0} (you)', '{0} (tú)'], 'Du bist dran': ['Your turn', 'Te toca'], '{0} ist dran': ['{0} to play', 'Turno de {0}'], 'Du schaust zu': ['You are watching', 'Estás mirando'], '{0} spielt, du schaust zu': ['{0} is playing, you are watching', 'Juega {0}, tú miras'],
+  'Jetzt zügig nach oben durchziehen': ['Now push up through quickly', 'Ahora sube con decisión'], 'Ball anfassen und nach unten ziehen, oder hier': ['Grab the ball and pull down, or use this pad', 'Agarra la bola y arrastra hacia abajo, o hazlo aquí'], 'Halten, loslassen, dann am linken Ende treffen': ['Hold, let go, then hit at the left end', 'Mantén, suelta y golpea en el extremo izquierdo'], 'Loslassen legt die Stärke fest': ['Let go to set the power', 'Suelta para fijar la fuerza'], 'Drücken legt die Stärke fest': ['Press to set the power', 'Pulsa para fijar la fuerza'], 'Jetzt im hellen Feld treffen': ['Now hit inside the light zone', 'Ahora golpea en la zona clara'],
+  'Schwung abgebrochen': ['Swing cancelled', 'Swing cancelado'], 'Kein Schlag gezählt': ['No stroke counted', 'No cuenta como golpe'],
+  'Sauber getroffen': ['Clean strike', 'Golpe limpio'], 'Guter Kontakt': ['Good contact', 'Buen contacto'], 'Verzogen': ['Mishit', 'Mal golpe'], 'Nach rechts durchgezogen': ['Swung to the right', 'Swing hacia la derecha'], 'Nach links durchgezogen': ['Swung to the left', 'Swing hacia la izquierda'], 'Etwas früh': ['A little early', 'Un poco pronto'], 'Etwas spät': ['A little late', 'Un poco tarde'], 'Durchschwung zu zögerlich': ['Swing too hesitant', 'Swing demasiado lento'], 'Durchschwung sehr hastig': ['Swing very hasty', 'Swing muy precipitado'], 'Ball dreht nach rechts': ['The ball turns right', 'La bola gira a la derecha'], 'Ball dreht nach links': ['The ball turns left', 'La bola gira a la izquierda'],
+  'Ass!': ['Hole in one!', '¡Hoyo en uno!'], 'Albatros': ['Albatross', 'Albatros'], 'Eagle': ['Eagle', 'Eagle'], 'Birdie': ['Birdie', 'Birdie'], 'Par': ['Par', 'Par'], 'Bogey': ['Bogey', 'Bogey'], 'Doppelbogey': ['Double bogey', 'Doble bogey'], '{0}: {1} Schlag': ['{0}: {1} stroke', '{0}: {1} golpe'], '{0}: {1} Schläge': ['{0}: {1} strokes', '{0}: {1} golpes'],
+  'Flug': ['Carry', 'Vuelo'], 'Gesamt': ['Total', 'Total'], 'Abweichung': ['Offline', 'Desviación'], 'Höhe': ['Height', 'Altura'], '{0} m rechts': ['{0} m right', '{0} m a la derecha'], '{0} m links': ['{0} m left', '{0} m a la izquierda'],
+  'Im Wasser': ['In the water', 'Al agua'], 'Ein Strafschlag, der Ball wird am Ufer fallen gelassen': ['One penalty stroke, the ball is dropped at the edge', 'Un golpe de penalización, la bola se dropa en la orilla'], 'Von der Bahn': ['Off the lane', 'Fuera de la pista'], 'Im Aus': ['Out of bounds', 'Fuera de límites'], 'Ein Strafschlag, weiter von der alten Stelle': ['One penalty stroke, play again from the same spot', 'Un golpe de penalización, se repite desde el mismo sitio'], 'Bahn beendet': ['Hole over', 'Hoyo terminado'], '{0} notiert {1}': ['{0} takes {1}', '{0} anota {1}'],
+  'Hin': ['Out', 'Ida'], 'Zurück': ['In', 'Vuelta'], 'Summe': ['Total', 'Total'], 'zu Par': ['To par', 'Al par'], 'Loch': ['Hole', 'Hoyo'], 'Bahn ': ['Lane', 'Pista'], '{0} · {1} von {2} Bahnen': ['{0} · {1} of {2} lanes', '{0} · {1} de {2} pistas'], '{0} · {1} von {2} Löchern': ['{0} · {1} of {2} holes', '{0} · {1} de {2} hoyos'],
+  'Runde beendet: {0} Schläge ({1})': ['Round finished: {0} strokes ({1})', 'Vuelta terminada: {0} golpes ({1})'], 'Unentschieden an der Spitze': ['Tied for first place', 'Empate en cabeza'], '{0} gewinnt mit {1} Schlägen': ['{0} wins with {1} strokes', 'Gana {0} con {1} golpes'], 'Zurück zum Menü': ['Back to the menu', 'Volver al menú'], 'Neue Runde': ['New round', 'Nueva vuelta'], 'Bahn {0} gespielt': ['Lane {0} played', 'Pista {0} terminada'], 'Loch {0} gespielt': ['Hole {0} played', 'Hoyo {0} terminado'], 'Nächste Bahn': ['Next lane', 'Siguiente pista'], 'Nächstes Loch': ['Next hole', 'Siguiente hoyo'],
+  // Online
+  'Spieler {0}': ['Player {0}', 'Jugador {0}'], 'Spieler ': ['Player', 'Jugador'], 'Raum ist offen. Gib deinen Mitspielern den Code oder den kopierten Link.': ['The room is open. Give the other players the code or the copied link.', 'La sala está abierta. Pasa el código o el enlace copiado a los demás.'], 'Verbunden. Warte auf die anderen.': ['Connected. Waiting for the others.', 'Conectado. Esperando a los demás.'], '{0} Spieler bereit. Wer auf Runde starten drückt, legt Platz und Umfang fest.': ['{0} players ready. Whoever presses Start round decides on course and length.', '{0} jugadores listos. Quien pulse Empezar decide el campo y el recorrido.'], 'Es spielen die ersten drei.': ['The first three will play.', 'Juegan los tres primeros.'], '{0} weitere spielen gerade eine Runde': ['{0} more are in the middle of a round', '{0} más están jugando una vuelta'], 'Einer öffnet einen Raum und gibt den Code weiter, bis zu zwei andere treten damit bei.': ['One player opens a room and shares the code, up to two others join with it.', 'Un jugador abre una sala y comparte el código, hasta dos más entran con él.'],
+  'Der Raum ist schon voll.': ['The room is already full.', 'La sala ya está llena.'], 'Der Gastgeber ist nicht mehr erreichbar.': ['The host can no longer be reached.', 'Ya no se puede contactar con el anfitrión.'], 'Raum wird geöffnet.': ['Opening the room.', 'Abriendo la sala.'], 'Raum {0} wird gesucht.': ['Looking for room {0}.', 'Buscando la sala {0}.'], 'Verbindung zum Gastgeber unterbrochen, neuer Versuch läuft.': ['Connection to the host lost, trying again.', 'Se ha perdido la conexión con el anfitrión, reintentando.'], 'Keine Verbindung. Bitte die Internetverbindung prüfen.': ['No connection. Please check your internet connection.', 'Sin conexión. Comprueba tu conexión a internet.'], 'Der Gastgeber wurde gefunden, aber die Verbindung klappt nicht. Bitte noch einmal versuchen.': ['The host was found but the connection does not work. Please try again.', 'Se ha encontrado al anfitrión, pero la conexión falla. Inténtalo de nuevo.'], 'Raum nicht gefunden. Stimmt der Code, und hat der Gastgeber das Spiel offen?': ['Room not found. Is the code right, and does the host have the game open?', 'Sala no encontrada. ¿Es correcto el código y tiene el anfitrión el juego abierto?'], 'Der Code hat fünf Zeichen.': ['The code has five characters.', 'El código tiene cinco caracteres.'],
+  // Minigolfbahnen
+  'Zum Einspielen': ['Warm-up', 'Calentamiento'], 'Der Stein': ['The Stone', 'La piedra'], 'Linkskurve': ['Left Bend', 'Curva a la izquierda'], 'Kleiner Hügel': ['Little Hill', 'Pequeña loma'], 'Slalom': ['Slalom', 'Eslalon'], 'Hochplateau': ['Plateau', 'Meseta'], 'Vulkan': ['Volcano', 'Volcán'], 'S-Kurve': ['S-Bend', 'Curva en S'], 'Windmühle': ['Windmill', 'Molino'], 'Schräglage': ['Side Slope', 'Pendiente'], 'Flipper': ['Pinball', 'Pinball'], 'Kehre': ['Hairpin', 'Horquilla'], 'Wellenbahn': ['Waves', 'Olas'], 'Nadelöhr': ["Needle's Eye", 'Ojo de aguja'], 'Pendel': ['Pendulum', 'Péndulo'], 'Kessel': ['Basin', 'Hondonada'], 'Zickzack': ['Zigzag', 'Zigzag'], 'Großes Finale': ['Grand Finale', 'Gran final']
+};
+let LANG = (() => { let q = null, s = null, r = null; try { const m = /^https:\/\/spiele\.inspiroware\.com\/(?:(de|es)\/)?/.exec(document.referrer); if (m && location.hostname === 'spiele.inspiroware.com' && !/\/play\//.test(document.referrer)) r = m[1] || 'en'; } catch (e) { /* egal */ } try { q = new URLSearchParams(location.search).get('lang'); } catch (e) { /* egal */ } try { s = localStorage.getItem('golfsol.lang'); } catch (e) { /* ohne Speicher */ } const nav = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'de']).map(x => String(x).slice(0, 2).toLowerCase()); return [q, s, r, ...nav].find(x => x && LANGS[x]) || 'en'; })();
+const LgMiss = new Set();
+// Leerzeichen am Ende unterscheiden gleich geschriebene deutsche Wörter ('Abschlag' als Knopf, als Lage und als Schlag)
+function Lg(de, ...v) { let t = de; if (LANG !== 'de') { const w = WORDS[de]; if (w) t = w[LANG === 'en' ? 0 : 1]; else if (/[A-Za-zÄÖÜäöüß]{2}/.test(de)) LgMiss.add(de); } else t = de.replace(/ +$/, ''); return t.replace(/\{(\d)\}/g, (m, i) => (v[i] === undefined ? '' : v[i])); }
+// Schlägername: Zahl und Art getrennt, damit "Eisen 7" zu "7 iron" wird
+const clubName = c => { const m = /^(Holz|Hybrid|Eisen) (\d)$/.exec(c.name); return m ? Lg(m[1] + ' {0}', m[2]) : Lg(c.name); };
+// Feste Texte der Seite: beim ersten Mal merken, danach in jede Sprache umsetzen
+const Page = { t: null, a: null };
+Page.scan = function () {
+  Page.t = []; Page.a = []; const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, { acceptNode: n => (n.nodeType === 1 && /^(SCRIPT|STYLE)$/.test(n.tagName) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
+  for (let n = w.nextNode(); n; n = w.nextNode()) { if (n.nodeType === 3) { const s = n.data.trim(); if (/[A-Za-zÄÖÜäöüß]{2}/.test(s) && WORDS[s]) Page.t.push([n, s]); } else for (const k of ['title', 'aria-label', 'placeholder']) { const s = n.getAttribute(k); if (s && WORDS[s]) Page.a.push([n, k, s]); } }
+};
+Page.set = function (l, keep) {
+  if (!LANGS[l]) return; LANG = l; if (keep) try { localStorage.setItem('golfsol.lang', l); } catch (e) { /* ohne Speicher */ }
+  if (!Page.t) Page.scan(); document.documentElement.lang = l; for (const [n, s] of Page.t) n.data = Lg(s); for (const [n, k, s] of Page.a) n.setAttribute(k, Lg(s));
+};
+
+// ===================================================================
 // core.js : Mathe, Zufall, Untergründe, Schläger, Ballphysik
 // Achsen: x = rechts, y = oben, Spielrichtung = minus z. Einheiten: Meter, Sekunden.
 // ===================================================================
@@ -1017,12 +1092,17 @@ function buildLane(idx) {
   function gradAt(x, z) { g2[0] = (heightAt(x + e, z) - heightAt(x - e, z)) / (2 * e); g2[1] = (heightAt(x, z + e) - heightAt(x, z - e)) / (2 * e); return g2; }
   let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
   for (const p of out) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); z0 = Math.min(z0, p[1]); z1 = Math.max(z1, p[1]); }
+  // Standhöhe für die Schuhe des Golfers: Filz, Bande, Pflaster oder Rasen
+  function golferY(x, z) {
+    const inn = inPoly(out, x, z); let m = 1e9, ex = x, ez = z; for (let i = 0; i < out.length; i++) { const a = out[i], b = out[(i + 1) % out.length], ux = b[0] - a[0], uz = b[1] - a[1], t = clamp(((x - a[0]) * ux + (z - a[1]) * uz) / (ux * ux + uz * uz || 1), 0, 1), px = a[0] + ux * t, pz = a[1] + uz * t, q = Math.hypot(px - x, pz - z); if (q < m) { m = q; ex = px; ez = pz; } }
+    const base = inn ? heightAt(x, z) : lerp(-0.023, -0.06, sstep(0.4, 0.5, m)), rim = heightAt(ex, ez) + 0.12, k = inn ? 1 - sstep(0.07, 0.12, m) : 1 - sstep(0.16, 0.21, m); return lerp(base, rim, k);
+  }
   const hole = { x: d.hole[0], z: d.hole[1] }; hole.y = heightAt(hole.x, hole.z);
   return {
     kind: 'mini', idx, def: d, par: d.par, name: d.n, L: Math.hypot(hole.x, hole.z), theme: 'mini',
     out, walls, pegs: d.pegs || null, movers: movers.length ? movers : null, boxes: d.boxes || [],
     x0, x1, z0, z1, hole, tee: { x: 0, z: 0, h: 0 },
-    heightAt, gradAt, surfAt: (x, z) => (inPoly(out, x, z) ? S.FELT : S.OUT)
+    golferY, heightAt, gradAt, surfAt: (x, z) => (inPoly(out, x, z) ? S.FELT : S.OUT)
   };
 }
 
@@ -1451,19 +1531,26 @@ Club.init = function () {
   Club.fan = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { o: Club.fanO }, vertexShader: 'attribute float fa; varying float v; void main(){ v = fa; gl_Position = projectionMatrix*modelViewMatrix*vec4(position, 1.0); }', fragmentShader: 'uniform float o; varying float v; void main(){ gl_FragColor = vec4(vec3(1.0), v*v*o); }' })); Club.fan.frustumCulled = false; Club.fan.visible = false; R.scene.add(Club.fan);
   Club._q = new THREE.Quaternion(); Club._x = V3(1, 0, 0);
 };
-// Stand am Ball: Griffpunkt links vom Ball, der Schläger dreht sich in seiner Schwungebene. th: 0 am Ball, minus = Ausholen (1 = voll)
-Club.place = function (b, aim, c, th, show, dt) {
+// Schläger setzen: Teile in Ansprechlage (Schaft a0, Schlagfläche zum Ziel), danach mit den Händen des Golfers gedreht
+Club.set = function (b, aim, P, dt, w, quiet) {
+  const f = V3(Math.sin(aim), 0, -Math.cos(aim)), yaw = Club._q.setFromAxisAngle(V3(0, 1, 0), -aim), hd = V3(b.x, b.y - BALL_R, b.z).addScaledVector(f, -BALL_R * 1.75), L = Club.len, up = V3(0, 1, 0), ho = Club.hosel.clone().applyQuaternion(yaw), butt0 = ho.clone().addScaledVector(P.a0, -L);
+  Club.shaft.scale.set(1, L, 1); Club.shaft.position.copy(P.a0).multiplyScalar(L / 2); Club.shaft.quaternion.setFromUnitVectors(up, P.a0.clone().negate()); Club.grip.quaternion.copy(Club.shaft.quaternion); Club.grip.position.copy(P.a0).multiplyScalar(0.133); Club.head.position.copy(butt0).negate(); Club.head.quaternion.copy(yaw);
+  const M = (a, n) => { const x = a.clone().normalize(), z = V3().crossVectors(x, n).normalize(), y = V3().crossVectors(z, x); return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z)); }, q = M(P.a, P.n).multiply(M(P.a0, f).invert());
+  Club.grp.position.copy(P.butt); Club.grp.quaternion.copy(q); Club.trail(P.a.clone().multiplyScalar(L).add(P.butt), P.a.clone().multiplyScalar(L * 0.8).add(P.butt), w, quiet, dt);
+};
+Club.trail = function (hw, mw, w, quiet, dt) {
+  const F = Club.fp, n = Club.N; if (!Club.fan.visible) for (let i = 0; i < n; i++) { F.set([hw.x, hw.y, hw.z, mw.x, mw.y, mw.z], i * 6); } else { F.copyWithin(0, 6); F.set([hw.x, hw.y, hw.z, mw.x, mw.y, mw.z], (n - 1) * 6); }
+  Club.fan.geometry.attributes.position.needsUpdate = true; Club.fan.visible = true; Club.fanO.value += ((w && !quiet ? 0.3 : 0) - Club.fanO.value) * Math.min(1, dt * 14);
+};
+// th: 0 am Ball, minus = Ausholen (1 = voll). fol: Sekunden seit dem Treffer oder -1
+Club.place = function (b, aim, c, th, show, dt, fol, pow, o) {
   Club.grp.visible = show; if (!show) { Club.fan.visible = false; Club.last = null; return; } Club.build(c);
+  const w = Club.last === null || Club.last === undefined ? 0 : Math.abs(th - Club.last) / Math.max(dt, 0.001); Club.last = th;
+  const P = o && Golfer.st.rig ? Golfer.pose(b, aim, c, th, fol === undefined ? -1 : fol, pow || 0, dt, o) : null; if (P) { Club.set(b, aim, P, dt, fol >= 0 ? fol < 0.4 : w > 2.2, c.putter); return; }
+  // ohne Figur (noch nicht geladen): Griffpunkt links vom Ball, der Schläger dreht sich in seiner Schwungebene
   const f = V3(Math.sin(aim), 0, -Math.cos(aim)), rt = V3(Math.cos(aim), 0, Math.sin(aim)), hd = V3(b.x, b.y - BALL_R, b.z).addScaledVector(f, -BALL_R * 1.75), yaw = new THREE.Quaternion().setFromAxisAngle(V3(0, 1, 0), -aim);
-  const ho = Club.hosel.clone().applyQuaternion(yaw).add(hd), L = Club.len, lie = c.putter ? 1.24 : 1.0, d0 = V3(0, -Math.sin(lie), 0).addScaledVector(rt, Math.cos(lie)), arm = c.putter ? 0.45 : 0.62, hands = ho.clone().addScaledVector(d0, -L), piv = hands.clone().addScaledVector(d0, -arm), N = V3().crossVectors(d0, f).normalize();
-  const k = c.putter ? 1 : 1, a1 = th * (c.putter ? 0.42 : 1.45) * k, a2 = c.putter ? 0 : Math.sign(th) * Math.pow(Math.min(Math.abs(th), 1.2), 1.15) * 1.35, q1 = new THREE.Quaternion().setFromAxisAngle(N, a1), q2 = new THREE.Quaternion().setFromAxisAngle(N, a1 + a2);
-  const h1 = hands.clone().sub(piv).applyQuaternion(q1).add(piv); Club.grp.position.copy(h1); Club.grp.quaternion.copy(q2);
-  // Teile in Trefferlage relativ zu den Händen
-  const rel = ho.clone().sub(hands), up = V3(0, 1, 0); Club.shaft.scale.set(1, L, 1); Club.shaft.position.copy(rel).multiplyScalar(0.5); Club.shaft.quaternion.setFromUnitVectors(up, rel.clone().normalize().negate()); Club.grip.quaternion.copy(Club.shaft.quaternion); Club.grip.position.copy(rel).normalize().multiplyScalar(0.09); Club.head.position.copy(hd).sub(hands); Club.head.quaternion.copy(yaw);
-  // Schweif: nur bei schneller Bewegung
-  const w = Club.last === null || Club.last === undefined ? 0 : Math.abs(th - Club.last) / Math.max(dt, 0.001), hw = rel.clone().applyQuaternion(q2).add(h1), mw = rel.clone().multiplyScalar(0.8).applyQuaternion(q2).add(h1); Club.last = th; const F = Club.fp, n = Club.N;
-  if (!Club.fan.visible) for (let i = 0; i < n; i++) { F.set([hw.x, hw.y, hw.z, mw.x, mw.y, mw.z], i * 6); } else { F.copyWithin(0, 6); F.set([hw.x, hw.y, hw.z, mw.x, mw.y, mw.z], (n - 1) * 6); }
-  Club.fan.geometry.attributes.position.needsUpdate = true; Club.fan.visible = true; Club.fanO.value += ((w > 2.2 && !c.putter ? 0.42 : 0) - Club.fanO.value) * Math.min(1, dt * 14);
+  const ho = Club.hosel.clone().applyQuaternion(yaw).add(hd), L = Club.len, lie = c.putter ? 1.24 : 1.0, a0 = V3(0, -Math.sin(lie), 0).addScaledVector(rt, Math.cos(lie)), arm = c.putter ? 0.45 : 0.62, hands = ho.clone().addScaledVector(a0, -L), piv = hands.clone().addScaledVector(a0, -arm), N = V3().crossVectors(a0, f).normalize(), a1 = th * (c.putter ? 0.42 : 1.45), a2 = c.putter ? 0 : Math.sign(th) * Math.pow(Math.min(Math.abs(th), 1.2), 1.15) * 1.35, q1 = new THREE.Quaternion().setFromAxisAngle(N, a1), q2 = new THREE.Quaternion().setFromAxisAngle(N, a1 + a2);
+  Club.set(b, aim, { a0, a: a0.clone().applyQuaternion(q2), n: f.clone().applyQuaternion(q2), butt: hands.clone().sub(piv).applyQuaternion(q1).add(piv) }, dt, w > 2.2, c.putter);
 };
 // Gras-, Erd- oder Sandspritzer beim Treffen
 const Spray = { n: 110, p: [], mesh: null };
@@ -1474,6 +1561,206 @@ Spray.burst = function (x, y, z, aim, surf, power) {
   Spray.mesh.instanceColor.needsUpdate = true; Spray.mesh.visible = true;
 };
 Spray.tick = function (dt) { if (!Spray.mesh.visible) return; let live = 0; const M = new THREE.Matrix4(), e = new THREE.Euler(), Q = new THREE.Quaternion(), P = V3(), Sc = V3(); Spray.p.forEach((q, i) => { q.t += dt; const on = q.t < 1.3; if (on) { live++; q.vy -= 9.8 * dt; const d = Math.exp(-1.6 * dt); q.vx *= d; q.vz *= d; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt; } const s = on ? q.s * (1 - Math.max(0, q.t - 0.9) / 0.4) : 0; M.compose(P.set(q.x || 0, q.y || -99, q.z || 0), Q.setFromEuler(e.set(q.r + q.t * 9, q.r * 2 + q.t * 7, 0)), Sc.set(s, s * (q.l || 1), s)); Spray.mesh.setMatrixAt(i, M); }); Spray.mesh.instanceMatrix.needsUpdate = true; if (!live) Spray.mesh.visible = false; };
+
+// ===================================================================
+// golfer.js : der Golfer am Ball. Körper aus einer echten Schwungaufnahme (CMU Motion Capture, Proband 64), Figuren aus der
+// Microsoft Rocketbox Avatar Library (MIT). Hände und Füße werden nachgerechnet: beide Hände bleiben am Griff, der
+// Schlägerkopf trifft genau den Ball, die Schuhe stehen auf dem Gelände.
+// Eigenes Maß der Figur: x zum Ziel, y nach oben, z zum Ball. Ursprung zwischen den Füßen.
+// ===================================================================
+const Golfer = (() => {
+  const V = (x, y, z) => new THREE.Vector3(x || 0, y || 0, z || 0), Qn = () => new THREE.Quaternion(), M4 = () => new THREE.Matrix4();
+  const LIST = [{ id: 'g1', opa: true, cap: 0x23405f }, { id: 'g2', opa: true, cap: 0xf3f1ec, pony: [0, 1.625, -0.165] }, { id: 'g3', opa: false, cap: 0xe9e2d0 }];
+  const SW = { d: null }, rigs = {}, busy = {};
+  const TORSO = ['Pelvis', 'Spine', 'Spine1', 'Spine2', 'Neck', 'Head', 'L_Clavicle', 'R_Clavicle'];
+  const X = V(1, 0, 0), Y = V(0, 1, 0);
+  const GRIP = { L: { s: 0.062, al: 0.66, tw: -0.16, r: 0.021 }, R: { s: 0.138, al: 0.78, tw: 0.12, r: 0.021 } }, REF = 0.1;
+  // Achsenkreuz aus Richtung und Hilfsrichtung
+  const m0 = M4(), va = V(), vb = V(), vc = V();
+  function frame(d, h, out) { va.copy(d).normalize(); vc.crossVectors(va, h).normalize(); vb.crossVectors(vc, va); return out.setFromRotationMatrix(m0.makeBasis(va, vb, vc)); }
+
+  class Rig {
+    constructor(id, H, geo, mats) {
+      const g = this.grp = new THREE.Group(); this.id = id; this.B = {}; const bones = [], inv = [];
+      for (const b of H.b) { const e = new THREE.Bone(); e.name = b.n; e.position.fromArray(b.x); e.quaternion.fromArray(b.q); g.add(e); const o = { e, x: V(...b.x), q: new THREE.Quaternion(...b.q), i: bones.length, d: Qn(), p: V() }; this.B[b.n] = o; bones.push(e); inv.push(M4().compose(o.x, o.q, V(1, 1, 1)).invert()); }
+      this.H = H; this.mesh = new THREE.SkinnedMesh(geo, mats); this.mesh.frustumCulled = false; this.mesh.castShadow = this.mesh.receiveShadow = true; this.mesh.bind(new THREE.Skeleton(bones, inv), M4()); g.add(this.mesh);
+      const B = this.B, L = (a, b) => B[a].x.distanceTo(B[b].x);
+      this.leg = [L('L_Thigh', 'L_Calf'), L('L_Calf', 'L_Foot')]; this.arm = [L('L_UpperArm', 'L_Forearm'), L('L_Forearm', 'L_Hand')]; this.lg = this.leg[0] + this.leg[1]; this.al = this.arm[0] + this.arm[1];
+      this.lim = {}; for (const s of ['L', 'R']) { this.lim[s + 'a'] = this.bindLimb(s + '_UpperArm', s + '_Forearm', s + '_Hand'); this.lim[s + 'l'] = this.bindLimb(s + '_Thigh', s + '_Calf', s + '_Foot'); }
+      this.hand = { L: this.bindHand('L'), R: this.bindHand('R') }; this.cap = new THREE.Group(); g.add(this.cap); g.visible = false;
+    }
+    bindLimb(a, b, c) { const B = this.B, p = B[a].x, q = B[b].x, r = B[c].x, l = V().subVectors(r, p).normalize(), m = V().subVectors(q, p), v = m.clone().addScaledVector(l, -m.dot(l)); if (v.length() < 0.002) v.set(0, 0, a.includes('Thigh') ? 1 : -1); v.normalize(); const n = V().crossVectors(l, v); return { a, b, c, qa: frame(V().subVectors(q, p), n, Qn()).clone().invert(), qb: frame(V().subVectors(r, q), n, Qn()).clone().invert(), fd: V().subVectors(r, q).normalize() }; }
+    // Hand: Achsenkreuz aus Fingerrichtung und Handfläche, dazu die Finger um den Griff geschlossen
+    bindHand(s) {
+      const B = this.B, w = B[s + '_Hand'].x, k = n => B[s + '_Finger' + n], mid = V().add(k(1).x).add(k(2).x).add(k(3).x).add(k(4).x).multiplyScalar(0.25), f = V().subVectors(k(2).x, w).normalize(), ac = V().subVectors(k(4).x, k(1).x).normalize(), palm = V().crossVectors(f, ac).multiplyScalar(s === 'L' ? -1 : 1).normalize();
+      const q = frame(f, palm, Qn()).clone(), r = { inv: q.clone().invert(), c: V().subVectors(mid, w), palm, f, fin: [] }, ax = V().crossVectors(f, palm).normalize();
+      const bend = s === 'L' ? [1.1, 1.4, 0.8] : [1.05, 1.35, 0.8];
+      for (let n = 1; n <= 4; n++) { const J = ['' + n, n + '1', n + '2'].map(k), acc = Qn(), P = J[0].x.clone(); J.forEach((o, i) => { if (i) P.add(V().subVectors(o.x, J[i - 1].x).applyQuaternion(acc)); acc.premultiply(Qn().setFromAxisAngle(ax, bend[i] * (n === 1 && i ? 0.85 : 1))); r.fin.push({ o, x: P.clone().sub(w), d: acc.clone() }); }); }
+      // Daumen liegt oben auf dem Schaft und zeigt nach unten
+      const G = GRIP[s], ah = f.clone().multiplyScalar(Math.cos(G.al)).addScaledVector(V().crossVectors(f, palm).multiplyScalar(s === 'L' ? -1 : 1), -Math.sin(G.al) * 0.35).normalize(), T = ['0', '01', '02'].map(k), P = T[0].x.clone(), seg = [V().subVectors(T[1].x, T[0].x), V().subVectors(T[2].x, T[1].x)], goal = [[0.75, 0.62], [1, 0.3], [1, 0.1]]; let acc = Qn();
+      T.forEach((o, i) => { if (i) P.add(seg[i - 1].clone().applyQuaternion(acc)); acc = Qn().setFromUnitVectors(seg[Math.min(i, 1)].clone().normalize(), ah.clone().multiplyScalar(goal[i][0]).addScaledVector(palm, goal[i][1]).normalize()); r.fin.push({ o, x: P.clone().sub(w), d: acc.clone() }); });
+      return r;
+    }
+    set(n, p, d) { const o = this.B[n]; o.p.copy(p); o.d.copy(d); o.e.position.copy(p); o.e.quaternion.copy(d).multiply(o.q); }
+    child(par, n, d, out) { const a = this.B[par], b = this.B[n]; return out.subVectors(b.x, a.x).applyQuaternion(d || a.d).add(a.p); }
+    // Zwei Knochen auf ein Ziel strecken, pol zeigt zum Knie oder Ellbogen
+    limb(L, p0, tgt, pol, l1, l2) {
+      const d = L._d || (L._d = V()), v = L._v || (L._v = V()), k = L._k || (L._k = V()), n = L._n || (L._n = V()), t = L._t || (L._t = V()); d.subVectors(tgt, p0); let D = d.length(); d.divideScalar(D || 1); D = clamp(D, 0.12, (l1 + l2) * 0.999); v.copy(pol).addScaledVector(d, -pol.dot(d)); if (v.lengthSq() < 1e-6) v.set(0, 0, 1); v.normalize();
+      const c = (l1 * l1 + D * D - l2 * l2) / (2 * D), s = Math.sqrt(Math.max(0, l1 * l1 - c * c)); k.copy(p0).addScaledVector(d, c).addScaledVector(v, s); t.copy(p0).addScaledVector(d, D); n.crossVectors(d, v);
+      const qa = L._qa || (L._qa = Qn()), qb = L._qb || (L._qb = Qn()); frame(va.subVectors(k, p0).clone(), n, qa).multiply(L.qa); frame(va.subVectors(t, k).clone(), n, qb).multiply(L.qb); this.set(L.a, p0, qa); this.set(L.b, k, qb); return t;
+    }
+  }
+
+  // Schlüsselbild mischen: Zahlenreihe, Drehungen danach wieder auf Länge 1
+  const NQ = 12, rowLen = 78;
+  function lerpRow(A, B, k, out) { for (let i = 0; i < 3; i++) out[i] = A[i] + (B[i] - A[i]) * k; for (let q = 0; q < NQ; q++) { const o = 3 + q * 4; let d = 0, l = 0; for (let j = 0; j < 4; j++) d += A[o + j] * B[o + j]; const s = d < 0 ? -1 : 1; for (let j = 0; j < 4; j++) { out[o + j] = A[o + j] + (B[o + j] * s - A[o + j]) * k; } for (let j = 0; j < 4; j++) l += out[o + j] * out[o + j]; l = 1 / Math.sqrt(l); for (let j = 0; j < 4; j++) out[o + j] *= l; } for (let i = 51; i < rowLen; i++) out[i] = A[i] + (B[i] - A[i]) * k; return out; }
+  const at = (K, i, out) => { i = clamp(i, 0, K.length - 1); const a = Math.floor(i), b = Math.min(a + 1, K.length - 1); return lerpRow(K[a], K[b], i - a, out); };
+  const rA = new Float64Array(rowLen), rB = new Float64Array(rowLen), rC = new Float64Array(rowLen);
+  const hip = V(), q0 = Qn(), q1 = Qn(), q2 = Qn(), pol = V(), tg = V(), sc = V(), sL = V(), sR = V(), wm = V(), g = V(), a = V(), n = V(), a0 = V(), e = V(), Hl = V(), dd = V(), gg = V(), qc = Qn(), wL = V(), wR = V(), up = V();
+
+  // Griff: Lage beider Hände im Maß des Schlägers. Achsen: a Schaft zum Kopf, n Schlagfläche zum Ziel, e = n x a
+
+  function clubQ(a, n, out) { return frame(a, n, out); } // x = a, y = n, z = a x n = -e
+  function gripPose(rig, s) {
+    const h = rig.hand[s], G = GRIP[s]; if (h.rel) return h; const ax = X, nn = Y, ee = V(0, 0, -1); // im Schlägermaß
+    const F = ax.clone().multiplyScalar(Math.cos(G.al)).addScaledVector(ee, Math.sin(G.al)), P = nn.clone().multiplyScalar(s === 'L' ? -1 : 1).applyAxisAngle(ax, G.tw); P.addScaledVector(F, -P.dot(F)).normalize();
+    const q = frame(F, P, Qn()).clone().multiply(h.inv), c = h.c.clone().addScaledVector(h.f, -0.004).addScaledVector(h.palm, G.r).applyQuaternion(q); h.rel = q; h.w = V(G.s - REF, 0, 0).sub(c); return h;
+  }
+
+  const st = { rig: null, beta: 0, th: 0, fol: -1, pow: 0, t: 0, look: 0, lookT: 4, step: 0, aim: 0, gaze: 0, root: V(), yaw: Qn(), out: { a: V(), n: V(), butt: V() } };
+
+  function torso(rig, r, twist, axis) {
+    const B = rig.B, lg = rig.lg, ankY = B.L_Foot.x.y; hip.set(r[0] * lg, r[1] * lg + ankY, r[2] * lg);
+    const Q = i => q0.set(r[3 + i * 4], r[4 + i * 4], r[5 + i * 4], r[6 + i * 4]); const base = B.Pelvis.x;
+    rig.set('Pelvis', hip, Q(0));
+    const tw = (f, q) => { if (twist) q.premultiply(q1.setFromAxisAngle(axis, twist * f)); return q; };
+    rig.child('Pelvis', 'Spine', null, tg); rig.set('Spine', tg, Q(1)); rig.child('Spine', 'Spine1', null, tg); rig.set('Spine1', tg, tw(0.25, Q(2))); rig.child('Spine1', 'Spine2', null, tg); rig.set('Spine2', tg, tw(0.55, Q(3)));
+    rig.child('Spine2', 'Neck', null, tg); rig.set('Neck', tg, Q(4)); rig.child('Neck', 'Head', null, tg); rig.set('Head', tg, Q(5));
+    for (const [s, i] of [['L', 6], ['R', 7]]) { const c = B[s + '_Clavicle'], nk = B.Neck; tg.subVectors(c.x, nk.x).applyQuaternion(B.Spine2.d).add(nk.p); rig.set(s + '_Clavicle', tg, tw(0.6, Q(i))); }
+    rig.child('L_Clavicle', 'L_UpperArm', null, sL); rig.child('R_Clavicle', 'R_UpperArm', null, sR); sc.addVectors(sL, sR).multiplyScalar(0.5);
+  }
+  // Mittelpunkt zwischen den Handgelenken im Schlägermaß
+  function wristMid(rig) { if (!rig.wm) rig.wm = V().add(gripPose(rig, 'L').w).add(gripPose(rig, 'R').w).multiplyScalar(0.5); return rig.wm; }
+
+  // Stand am Ball ausrechnen: Schaftneigung, Abstand, Fußhöhen
+  function stance(rig, clip, hosel, len, c, gy) {
+    const r = clip.k[0], Lr = len - REF; torso(rig, r, 0, X); const y0 = c.gy, w0 = V(r[69], r[70], r[71]).multiplyScalar(rig.al).add(sc); let sn = 0.88;
+    for (let i = 0; i < 4; i++) { a0.set(0, -sn, Math.sqrt(1 - sn * sn)); clubQ(a0, X, qc); gg.copy(wristMid(rig)).applyQuaternion(qc); g.copy(w0).sub(gg); sn = clamp((g.y + y0 - hosel.y) / Lr, 0.7, 0.975); }
+    a0.set(0, -sn, Math.sqrt(1 - sn * sn)); g.copy(w0).sub(gg); return { a0: a0.clone(), x: hosel.x - g.x, z: hosel.z - Lr * Math.sqrt(1 - sn * sn) - g.z, dy: hosel.y + Lr * sn - g.y - y0, Lr };
+  }
+
+  const API = {
+    // Kamera fährt am Golfer vorbei: aus der Nähe ausblenden
+    near(cam) { const r = st.rig; if (r && r.grp.visible) { const p = r.grp.position, d = Math.hypot(cam.x - p.x, cam.z - p.z); if (d < 1.15 && cam.y - p.y < 2.6) { r.grp.visible = false; return true; } } return false; },
+    LIST, get on() { return !!st.rig && st.rig.grp.visible; }, st,
+    async load(id) {
+      if (rigs[id]) return rigs[id]; if (busy[id]) return busy[id];
+      return (busy[id] = (async () => {
+        const inf = LIST.find(x => x.id === id), J = u => fetch(A3.base + u), T = (k, o) => A3.load(id + '_' + k, Object.assign({ clamp: 1 }, o));
+        const [H, bin, sw, b, nn, h, hn, o] = await Promise.all([J(id + '.json').then(r => r.json()), J(id + '.bin').then(r => r.arrayBuffer()), SW.d || J('swing.json').then(r => r.json()), T('b'), T('n', { lin: 1 }), T('h'), T('hn', { lin: 1 }), inf.opa ? T('o') : null]); SW.d = sw;
+        if (inf.pony) H.b.push({ n: 'Pony', p: H.b.findIndex(q => q.n === 'Head'), x: inf.pony, q: [0, 0, 0, 1] }); const geo = unpack(H, bin, inf.pony), cap = capShape(H, geo), mk = (map, nm, x) => { const m = new THREE.MeshStandardMaterial(Object.assign({ map, normalMap: nm, normalScale: new THREE.Vector2(0.9, -0.9), roughness: 0.82, metalness: 0, envMapIntensity: 0.75 }, x)); m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float glv; varying float vGlv;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvGlv = glv;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vGlv;').replace('#include <map_fragment>', '#include <map_fragment>\nfloat hg = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.62 + hg*0.75), smoothstep(0.35, 0.65, vGlv));'); }; return m; };
+        const rig = new Rig(id, H, geo, [mk(b, nn), mk(h, hn, { roughness: 0.62 }), mk(o, null, { alphaTest: 0.42, side: THREE.DoubleSide, roughness: 0.6 })]); capMesh(rig, cap, inf.cap); R.scene.add(rig.grp); return (rigs[id] = rig);
+      })().catch(er => { delete busy[id]; throw er; }));
+    },
+    hide() { for (const k in rigs) rigs[k].grp.visible = false; st.rig = null; },
+    has: id => !!rigs[id],
+    use(id) { const r = rigs[id]; if (!r) { this.load(id).catch(() => { /* ohne Figur weiterspielen */ }); if (st.rig) st.rig.grp.visible = false; st.rig = null; return null; } if (st.rig !== r) { for (const k in rigs) rigs[k].grp.visible = false; st.rig = r; } r.grp.visible = true; return r; },
+    // b Ball, aim Zielrichtung, c Schläger, th Schwung (minus = ausgeholt), fol Zeit seit dem Treffer oder -1, pow Stärke
+    pose(b, aim, c, th, fol, pow, dt, o) {
+      const rig = st.rig, D = SW.d; if (!rig) return null; const putt = !!c.putter, clip = putt ? D.putt : D.full, B = rig.B; st.t += dt;
+      const f = V(Math.sin(aim), 0, -Math.cos(aim)), z = V(Math.cos(aim), 0, Math.sin(aim)), hs = Club.hosel, len = Club.len, by = b.y - BALL_R, gy = (u, w) => o.gy(b.x + f.x * u + z.x * w, b.z + f.z * u + z.z * w);
+      // Schaftansatz am Ball im Maß des Standes (x Ziel, z weg vom Golfer), Ball im Ursprung
+      Hl.set(-BALL_R * 1.75 - hs.z, by + hs.y, hs.x);
+      const key = rig.id + c.id + (putt ? 'p' : 'f'); if (st.key !== key || !st.s || Math.abs(st.kx - b.x) + Math.abs(st.kz - b.z) + Math.abs(st.ky - b.y) > 0.004 || Math.abs(st.ka - aim) > 0.0004) {
+        const zz = st.s && st.key === key ? st.s.z : -0.8, fy = [gy(0.2, zz), gy(-0.2, zz)], m = Math.min(fy[0], fy[1]) * 0.55 + Math.max(fy[0], fy[1]) * 0.45; st.s = stance(rig, clip, Hl, len, { gy: m }); st.s.y = m; st.s.fy = [gy(st.s.x + clip.ank[0][0] * rig.lg, st.s.z), gy(st.s.x + clip.ank[1][0] * rig.lg, st.s.z)]; if (st.key === key) st.step = Math.min(1, st.step + Math.abs(wrap(aim - (st.ka === undefined ? aim : st.ka))) * 6); st.key = key; st.kx = b.x; st.kz = b.z; st.ky = b.y; st.ka = aim;
+      }
+      const S_ = st.s; Hl.x -= S_.x; Hl.y -= S_.y; Hl.z -= S_.z; // ab hier im Maß der Figur
+      // ---- Schlüsselbild wählen ----
+      const u = clamp(-th, 0, 1), v = dt > 0 ? (th - st.th) / dt : 0; st.th = th; let w = 0, rock = 0, row = rA;
+      if (putt) { at(clip.k, 0, rA); rock = th; w = 0; } else if (fol >= 0) {
+        const F = clip, tm = Math.pow(clamp(fol * (1.15 + 0.5 * pow) / F.tf, 0, 1), 1 / 1.35), lim = clamp(0.24 + pow * 0.84, 0.3, 1), s = tm < lim * 0.6 ? tm : lim * (0.6 + 0.4 * (1 - Math.exp(-(tm / lim - 0.6) / 0.4))); at(F.k, F.nb + F.nd + s * (F.nf - 1), rA); w = 1 - smooth(0, 0.09, fol); st.beta = 1;
+      } else {
+        const m = Math.abs(v) > 0.05 ? Math.sign(v) : 0; if (u < 0.004 && fol < 0 && Math.abs(v) < 0.4) st.beta = Math.max(0, st.beta - dt * 5); else if (m > 0) st.beta = Math.min(1, st.beta + Math.max(dt * 5, Math.abs(v) * dt * 7)); else if (m < 0) st.beta = Math.max(0, st.beta - Math.max(dt * 4, Math.abs(v) * dt * 5));
+        at(clip.k, u * (clip.nb - 1), rA); if (st.beta > 0) { at(clip.k, clip.nb + (1 - u) * (clip.nd - 1), rB); lerpRow(rA, rB, smooth(0, 1, st.beta), rC); row = rC; } w = 1 - smooth(0, 0.42, u);
+      }
+      const r = row, br = Math.sin(st.t * 1.7) * 0.006, idle = fol < 0 && u < 0.02 ? 1 : 0;
+      // Achse des Puttpendels: senkrecht auf der Schlägerebene, durch die Schultermitte
+      e.crossVectors(S_.a0, X).normalize(); torso(rig, r, putt ? rock * 0.34 : 0, e);
+      if (idle) { rig.B.Spine2.d.premultiply(q1.setFromAxisAngle(X, br)); }
+      // ---- Schläger und Griff ----
+      if (putt) { const ph = rock * 0.36; a.copy(S_.a0); n.copy(X); clubQ(a, n, qc); g.set(r[69], r[70], r[71]).multiplyScalar(rig.al).add(sc).sub(gg.copy(wristMid(rig)).applyQuaternion(qc)); g.y += S_.dy; dd.copy(Hl).sub(g).normalize(); a.copy(dd); g.copy(Hl).addScaledVector(a, -S_.Lr); n.copy(X).addScaledVector(a, -a.x).normalize(); q2.setFromAxisAngle(e, ph); g.sub(sc).applyQuaternion(q2).add(sc); a.applyQuaternion(q2); n.applyQuaternion(q2); }
+      else {
+        a.set(r[72], r[73], r[74]).normalize(); n.set(r[75], r[76], r[77]); n.addScaledVector(a, -n.dot(a)).normalize(); const reach = V(r[69], r[70], r[71]).multiplyScalar(rig.al).add(sc); clubQ(a, n, qc); g.copy(reach).sub(gg.copy(wristMid(rig)).applyQuaternion(qc)); g.y += S_.dy * w;
+        if (w > 0) { // am Ball: Kopf genau hinter den Ball
+          dd.copy(Hl).sub(g).normalize(); const a1 = a.clone().lerp(dd, w).normalize(); q2.setFromUnitVectors(a, a1); a.copy(a1); n.applyQuaternion(q2); const nx = V(1, 0, 0).addScaledVector(a, -a.x).normalize(); n.lerp(nx, w * w).addScaledVector(a, -n.dot(a)).normalize(); gg.copy(Hl).addScaledVector(a, -S_.Lr); const k = 1 - smooth(0, fol >= 0 ? 0.075 : 0.3, fol >= 0 ? fol : u); g.lerp(gg, k); }
+        // Kopf nicht in den Boden
+        const hy = g.y + a.y * S_.Lr + S_.y, fl = by + hs.y - 0.004; if (hy < fl && w < 1) g.y += Math.min(0.12, fl - hy);
+      }
+      clubQ(a, n, qc);
+      // Reichweite: Griff notfalls etwas zum Körper holen
+      for (let i = 0; i < 2; i++) { wL.copy(gripPose(rig, 'L').w).applyQuaternion(qc).add(g); wR.copy(gripPose(rig, 'R').w).applyQuaternion(qc).add(g); const mx = rig.al * 0.995; let ex = 0; dd.set(0, 0, 0); for (const [p, s] of [[wL, sL], [wR, sR]]) { const d = p.distanceTo(s); if (d > mx) { dd.addScaledVector(V().subVectors(s, p).normalize(), d - mx); ex++; } } if (!ex) break; g.addScaledVector(dd, 1 / ex * (fol < 0 && u < 0.02 ? 0 : 1)); }
+      // ---- Arme ----
+      for (const [s, w_, so, k] of [['L', wL, sL, 63], ['R', wR, sR, 66]]) {
+        pol.set(r[k], r[k + 1], r[k + 2]).multiplyScalar(0.8); pol.x += s === 'L' ? 0.25 : -0.25; pol.y -= 0.22; pol.z -= 0.2; const h = gripPose(rig, s), L = rig.lim[s + 'a'], t = rig.limb(L, so, w_, pol, rig.arm[0], rig.arm[1]);
+        q0.copy(qc).multiply(h.rel); // Unterarm dreht mit der Hand mit
+        q1.copy(L._qb).invert().multiply(q0); const fd = L.fd, dt_ = q1.x * fd.x + q1.y * fd.y + q1.z * fd.z; q2.set(fd.x * dt_, fd.y * dt_, fd.z * dt_, q1.w).normalize(); if (q2.w < 0) q2.set(-q2.x, -q2.y, -q2.z, -q2.w); q2.slerp(q1.identity(), 0.45); L._qb.multiply(q2); rig.set(L.b, L._k, L._qb);
+        rig.set(s + '_Hand', t, q0); for (const j of h.fin) { j.o.e.position.copy(j.x).applyQuaternion(q0).add(t); j.o.e.quaternion.copy(q0).multiply(j.d).multiply(j.o.q); }
+      }
+      // ---- Beine und Füße ----
+      st.step = Math.max(0, st.step - dt * 2.2); const stp = Math.sin(st.t * 13) * Math.min(1, st.step * 3) * 0.028;
+      for (const [s, i] of [['L', 0], ['R', 1]]) {
+        const foot = B[s + '_Foot'], toe = B[s + '_Toe0'], k = 51 + i * 3, qi = 3 + (8 + i) * 4; q0.set(r[qi], r[qi + 1], r[qi + 2], r[qi + 3]); if (!i) { vc.set(0, 0, 1).applyQuaternion(q0); q2.setFromAxisAngle(Y, Math.atan2(vc.x, vc.z)); q0.copy(q2.slerp(q0, 0.12)); } const fl = (idle ? 1 : 0) * Math.max(0, i ? stp : -stp), dy = S_.fy[i] - S_.y;
+        const r0 = clip.k[0], qf = q1.set(r0[qi], r0[qi + 1], r0[qi + 2], r0[qi + 3]); tg.subVectors(toe.x, foot.x).applyQuaternion(qf); // Fußspitze beim Ansprechen
+        const tx = clip.ank[i][0] * rig.lg + tg.x + r[k] * rig.lg, tz = clip.ank[i][1] * rig.lg + tg.z + r[k + 2] * rig.lg, ty = toe.x.y + dy + (i ? Math.max(0, r[k + 1] * rig.lg * 0.6 - 0.004) : 0) + fl; tg.subVectors(foot.x, toe.x).applyQuaternion(q0); tg.x += tx; tg.y += ty; tg.z += tz; if (tg.y < foot.x.y * 0.8 + dy) tg.y = foot.x.y * 0.8 + dy;
+        const th_ = B[s + '_Thigh']; vc.subVectors(th_.x, B.Pelvis.x).applyQuaternion(B.Pelvis.d).add(B.Pelvis.p); const p0 = vc.clone(); pol.set(r[57 + i * 3], r[58 + i * 3], r[59 + i * 3]); pol.z += 0.25; const an = tg.clone(); q2.copy(q0); rig.limb(rig.lim[s + 'l'], p0, an, pol, rig.leg[0], rig.leg[1]); rig.set(s + '_Foot', an, q2); rig.child(s + '_Foot', s + '_Toe0', null, tg); const ql = q0.copy(q2); if (r[k + 1] * 0 + tg.y - dy > 0.004 || q2.angleTo(q1) > 0.12) ql.slerp(q1, 0.75); rig.set(s + '_Toe0', tg, ql);
+      }
+      // ---- Blick ----
+      head(rig, o, f, z, fol, idle, dt, S_, b);
+      if (B.Pony) { // Pferdeschwanz hängt nach unten und schwingt etwas nach
+        const pn = st.pony || (st.pony = { v: V(0, -1, 0), id: '' }); vb.set(0, -1, 0).applyQuaternion(B.Head.d); vb.lerp(va.set(0, -1, 0), 0.8).normalize(); if (pn.id !== rig.id || !dt) { pn.id = rig.id; pn.v.copy(vb); } else pn.v.lerp(vb, 1 - Math.exp(-dt * 7)).normalize(); vc.set(0, -1, 0).applyQuaternion(B.Head.d); q1.setFromUnitVectors(vc, pn.v).multiply(B.Head.d); rig.child('Head', 'Pony', null, tg); rig.set('Pony', tg, q1);
+      }
+      // ---- Kappe ----
+      rig.cap.position.copy(B.Head.p); rig.cap.quaternion.copy(B.Head.d);
+      const G = rig.grp; G.position.set(b.x + f.x * S_.x + z.x * S_.z, S_.y, b.z + f.z * S_.x + z.z * S_.z); G.quaternion.setFromAxisAngle(Y, Math.PI / 2 - aim); G.updateMatrixWorld(true);
+      const out = st.out; out.a.copy(a).applyQuaternion(G.quaternion); out.n.copy(n).applyQuaternion(G.quaternion); out.butt.copy(g).addScaledVector(a, -REF).applyQuaternion(G.quaternion).add(G.position); out.a0 = S_.a0.clone().applyQuaternion(G.quaternion); return out;
+    }
+  };
+  // Kopf: beim Zielen ab und zu zur Fahne schauen, nach dem Treffer dem Ball hinterher
+  function head(rig, o, f, z, fol, idle, dt, S_, b) {
+    let want = 0; dd.set(1, 0, 0); if (fol >= 0 && o.eye) { want = smooth(0.18, 0.75, fol); const p = o.eye; tg.set(p.x - b.x, 0, p.z - b.z); dd.set(tg.dot(f) - S_.x, p.y - S_.y - 1.6, tg.dot(z) - S_.z).normalize(); }
+    else if (idle) { st.lookT -= dt; if (st.lookT < 0) { st.look = st.look ? 0 : 1; st.lookT = st.look ? 1.5 + Math.random() : 4 + Math.random() * 4; } want = st.look; dd.set(0.93, 0.02, 0.36).normalize(); } else { st.look = 0; st.lookT = 3; }
+    st.gaze += (want - st.gaze) * Math.min(1, dt * (idle ? 3.2 : 6)); if (st.gaze < 0.01) return; const B = rig.B, H = B.Head, N = B.Neck; vb.set(0, 0, 1).applyQuaternion(H.d); q1.setFromUnitVectors(vb, dd); const an = 2 * Math.acos(clamp(Math.abs(q1.w), 0, 1)), mx = 1.25; q2.identity().slerp(q1, st.gaze * Math.min(1, mx / Math.max(an, 0.001)));
+    q0.identity().slerp(q2, 0.45).multiply(N.d); rig.set('Neck', N.p.clone(), q0); rig.child('Neck', 'Head', null, tg); q0.copy(q2).multiply(H.d); rig.set('Head', tg, q0);
+  }
+  const wrap = x => Math.atan2(Math.sin(x), Math.cos(x)), smooth = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
+
+  function unpack(H, bin, pony) {
+    const c = H.c, u = new Uint16Array(bin, 0, c * 4), P = new Float32Array(c * 3), nr = new Int8Array(bin, c * 8, c * 4), uvq = new Uint16Array(bin, c * 12, c * 2), U = new Float32Array(c * 2), si = new Uint8Array(bin, c * 16, c * 4), sw = new Uint8Array(bin, c * 20, c * 4), N3 = new Float32Array(c * 3), gl = new Float32Array(c), ni = H.i[0] + H.i[1] + H.i[2];
+    const hand = new Set(); H.b.forEach((b, i) => { if (/^L_(Hand|Finger)/.test(b.n)) hand.add(i); });
+    for (let i = 0; i < c; i++) { for (let k = 0; k < 3; k++) { P[i * 3 + k] = H.bb[k][0] + u[i * 4 + k] / 65535 * (H.bb[k][1] - H.bb[k][0]); N3[i * 3 + k] = nr[i * 4 + k] / 127; } U[i * 2] = H.ub[0][0] + uvq[i * 2] / 65535 * (H.ub[0][1] - H.ub[0][0]); U[i * 2 + 1] = 1 - (H.ub[1][0] + uvq[i * 2 + 1] / 65535 * (H.ub[1][1] - H.ub[1][0])); let w = 0; for (let k = 0; k < 4; k++) if (hand.has(si[i * 4 + k])) w += sw[i * 4 + k]; gl[i] = w / 255; }
+    if (pony) { const hi = H.b.findIndex(b => b.n === 'Head'), pi = H.b.length - 1; for (let i = 0; i < c; i++) { const k = smooth(0.158, 0.19, -P[i * 3 + 2]); if (k <= 0 || P[i * 3 + 1] < 1.38) continue; let w = 0; for (let j = 0; j < 4; j++) if (si[i * 4 + j] === hi) w += sw[i * 4 + j]; if (w < 200) continue; const a = Math.round(255 * k); si.set([pi, hi, 0, 0], i * 4); sw.set([a, 255 - a, 0, 0], i * 4); } }
+    const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.BufferAttribute(P, 3)); G.setAttribute('normal', new THREE.BufferAttribute(N3, 3)); G.setAttribute('uv', new THREE.BufferAttribute(U, 2)); G.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); G.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4, true)); G.setAttribute('glv', new THREE.BufferAttribute(gl, 1)); G.setIndex(new THREE.BufferAttribute(new Uint16Array(bin, c * 24, ni), 1)); let o = 0; H.i.forEach((k, m) => { if (k) G.addGroup(o, k, m); o += k; }); return G;
+  }
+  // Kappe: Größe aus dem Kopf messen, Haare unter dem Stoff einziehen
+  function capShape(H, G) {
+    const P = G.attributes.position, si = G.attributes.skinIndex, sw = G.attributes.skinWeight, hi = H.b.findIndex(b => b.n === 'Head'), hb = H.b[hi].x, on = []; for (let i = 0; i < P.count; i++) { let w = 0; for (let k = 0; k < 4; k++) if (si.getComponent(i, k) === hi) w += sw.getComponent(i, k); if (w > 0.6) on.push(i); }
+    let top = -9; for (const i of on) top = Math.max(top, P.getY(i)); const y0 = top - 0.09, x0 = [9, -9], z0 = [9, -9]; for (const i of on) { const y = P.getY(i); if (y < y0 - 0.012 || y > y0 + 0.03 || Math.abs(P.getX(i)) > 0.11) continue; x0[0] = Math.min(x0[0], P.getX(i)); x0[1] = Math.max(x0[1], P.getX(i)); z0[0] = Math.min(z0[0], P.getZ(i)); z0[1] = Math.max(z0[1], P.getZ(i)); }
+    const C = { y: y0, z: (z0[0] + z0[1]) / 2, rx: Math.min((x0[1] - x0[0]) / 2, 0.084) + 0.004, rz: Math.min((z0[1] - z0[0]) / 2, 0.104) + 0.005, ry: 0.091, tilt: 0.16, hb };
+    // Haare und Schädel oberhalb des Kappenrands unter die Kappe drücken
+    const cs = Math.cos(C.tilt), sn = Math.sin(C.tilt); for (const i of on) { const x = P.getX(i), y = P.getY(i) - C.y, z = P.getZ(i) - C.z, yy = y * cs - z * sn, zz = y * sn + z * cs; if (yy < -0.012) continue; const ky = Math.max(yy, 0) / (C.ry - 0.006), r = Math.sqrt((x / (C.rx - 0.006)) ** 2 + ky * ky + (zz / (C.rz - 0.006)) ** 2); if (r > 1) { const s = 1 / r, q = clamp((yy + 0.012) / 0.012, 0, 1), k = 1 + (s - 1) * q, yn = yy > 0 ? yy * k : yy, zn = zz * k; P.setXYZ(i, x * k, C.y + yn * cs + zn * sn, C.z - yn * sn + zn * cs); } }
+    return C;
+  }
+  function capMesh(rig, C, col) {
+    const m = new THREE.MeshStandardMaterial({ color: col, roughness: 0.88, envMapIntensity: 0.7, side: THREE.DoubleSide }), G = new THREE.Group(); G.position.set(0 - C.hb[0], C.y - C.hb[1], C.z - C.hb[2]); G.rotation.x = -C.tilt;
+    const d = new THREE.SphereGeometry(1, 48, 20, 0, Math.PI * 2, 0, Math.PI / 2), p = d.attributes.position; for (let i = 0; i < p.count; i++) { let x = p.getX(i), y = p.getY(i), z = p.getZ(i); const an = Math.atan2(x, z), seam = 1 - 0.012 * Math.pow(Math.abs(Math.cos(an * 3)), 24) * Math.min(1, (1 - y) * 3); y = Math.pow(y, 0.94); p.setXYZ(i, x * C.rx * seam, y * C.ry, z * C.rz * seam); } d.computeVertexNormals(); const dome = new THREE.Mesh(d, m); G.add(dome);
+    // Schirm: gewölbt, vorne rund
+    const nu = 28, nv = 8, bp = [], bi = []; for (const lay of [0, 1]) for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const u = (i / nu - 0.5) * 2, an = u * 1.12, v = j / nv, ox = Math.sin(an) * C.rx * 1.0, oz = Math.cos(an) * C.rz, L = 0.072 * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(u), 2.6)), 0.6), x = ox * (1 + 0.06 * v), z = oz + L * v; bp.push(x, 0.004 - 0.026 * v - 0.012 * v * v - 0.02 * Math.pow(Math.abs(x) / 0.08, 2) * (0.35 + 0.65 * v) + (lay ? -0.0035 : 0), z); }
+    const st_ = (nu + 1) * (nv + 1); for (const lay of [0, 1]) for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const q = lay * st_ + j * (nu + 1) + i, r = q + nu + 1; if (lay) bi.push(q, q + 1, r, q + 1, r + 1, r); else bi.push(q, r, q + 1, q + 1, r, r + 1); } for (let i = 0; i < nu; i++) { const q = nv * (nu + 1) + i, r = q + st_; bi.push(q, r, q + 1, q + 1, r, r + 1); }
+    const bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.Float32BufferAttribute(bp, 3)); bg.setIndex(bi); bg.computeVertexNormals(); const mb = m.clone(); mb.color.multiplyScalar(0.8); const brim = new THREE.Mesh(bg, mb); G.add(brim); const kn = new THREE.Mesh(new THREE.SphereGeometry(0.0065, 14, 8).scale(1, 0.55, 1), m); kn.position.y = C.ry; G.add(kn);
+    for (const q of [dome, brim, kn]) q.castShadow = q.receiveShadow = true; rig.cap.add(G);
+  }
+  return API;
+})();
 
 // ===================================================================
 // render-veg.js : Pflanzen. Bäume und Sträucher sind Aufnahmen hoch aufgelöster Scans aus 16 Richtungen.
@@ -2479,27 +2766,27 @@ const Net = (() => {
   const post = kind => { dirty = false; if (state === 'ok') { mine.q = Math.max(Date.now(), mine.q + 1); Leitung.send({ t: kind, p: mine }); } };
   // Stand eines Mitspielers. "s" kommt sicher an, "z" ist das regelmäßige Lebenszeichen. Älteres überschreibt nie Neueres.
   Leitung.on('msg', (d, L) => {
-    if (d.t === 'full') { stop('Der Raum ist schon voll.'); return; }
+    if (d.t === 'full') { stop(Lg('Der Raum ist schon voll.')); return; }
     if ((d.t !== 's' && d.t !== 'z') || !clean(d.p) || d.p.c === cid) return; const p = d.p, old = seen.get(p.c); if (!old && seen.size > 6) return;
     if (host) { L.cid = p.c; for (const o of Leitung.conns()) if (o !== L) Leitung.send({ t: d.t, p }, o); }
     if (old && old.p.q > p.q) { old.t = Date.now(); return; }
     seen.set(p.c, { p, t: Date.now() }); refresh(); if (d.t === 's' || !old) fire();
   });
   Leitung.on('join', L => { if (!host) return; Leitung.send({ t: 's', p: mine }, L); for (const v of seen.values()) Leitung.send({ t: 's', p: v.p }, L); });
-  Leitung.on('leave', L => { if (host) { if (L.cid && !Leitung.conns().some(o => o.cid === L.cid)) { seen.delete(L.cid); refresh(); fire(); } } else if (code && state === 'ok') again('Verbindung zum Gastgeber unterbrochen, neuer Versuch läuft.'); });
+  Leitung.on('leave', L => { if (host) { if (L.cid && !Leitung.conns().some(o => o.cid === L.cid)) { seen.delete(L.cid); refresh(); fire(); } } else if (code && state === 'ok') again(Lg('Verbindung zum Gastgeber unterbrochen, neuer Versuch läuft.')); });
   function stop(m) { gen++; Leitung.leave(); code = ''; host = false; seen.clear(); peers = []; ss.set('room', null); go(m ? 'err' : 'idle', m); }
-  function again(m) { const g = gen; if (++tries > 6) { stop('Der Gastgeber ist nicht mehr erreichbar.'); return; } msg = m; fire(); setTimeout(() => { if (g === gen && code) connect(); }, 2500); }
+  function again(m) { const g = gen; if (++tries > 6) { stop(Lg('Der Gastgeber ist nicht mehr erreichbar.')); return; } msg = m; fire(); setTimeout(() => { if (g === gen && code) connect(); }, 2500); }
   function connect() {
-    const g = ++gen; if (state !== 'ok') go('wait', host ? 'Raum wird geöffnet.' : 'Raum ' + code + ' wird gesucht.');
-    if (host) Leitung.host(GAME, c => { if (g !== gen) return; code = c; ss.set('room', JSON.stringify({ code, host, inv: Leitung.clean(new URLSearchParams(location.search).get('raum')) })); refresh(); go('ok'); post('s'); }, 5, () => { if (g === gen) stop('Keine Verbindung. Bitte die Internetverbindung prüfen.'); }, code || undefined);
+    const g = ++gen; if (state !== 'ok') go('wait', host ? Lg('Raum wird geöffnet.') : Lg('Raum {0} wird gesucht.', code));
+    if (host) Leitung.host(GAME, c => { if (g !== gen) return; code = c; ss.set('room', JSON.stringify({ code, host, inv: Leitung.clean(new URLSearchParams(location.search).get('raum')) })); refresh(); go('ok'); post('s'); }, 5, () => { if (g === gen) stop(Lg('Keine Verbindung. Bitte die Internetverbindung prüfen.')); }, code || undefined);
     else Leitung.join(GAME, code, (ok, why) => { if (g !== gen) return;
       if (ok) { tries = 0; was = true; ss.set('room', JSON.stringify({ code, host })); refresh(); go('ok'); post('s'); return; }
-      if (was && why !== 'full') { again('Verbindung zum Gastgeber unterbrochen, neuer Versuch läuft.'); return; }
-      stop(why === 'full' ? 'Der Raum ist schon voll.' : why === 'network' ? 'Keine Verbindung. Bitte die Internetverbindung prüfen.' : why === 'timeout' ? 'Der Gastgeber wurde gefunden, aber die Verbindung klappt nicht. Bitte noch einmal versuchen.' : 'Raum nicht gefunden. Stimmt der Code, und hat der Gastgeber das Spiel offen?'); });
+      if (was && why !== 'full') { again(Lg('Verbindung zum Gastgeber unterbrochen, neuer Versuch läuft.')); return; }
+      stop(why === 'full' ? Lg('Der Raum ist schon voll.') : why === 'network' ? Lg('Keine Verbindung. Bitte die Internetverbindung prüfen.') : why === 'timeout' ? Lg('Der Gastgeber wurde gefunden, aber die Verbindung klappt nicht. Bitte noch einmal versuchen.') : Lg('Raum nicht gefunden. Stimmt der Code, und hat der Gastgeber das Spiel offen?')); });
   }
   function start(c, isHost) { code = c; host = isHost; tries = 0; was = false; seen.clear(); state = 'wait'; connect(); }
   function create() { start('', true); }
-  function join(c) { c = Leitung.clean(c); if (c.length !== 5) { go('err', 'Der Code hat fünf Zeichen.'); return; } start(c, false); }
+  function join(c) { c = Leitung.clean(c); if (c.length !== 5) { go('err', Lg('Der Code hat fünf Zeichen.')); return; } start(c, false); }
   // nach einem Neuladen in denselben Raum zurück
   function init() { if (state !== 'idle' || code) return; const q = new URLSearchParams(location.search), inv = q.get('raum') || q.get('join'); let r = null; try { r = JSON.parse(ss.get('room') || 'null'); } catch (e) { /* egal */ } const iv = Leitung.clean(inv); if (r && r.code && (!iv || iv === r.code || (r.host && iv === r.inv))) { start(r.code, !!r.host); was = !r.host; } else if (iv) join(iv); }
   function set(patch) { for (const k in patch) { if (patch[k] === null) delete mine[k]; else mine[k] = patch[k]; } const i = peers.findIndex(q => q.me); if (i >= 0) peers[i] = { me: true, p: mine }; if (!dirty) { dirty = true; Promise.resolve().then(() => post('s')); } }
@@ -2517,10 +2804,12 @@ const drag3 = () => cfg.swing !== 'bogen';
 const swFit = y => clamp(Math.min(window.innerHeight * 0.36, (window.innerHeight - y - 6) / 1.16), 84, 330);
 const swSpan = () => (G && G.sw ? G.sw.span : 200);
 const Sw = {
-  start(e) {
+  // Neigung der Ziellinie im Bild (Grad, rechts positiv), wenn direkt am Ball geschwungen wird
+  lean() { const b = cur().ball, d = 3, p = R.toScreen(b.x, b.y, b.z), q = R.toScreen(b.x + Math.sin(G.aim) * d, b.y, b.z - Math.cos(G.aim) * d); return p.vis && q.vis && p.y - q.y > 8 ? clamp(Math.atan2(q.x - p.x, p.y - q.y) / DEG, -14, 14) : 0; },
+  start(e, atBall) {
     if (!G) return false; if (G.phase === 'intro') { introEnd(); return false; } if (G.phase !== 'aim') return false;
-    if (G.view === 'top') { G.view = 'aim'; $('b-view').textContent = 'Übersicht'; }
-    G.sw = { span: swFit(e.clientY), x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, p: 0, max: 0, xMax: e.clientX, tMax: e.timeStamp, lock: false, h: [[e.clientX, e.clientY, e.timeStamp]], tick: 0 };
+    if (G.view === 'top') { G.view = 'aim'; $('b-view').textContent = Lg('Übersicht'); }
+    G.sw = { lean: atBall ? Sw.lean() : 0, span: swFit(e.clientY), x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, p: 0, max: 0, xMax: e.clientX, tMax: e.timeStamp, lock: false, h: [[e.clientX, e.clientY, e.timeStamp]], tick: 0 };
     G.phase = 'swing'; $('hud').classList.add('swinging'); hint(); Sw.draw(); return true;
   },
   move(e) {
@@ -2547,8 +2836,8 @@ const Sw = {
   },
   cancel() { if (!G || G.phase !== 'swing') return; G.phase = 'aim'; G.sw = null; $('hud').classList.remove('swinging'); updateAim(); hint(); Sw.draw(); },
   hit(x, t) {
-    const s = G.sw, dx = x - s.xTop, dy = Math.max(s.yTop - s.y0, 80), deg = Math.atan2(dx, dy) / DEG, z = DRAGZ[cfg.diff] || 5, a = Math.abs(deg), sg = deg >= 0 ? 1 : -1, ms = Math.max(1, t - s.tTop);
-    let e = a <= z ? deg / z * 0.22 : sg * (0.22 + 0.78 * Math.min((a - z) / (24 - z), 1)); let p = s.p, tempo = 'Tempo gut', loss = 1; const slow = 420 + 200 * p;
+    const s = G.sw, dx = x - s.xTop, dy = Math.max(s.yTop - s.y0, 80), raw = Math.atan2(dx, dy) / DEG, ln = s.lean || 0, deg = raw - clamp(raw, Math.min(0, ln), Math.max(0, ln)), z = DRAGZ[cfg.diff] || 5, a = Math.abs(deg), sg = deg >= 0 ? 1 : -1, ms = Math.max(1, t - s.tTop);
+    let e = a <= z ? deg / z * 0.22 : sg * (0.22 + 0.78 * Math.min((a - z) / (24 - z), 1)); let p = s.p, tempo = '', loss = 1; const slow = 420 + 200 * p;
     if (!G.club.putter && ms > slow) { loss = lerp(1, 0.82, clamp((ms - slow) / 500, 0, 1)); tempo = 'zu zögerlich'; } else if (!G.club.putter && ms < 45) { e = clamp(e * 1.25, -1, 1); tempo = 'sehr hastig'; }
     G.meter.p = p; G.last = { deg, tempo, p, e }; G.sw = null; $('hud').classList.remove('swinging'); Club.follow = 0.001; Club.fp0 = p; hit(e, a / z, { loss, deg, tempo }); Sw.draw();
   },
@@ -2559,7 +2848,7 @@ const Sw = {
     const mk = $('pd-pin'); if (G.mode !== 'mini' && G.pinU > 0.02 && G.pinU <= U_MAX) { mk.style.display = ''; mk.setAttribute('transform', `translate(0 ${y0 + L * G.pinU})`); } else mk.style.display = 'none';
     const tr = $('pd-tr'), z = DRAGZ[cfg.diff] || 5; if (on) tr.setAttribute('d', s.h.map((q, i) => (i ? 'L' : 'M') + (100 + clamp((q[0] - s.x0) * sc, -90, 90)).toFixed(1) + ' ' + (y0 + clamp((q[1] - s.y0) * sc, -26, L * 1.14)).toFixed(1)).join('')); else if (G.last && G.phase !== 'aim') { const w = Math.tan(clamp(G.last.deg, -40, 40) * DEG); tr.setAttribute('d', `M${100 - w * L * G.last.p} ${y0 + L * G.last.p} L${100 + w * 24} ${y0 - 24}`); } else tr.setAttribute('d', '');
     const zw = Math.tan(z * DEG); $('pd-zone').setAttribute('d', `M100 ${y0 + L} L${100 - zw * (L + 26) - 3} ${y0 - 26} L${100 + zw * (L + 26) + 3} ${y0 - 26} Z`);
-    let v = '', w = ''; if (on) { const c = G.club; v = c.putter && G.mode !== 'mini' ? fmt(p * G.puttMax, 1) + ' m' : fmt(p * 100 * (c.putter ? 1 : G.range)) + ' %'; if (!c.putter && G.carry) w = 'Flug ' + fmt(G.carry) + ' m'; }
+    let v = '', w = ''; if (on) { const c = G.club; v = c.putter && G.mode !== 'mini' ? fmt(p * G.puttMax, 1) + ' m' : fmt(p * 100 * (c.putter ? 1 : G.range)) + ' %'; if (!c.putter && G.carry) w = Lg('Flug {0} m', fmt(G.carry)); }
     $('pd-val').textContent = v; $('pd-sub').textContent = w;
   }
 };
@@ -2568,7 +2857,7 @@ function shape(pe) {
   const c = G.club, q = G.shape || { x: 0, y: 0 }; const l = clamp(c.launch * (1 + 0.32 * q.y) + 2.4 * q.y, 4, 58), sp = clubSpin(c, pe) * (1 + 0.38 * q.y);
   return { v: clubSpeed(c, pe) * (1 - 0.03 * Math.abs(q.x) - 0.03 * Math.max(0, q.y)), l, s: Math.max(900, sp), ti: q.x * 13 * DEG };
 }
-function shapeDraw() { const q = (G && G.shape) || { x: 0, y: 0 }; $('sh-dot').setAttribute('cx', q.x * 15); $('sh-dot').setAttribute('cy', q.y * 15); const t = []; if (q.y > 0.25) t.push('hoch'); if (q.y < -0.25) t.push('flach'); if (q.x > 0.2) t.push('Rechtskurve'); if (q.x < -0.2) t.push('Linkskurve'); $('sh-txt').textContent = t.length ? t.join(', ') : 'gerade'; }
+function shapeDraw() { const q = (G && G.shape) || { x: 0, y: 0 }; $('sh-dot').setAttribute('cx', q.x * 15); $('sh-dot').setAttribute('cy', q.y * 15); const t = []; if (q.y > 0.25) t.push(Lg('hoch')); if (q.y < -0.25) t.push(Lg('flach')); if (q.x > 0.2) t.push(Lg('Rechtskurve')); if (q.x < -0.2) t.push(Lg('Linkskurve ')); $('sh-txt').textContent = t.length ? t.join(', ') : Lg('gerade'); }
 // Vorschau des Rollwegs: Gefälle und Banden werden mitgerechnet
 function rollPath(v, tMax) { const b0 = cur().ball, b = newBall(), W = G.world, pts = [b0.x, b0.y + 0.012, b0.z], h = 1 / 240; b.x = b0.x; b.y = b0.y; b.z = b0.z; b.safe = { x: b.x, z: b.z }; launchPutt(b, G.aim, v); let n = 0; for (let t = 0; t < tMax; t += h) { stepBall(b, W, h, null, G.t + t); if (b.ev) b.ev.length = 0; if (++n % 9 === 0) pts.push(b.x, b.y + 0.012, b.z); if (b.mode !== 'roll' && b.mode !== 'fly') break; if (pts.length > 700) break; } pts.push(b.x, b.y + 0.012, b.z); return { pts, b }; }
 
@@ -2590,10 +2879,10 @@ const MODE_INFO = {
   range: 'Alle Schläger, beliebig viele Bälle. Nach jedem Schlag siehst du Flugweite, Gesamtweite, Abweichung und Höhe.',
   pitch: COURSES.pitch.info, mini: MINI.info
 };
-const fmt = (v, d) => v.toLocaleString('de-DE', { maximumFractionDigits: d === undefined ? 0 : d, minimumFractionDigits: 0 });
+const fmt = (v, d) => v.toLocaleString(LOCALE[LANG], { maximumFractionDigits: d === undefined ? 0 : d, minimumFractionDigits: 0 });
 const U_MIN = -0.128, U_MAX = 1.15;
 
-let cfg = { mode: 'course', course: 'bandama', holes: '18', start: 1, n: 1, names: ['Spieler 1', 'Spieler 2', 'Spieler 3'], diff: 'normal', q: (window.innerWidth < 800 || 'ontouchstart' in window) ? 'mittel' : 'hoch', music: true, nature: true, swing: 'zug' };
+let cfg = { mode: 'course', course: 'bandama', holes: '18', start: 1, n: 1, names: ['Spieler 1', 'Spieler 2', 'Spieler 3'], diff: 'normal', q: (window.innerWidth < 800 || 'ontouchstart' in window) ? 'mittel' : 'hoch', music: true, nature: true, swing: 'zug', fig: ['g1', 'g2', 'g3'] };
 try { Object.assign(cfg, JSON.parse(localStorage.getItem('golfsol.cfg') || '{}')); } catch (e) { /* ohne Speicher weiter */ }
 const saveCfg = () => { try { localStorage.setItem('golfsol.cfg', JSON.stringify(cfg)); } catch (e) { /* egal */ } };
 
@@ -2639,12 +2928,15 @@ function holeList() {
   if (h === '1') return [st];
   return all.slice(st).concat(all.slice(0, st));
 }
+// jede Figur nur einmal am Platz, damit man die Spieler unterscheiden kann
+function figList(w, n) { const ids = Golfer.LIST.map(f => f.id), out = []; for (let i = 0; i < n; i++) { let f = ids.includes(w[i]) ? w[i] : ids[i]; if (out.includes(f)) f = ids.find(x => !out.includes(x)); out.push(f); } return out; }
 function startRound(resume, net) {
   Snd.init(); Snd.setMusic(cfg.music); Snd.setNature(cfg.nature);
   const n = net ? net.roster.length : cfg.mode === 'range' ? 1 : Math.max(1, cfg.n);
   G = { mode: cfg.mode, courseId: cfg.mode === 'course' ? cfg.course : cfg.mode, list: holeList(), hi: 0, seed: (Math.random() * 1e6) | 0, players: [], active: 0, phase: 'load', t: 0, aim: 0, range: 1, rangeI: 0,
     meter: { u: 0, p: 0, hold: false, tDown: 0 }, view: 'aim', club: clubById('PT'), clubs: CLUBSETS[cfg.mode].map(clubById), rnd: mulberry32((Math.random() * 1e9) | 0), shots: 0, tPhase: 0 };
-  for (let i = 0; i < n; i++) G.players.push({ name: (net ? String(net.names[i] || '').slice(0, 14) : cfg.names[i] || '').trim() || 'Spieler ' + (i + 1), color: COLORS[i], scores: [], strokes: 0, holed: false, started: false, ball: newBall(), prev: null });
+  const figs = figList(net ? net.figs || [] : cfg.fig, n); figs.forEach(f => Golfer.load(f).catch(() => { /* ohne Figur weiterspielen */ })); Golfer.st.pid = -1;
+  for (let i = 0; i < n; i++) G.players.push({ name: (net ? String(net.names[i] || '').slice(0, 14) : cfg.names[i] || '').trim() || Lg('Spieler {0}', i + 1), color: COLORS[i], fig: figs[i], scores: [], strokes: 0, holed: false, started: false, ball: newBall(), prev: null });
   if (net) { G.seed = net.seed; G.net = { g: net, me: net.roster.indexOf(Net.cid), k: 0, seen: [], busy: false, ls: null, replay: -1 }; }
   if (resume) { G.list = resume.list; G.hi = resume.hi; G.seed = resume.seed; G.players.forEach((p, i) => { if (resume.players[i]) { p.name = resume.players[i].name; p.scores = resume.players[i].scores.slice(0, G.hi); } }); }
   demo = null; $('menu').hidden = true; $('card').hidden = true; $('pause').hidden = true;
@@ -2653,10 +2945,10 @@ function startRound(resume, net) {
 }
 function loadHole() {
   G.phase = 'load'; $('hud').hidden = true; $('pin').hidden = true; $('shot').hidden = true;
-  const idx = G.list[G.hi], label = G.mode === 'mini' ? 'Bahn ' + (idx + 1) + ': ' + MINI.lanes[idx].n : G.mode === 'range' ? 'Driving Range' : 'Loch ' + (idx + 1);
+  const idx = G.list[G.hi], label = G.mode === 'mini' ? Lg('Bahn {0}: {1}', idx + 1, Lg(MINI.lanes[idx].n)) : G.mode === 'range' ? Lg('Driving Range') : Lg('Loch {0}', idx + 1);
   $('load-txt').textContent = label; $('loading').hidden = false;
   const gRun = G; setTimeout(async () => {
-    try { if (G.mode === 'mini') await A3.mini(); await A3.plants(Veg.names(G.mode === 'mini' ? 'mini' : COURSES[G.courseId].theme)); } catch (e) { $('load-txt').textContent = 'Bilder konnten nicht geladen werden'; return; }
+    try { if (G.mode === 'mini') await A3.mini(); await A3.plants(Veg.names(G.mode === 'mini' ? 'mini' : COURSES[G.courseId].theme)); await Promise.all(G.players.map(p => Golfer.load(p.fig).catch(() => null))); } catch (e) { $('load-txt').textContent = Lg('Bilder konnten nicht geladen werden'); return; }
     if (G !== gRun) return;
     const W = G.world = G.mode === 'mini' ? buildLane(idx) : buildHole(COURSES[G.courseId], idx, G.seed);
     R.load(W);
@@ -2671,7 +2963,7 @@ function loadHole() {
       p.strokes = 0; p.holed = false; p.started = false; const b = p.ball = newBall();
       b.x = G.mode === 'mini' ? 0 : (i - (G.players.length - 1) / 2) * 0.6; b.z = 0; b.y = W.heightAt(b.x, b.z) + BALL_R; b.safe = { x: b.x, z: b.z };
     });
-    G.active = G.net ? G.net.me : 0; G.view = 'aim'; $('b-view').textContent = 'Übersicht';
+    G.active = G.net ? G.net.me : 0; G.view = 'aim'; $('b-view').textContent = Lg('Übersicht');
     if (G.net) { G.net.busy = false; G.net.ls = null; G.net.replay = -1; netRestore(); netPublish(); }
     $('loading').hidden = true; $('hud').hidden = false;
     $('map').style.display = R.mapCanvas ? '' : 'none'; $('wind').style.display = G.wind ? '' : 'none'; $('b-card').style.display = G.mode === 'range' ? 'none' : '';
@@ -2685,23 +2977,23 @@ function loadHole() {
 }
 function hudHole() {
   const W = G.world, idx = G.list[G.hi];
-  if (G.mode === 'mini') { $('h-title').textContent = `Bahn ${idx + 1} von 18 · Par ${W.par}`; $('h-name').textContent = W.name; }
-  else if (G.mode === 'range') { $('h-title').textContent = 'Driving Range'; $('h-name').textContent = 'Übungswiese'; }
-  else { $('h-title').textContent = `Loch ${idx + 1} · Par ${W.par} · ${W.L} m`; $('h-name').textContent = W.course.name + (W.name ? ' · ' + W.name : ''); }
+  if (G.mode === 'mini') { $('h-title').textContent = Lg('Bahn {0} von 18 · Par {1}', idx + 1, W.par); $('h-name').textContent = Lg(W.name); }
+  else if (G.mode === 'range') { $('h-title').textContent = Lg('Driving Range'); $('h-name').textContent = Lg('Übungswiese'); }
+  else { $('h-title').textContent = Lg('Loch {0} · Par {1} · {2} m', idx + 1, W.par, W.L); $('h-name').textContent = W.course.name + (W.name ? ' · ' + W.name : ''); }
   hudPlayers();
 }
 const parSoFar = p => p.scores.reduce((a, s, i) => a + (s === undefined ? 0 : s - parOf(G.list[i])), 0);
 const parOf = idx => (G.mode === 'mini' ? MINI.lanes[idx].par : COURSES[G.courseId].holes[idx].p);
-const rel = v => (v === 0 ? 'Par' : v > 0 ? '+' + v : String(v));
+const rel = v => (v === 0 ? Lg('Par') : v > 0 ? '+' + v : String(v));
 function hudPlayers() {
   const ul = $('players'); ul.innerHTML = '';
-  if (G.mode === 'range') { const li = document.createElement('li'); li.className = 'on'; li.innerHTML = '<i style="background:#fff"></i><span></span><span></span><span class="tot"></span>'; li.children[1].textContent = 'Ball ' + (G.shots + 1); ul.append(li); return; }
+  if (G.mode === 'range') { const li = document.createElement('li'); li.className = 'on'; li.innerHTML = '<i style="background:#fff"></i><span></span><span></span><span class="tot"></span>'; li.children[1].textContent = Lg('Ball {0}', G.shots + 1); ul.append(li); return; }
   G.players.forEach((p, i) => {
     const li = document.createElement('li'); if (i === G.active && !p.holed) li.className = 'on';
     const dot = document.createElement('i'); dot.style.background = p.color;
     const nm = document.createElement('span'); nm.textContent = p.name;
-    const st = document.createElement('span'); st.textContent = p.away ? 'nicht da' : p.other ? 'andere Bahn' : p.holed ? p.strokes + ' ✓' : p.strokes ? 'Schlag ' + (p.strokes + 1) : 'Abschlag';
-    if (G.net && i === G.net.me) nm.textContent = p.name + ' (du)';
+    const st = document.createElement('span'); st.textContent = p.away ? Lg('nicht da') : p.other ? Lg('andere Bahn') : p.holed ? p.strokes + ' ✓' : p.strokes ? Lg('Schlag {0}', p.strokes + 1) : Lg('Abschlag  ');
+    if (G.net && i === G.net.me) nm.textContent = Lg('{0} (du)', p.name);
     const tot = document.createElement('span'); tot.className = 'tot num'; tot.textContent = rel(parSoFar(p));
     li.append(dot, nm, st, tot); ul.append(li);
   });
@@ -2754,40 +3046,40 @@ function defaultAim() {
 }
 function beginTurn(snap) {
   const p = cur(), b = p.ball; p.started = true; b.mode = 'rest';
-  G.phase = 'aim'; G.meter.u = 0; G.meter.p = 0; G.view = 'aim'; G.tilt = 0; G.sw = null; G.last = null; G.shape = { x: 0, y: 0 }; Club.follow = 0; shapeDraw(); $('b-view').textContent = 'Übersicht';
+  G.phase = 'aim'; G.meter.u = 0; G.meter.p = 0; G.view = 'aim'; G.tilt = 0; G.sw = null; G.last = null; G.shape = { x: 0, y: 0 }; Club.follow = 0; shapeDraw(); $('b-view').textContent = Lg('Übersicht');
   R.cam.kp = 4; R.cam.kt = 7; R.trailReset();
   setClub(autoClub());
   if (snap) R.camSnap();
   hudPlayers(); gaugeDraw(); hint(); Sw.draw();
-  if (G.players.length > 1 && G.mode !== 'range') toast(G.net ? 'Du bist dran' : p.name + ' ist dran', G.club.name, 1.6);
+  if (G.players.length > 1 && G.mode !== 'range') toast(G.net ? Lg('Du bist dran') : Lg('{0} ist dran', p.name), clubName(G.club), 1.6);
 }
 function hint() {
   $('hud-swing').classList.toggle('zug', drag3() && G.phase !== 'power' && G.phase !== 'acc');
   const h = $('swing-hint'), b = $('b-swing');
-  b.classList.toggle('live', G.phase === 'power' || G.phase === 'acc'); b.disabled = G.phase === 'wait' || G.phase === 'watch' || G.phase === 'wsettle';
-  if (b.disabled) { h.textContent = cur().name + ' spielt, du schaust zu'; b.textContent = 'Warten'; return; }
-  if (drag3() && (G.phase === 'aim' || G.phase === 'swing')) { h.textContent = G.phase === 'swing' ? (G.sw && G.sw.lock ? '' : 'Jetzt zügig nach oben durchziehen') : 'Ball anfassen und nach unten ziehen, oder hier'; }
-  else if (G.phase === 'aim') { h.textContent = 'Halten, loslassen, dann am linken Ende treffen'; b.textContent = 'Schwung'; }
-  else if (G.phase === 'power') { h.textContent = G.meter.hold ? 'Loslassen legt die Stärke fest' : 'Drücken legt die Stärke fest'; b.textContent = 'Stärke'; }
-  else if (G.phase === 'acc') { h.textContent = 'Jetzt im hellen Feld treffen'; b.textContent = 'Treffen'; }
-  else { h.textContent = ''; b.textContent = 'Schwung'; }
+  b.classList.toggle('live', G.phase === 'power' || G.phase === 'acc'); b.disabled = G.phase === 'wait' || G.phase === 'pre' || G.phase === 'watch' || G.phase === 'wsettle';
+  if (b.disabled) { h.textContent = Lg('{0} spielt, du schaust zu', cur().name); b.textContent = Lg('Warten'); return; }
+  if (drag3() && (G.phase === 'aim' || G.phase === 'swing')) { h.textContent = G.phase === 'swing' ? (G.sw && G.sw.lock ? '' : Lg('Jetzt zügig nach oben durchziehen')) : Lg('Ball anfassen und nach unten ziehen, oder hier'); }
+  else if (G.phase === 'aim') { h.textContent = Lg('Halten, loslassen, dann am linken Ende treffen'); b.textContent = Lg('Schwung'); }
+  else if (G.phase === 'power') { h.textContent = G.meter.hold ? Lg('Loslassen legt die Stärke fest') : Lg('Drücken legt die Stärke fest'); b.textContent = Lg('Stärke'); }
+  else if (G.phase === 'acc') { h.textContent = Lg('Jetzt im hellen Feld treffen'); b.textContent = Lg('Treffen'); }
+  else { h.textContent = ''; b.textContent = Lg('Schwung'); }
 }
 function hudClub() {
   const c = G.club, b = cur().ball, s = G.world.surfAt(b.x, b.z);
-  const nm = $('club-name'); nm.textContent = c.name;
+  const nm = $('club-name'); nm.textContent = clubName(c);
   const sub = document.createElement('span'); sub.id = 'club-carry';
-  sub.textContent = c.putter ? (G.mode === 'mini' ? 'Minigolf' : 'Bogen bis ' + fmt(G.puttMax, 1) + ' m') : 'Flug ' + fmt(c.carry * liePen(s, c) * G.range) + ' m' + (liePen(s, c) < 0.99 ? ' aus dieser Lage' : '');
+  sub.textContent = c.putter ? (G.mode === 'mini' ? Lg('Minigolf') : Lg('Bogen bis {0} m', fmt(G.puttMax, 1))) : Lg(liePen(s, c) < 0.99 ? 'Flug {0} m aus dieser Lage' : 'Flug {0} m', fmt(c.carry * liePen(s, c) * G.range));
   nm.append(sub);
   const one = G.clubs.length < 2; $('b-club-prev').disabled = one; $('b-club-next').disabled = one;
-  const br = $('b-range'); br.style.display = c.putter ? 'none' : ''; br.textContent = RANGES[G.rangeI][1]; $('shape').style.display = c.putter ? 'none' : ''; Sw.draw();
+  const br = $('b-range'); br.style.display = c.putter ? 'none' : ''; br.textContent = Lg(RANGES[G.rangeI][1]); $('shape').style.display = c.putter ? 'none' : ''; Sw.draw();
 }
 function hudInfo() {
   const b = cur().ball, W = G.world, s = W.surfAt(b.x, b.z);
   if (W.hole) {
-    const d = distToPin(b); $('i-label').textContent = 'Zur Fahne'; $('i-dist').textContent = fmt(d, d < 20 ? 1 : 0) + ' m';
-    const dh = W.hole.y - (b.y - BALL_R); $('i-elev').textContent = Math.abs(dh) < 0.15 ? 'Eben' : fmt(Math.abs(dh), 1) + ' m ' + (dh > 0 ? 'bergauf' : 'bergab');
-  } else { $('i-label').textContent = 'Flugweite'; $('i-dist').textContent = G.carry ? fmt(G.carry) + ' m' : ''; $('i-elev').textContent = ''; }
-  $('i-lie').textContent = 'Lage: ' + SURF[s].name;
+    const d = distToPin(b); $('i-label').textContent = Lg('Zur Fahne'); $('i-dist').textContent = fmt(d, d < 20 ? 1 : 0) + ' m';
+    const dh = W.hole.y - (b.y - BALL_R); $('i-elev').textContent = Math.abs(dh) < 0.15 ? Lg('Eben') : Lg(dh > 0 ? '{0} m bergauf' : '{0} m bergab', fmt(Math.abs(dh), 1));
+  } else { $('i-label').textContent = Lg('Flugweite'); $('i-dist').textContent = G.carry ? fmt(G.carry) + ' m' : ''; $('i-elev').textContent = ''; }
+  $('i-lie').textContent = Lg('Lage: {0}', Lg(SURF[s].name === 'Abschlag' ? 'Abschlag ' : SURF[s].name));
 }
 // Zielhilfe: Flugbogen ohne Wind (bei Leicht mit Wind), Landering und Bodenlinie
 function updateAim() {
@@ -2809,12 +3101,13 @@ function updateAim() {
 }
 
 // ---------- Kamera ----------
-function camAim() {
+const tall_ = () => R.camera.aspect < 0.9;
+function camAim() { // etwas rechts versetzt, damit der Golfer das Ziel nicht verdeckt
   if (G.view === 'top') return camTop();
   const b = cur().ball, mini = G.mode === 'mini', put = G.club.putter && !mini;
-  const back = mini ? 2.1 : put ? 2.9 : 4.6, hgt = mini ? 1.35 : put ? 1.35 : 1.85, ahead = mini ? 2.6 : put ? 6 : 30, tall = R.camera.aspect < 0.9, drop = (mini ? 0.45 : put ? 1.1 : 4.6) + (tall ? (mini ? 0.9 : put ? 2.4 : 6) : 0);
+  const back = mini ? 3.1 : put ? 3.6 : 4.05, hgt = mini ? 2.25 : put ? 1.95 : 1.8, side = tall_() ? 0.12 : mini ? 0.36 : put ? 0.32 : 0.2, ahead = mini ? 2.6 : put ? 6 : 30, tall = R.camera.aspect < 0.9, drop = (mini ? 0.45 : put ? 1.1 : 4.6) + (tall ? (mini ? 0.9 : put ? 2.4 : 6) : 0);
   const dx = Math.sin(G.aim), dz = -Math.cos(G.aim);
-  R.cam.gpos.set(b.x - dx * back, b.y + hgt, b.z - dz * back); R.cam.gtgt.set(b.x + dx * ahead, b.y - drop + (G.tilt || 0) * ahead, b.z + dz * ahead);
+  R.cam.gpos.set(b.x - dx * back - dz * side, b.y + hgt, b.z - dz * back + dx * side); R.cam.gtgt.set(b.x + dx * ahead, b.y - drop + (G.tilt || 0) * ahead, b.z + dz * ahead);
 }
 function camTop() {
   const b = cur().ball, W = G.world;
@@ -2825,8 +3118,8 @@ function camTop() {
 }
 function camFollow() {
   const b = cur().ball, W = G.world, c = R.cam;
-  c.gtgt.set(b.x, b.y, b.z); c.kt = 9;
-  if (G.tPhase < 0.35 || G.view === 'top') return;
+  c.gtgt.set(b.x, b.y, b.z); c.kt = G.tPhase < 0.95 ? 3.2 : 9;
+  if (G.tPhase < (G.shotPutt ? 0.55 : 0.95) || G.view === 'top') return; // den Durchschwung noch zeigen
   if (b.mode === 'fly') {
     const sp = Math.hypot(b.vx, b.vz) || 1, hx = b.vx / sp, hz = b.vz / sp, agl = Math.max(0, b.y - W.heightAt(b.x, b.z));
     c.gpos.set(b.x - hx * (10 + agl * 0.45), b.y + 3 + agl * 0.1, b.z - hz * (10 + agl * 0.45)); c.kp = 1.15;
@@ -2844,7 +3137,7 @@ function swingDown() {
   if (!G) return; Snd.init();
   const now = performance.now();
   if (G.phase === 'intro') { introEnd(); return; }
-  if (G.phase === 'aim') { G.phase = 'power'; G.meter.u = 0; G.meter.hold = true; G.meter.tDown = now; if (G.view === 'top') { G.view = 'aim'; $('b-view').textContent = 'Übersicht'; camAim(); } hint(); }
+  if (G.phase === 'aim') { G.phase = 'power'; G.meter.u = 0; G.meter.hold = true; G.meter.tDown = now; if (G.view === 'top') { G.view = 'aim'; $('b-view').textContent = Lg('Übersicht'); camAim(); } hint(); }
   else if (G.phase === 'power' && !G.meter.hold) { setPower(); }
   else if (G.phase === 'acc') { strike(G.meter.u); }
 }
@@ -2881,34 +3174,34 @@ function hit(e, q, info) {
     Snd.fx(c.long >= 2 ? 'driver' : 'iron'); if (s === S.BUNKER || s === S.BEACH) Snd.fx('sand', 0.6);
     Spray.burst(b.x, b.y - BALL_R, b.z, G.aim, s, s === S.TEE && c.long > 1 ? 0.2 : pe); R.shake = 0.5 + 0.5 * pe;
   }
-  toast(q < 0.34 ? 'Sauber getroffen' : q <= 1 ? 'Guter Kontakt' : Math.abs(e) > 0.92 ? 'Verzogen' : info ? (sg > 0 ? 'Nach rechts durchgezogen' : 'Nach links durchgezogen') : sg > 0 ? 'Etwas früh' : 'Etwas spät', info && info.tempo !== 'Tempo gut' ? 'Durchschwung ' + info.tempo : q > 1 && !c.putter ? (sg > 0 ? 'Ball dreht nach rechts' : 'Ball dreht nach links') : '', 1.4);
+  toast(q < 0.34 ? Lg('Sauber getroffen') : q <= 1 ? Lg('Guter Kontakt') : Math.abs(e) > 0.92 ? Lg('Verzogen') : info ? (sg > 0 ? Lg('Nach rechts durchgezogen') : Lg('Nach links durchgezogen')) : sg > 0 ? Lg('Etwas früh') : Lg('Etwas spät'), info && info.tempo ? Lg('Durchschwung ' + info.tempo) : q > 1 && !c.putter ? (sg > 0 ? Lg('Ball dreht nach rechts') : Lg('Ball dreht nach links')) : '', 1.4);
   G.phase = 'fly'; G.tPhase = 0; R.clearAim(); R.trailReset(); $('shot').hidden = true; hint(); hudPlayers();
-  if (G.net) { const f = G.shotFrom; G.net.k++; G.net.busy = true; G.net.ls = Object.assign(ls, { k: G.net.k, f: [f.x, f.y, f.z] }); netPublish(); }
+  if (G.net) { const f = G.shotFrom; G.net.k++; G.net.busy = true; G.net.ls = Object.assign(ls, { cl: c.id, p: +(power * (c.putter ? 1 : swVis(c))).toFixed(2), k: G.net.k, f: [f.x, f.y, f.z] }); netPublish(); }
 }
 
 // ---------- Nach dem Schlag ----------
 function scoreName(strokes, par) {
-  if (strokes === 1) return 'Ass!';
-  const d = strokes - par; return d <= -3 ? 'Albatros' : d === -2 ? 'Eagle' : d === -1 ? 'Birdie' : d === 0 ? 'Par' : d === 1 ? 'Bogey' : d === 2 ? 'Doppelbogey' : '+' + d;
+  if (strokes === 1) return Lg('Ass!');
+  const d = strokes - par; return d <= -3 ? Lg('Albatros') : d === -2 ? Lg('Eagle') : d === -1 ? Lg('Birdie') : d === 0 ? Lg('Par') : d === 1 ? Lg('Bogey') : d === 2 ? Lg('Doppelbogey') : '+' + d;
 }
 function resolveShot() {
   const p = cur(), b = p.ball, W = G.world, maxS = G.mode === 'mini' ? 6 : W.par + 5;
   if (G.mode === 'range') {
     const f = G.shotFrom, dx = Math.sin(f.aim), dz = -Math.cos(f.aim), land = b.land || b, car = (land.x - f.x) * dx + (land.z - f.z) * dz, tot = (b.x - f.x) * dx + (b.z - f.z) * dz, side = (b.x - f.x) * -dz + (b.z - f.z) * dx;
     const sh = $('shot'); sh.innerHTML = '';
-    for (const it of [[fmt(car) + ' m', 'Flug'], [fmt(tot) + ' m', 'Gesamt'], [fmt(Math.abs(side), 1) + ' m ' + (Math.abs(side) < 0.5 ? '' : side > 0 ? 'rechts' : 'links'), 'Abweichung'], [fmt(b.apex - f.y, 1) + ' m', 'Höhe']]) { const d = document.createElement('div'), v = document.createElement('b'), l = document.createElement('span'); v.textContent = it[0]; l.textContent = it[1]; d.append(v, l); sh.append(d); }
+    for (const it of [[fmt(car) + ' m', Lg('Flug')], [fmt(tot) + ' m', Lg('Gesamt')], [Math.abs(side) < 0.5 ? fmt(Math.abs(side), 1) + ' m' : Lg(side > 0 ? '{0} m rechts' : '{0} m links', fmt(Math.abs(side), 1)), Lg('Abweichung')], [fmt(b.apex - f.y, 1) + ' m', Lg('Höhe')]]) { const d = document.createElement('div'), v = document.createElement('b'), l = document.createElement('span'); v.textContent = it[0]; l.textContent = it[1]; d.append(v, l); sh.append(d); }
     sh.hidden = false; const nb = p.ball = newBall(); nb.x = 0; nb.z = 0; nb.y = W.heightAt(0, 0) + BALL_R; p.strokes = 0; beginTurn(false); return;
   }
   if (b.mode === 'sunk') {
-    p.holed = true; const nm = scoreName(p.strokes, W.par); toast(nm, p.name + ': ' + p.strokes + (p.strokes === 1 ? ' Schlag' : ' Schläge'), 3); if (p.strokes <= W.par) Snd.fx('good');
+    p.holed = true; const nm = scoreName(p.strokes, W.par); toast(nm, Lg(p.strokes === 1 ? '{0}: {1} Schlag' : '{0}: {1} Schläge', p.name, p.strokes), 3); if (p.strokes <= W.par) Snd.fx('good');
   } else if (b.mode === 'water') {
     p.strokes++; let x = b.safe.x, z = b.safe.z; const dx = p.prev.x - x, dz = p.prev.z - z, dl = Math.hypot(dx, dz) || 1;
     x += dx / dl * 2; z += dz / dl * 2; const s = W.surfAt(x, z); if (s === S.WATER || s === S.OUT) { x = p.prev.x; z = p.prev.z; }
-    b.x = x; b.z = z; b.y = W.heightAt(x, z) + BALL_R; b.mode = 'rest'; toast('Im Wasser', 'Ein Strafschlag, der Ball wird am Ufer fallen gelassen', 3);
+    b.x = x; b.z = z; b.y = W.heightAt(x, z) + BALL_R; b.mode = 'rest'; toast(Lg('Im Wasser'), Lg('Ein Strafschlag, der Ball wird am Ufer fallen gelassen'), 3);
   } else if (b.mode === 'out') {
-    p.strokes++; b.x = p.prev.x; b.y = p.prev.y; b.z = p.prev.z; b.mode = 'rest'; toast(G.mode === 'mini' ? 'Von der Bahn' : 'Im Aus', 'Ein Strafschlag, weiter von der alten Stelle', 3);
+    p.strokes++; b.x = p.prev.x; b.y = p.prev.y; b.z = p.prev.z; b.mode = 'rest'; toast(G.mode === 'mini' ? Lg('Von der Bahn') : Lg('Im Aus'), Lg('Ein Strafschlag, weiter von der alten Stelle'), 3);
   }
-  if (!p.holed && p.strokes >= maxS) { p.holed = true; p.strokes = G.mode === 'mini' ? 7 : maxS; toast('Bahn beendet', p.name + ' notiert ' + p.strokes, 3); }
+  if (!p.holed && p.strokes >= maxS) { p.holed = true; p.strokes = G.mode === 'mini' ? 7 : maxS; toast(Lg('Bahn beendet'), Lg('{0} notiert {1}', p.name, p.strokes), 3); }
   if (p.holed) p.scores[G.hi] = p.strokes;
   if (G.net) { G.net.busy = false; netPublish(); netSave(); netNext(false); return; }
   // Nächster Spieler
@@ -2964,19 +3257,23 @@ function netNext(snap) {
   if (t < 0) { G.phase = 'done'; G.tPhase = 0; R.clearAim(); hudPlayers(); hint(); return; }
   G.active = t;
   if (t === n.me) { beginTurn(snap); return; }
-  const p = G.players[t], b = p.ball, W = G.world; G.phase = 'wait'; G.tPhase = 0; G.meter.u = 0; G.meter.p = 0; G.view = 'aim'; G.tilt = 0; $('b-view').textContent = 'Übersicht'; R.clearAim(); R.trailReset();
+  const p = G.players[t], b = p.ball, W = G.world; G.phase = 'wait'; G.tPhase = 0; G.meter.u = 0; G.meter.p = 0; G.view = 'aim'; G.tilt = 0; $('b-view').textContent = Lg('Übersicht'); R.clearAim(); R.trailReset();
   G.club = clubById(G.mode === 'mini' || W.surfAt(b.x, b.z) === S.GREEN ? 'PT' : 'I7'); G.range = 1; G.rangeI = 0; G.pinU = 0; G.puttMax = 10;
   G.aim = W.hole && Math.hypot(W.hole.x - b.x, W.hole.z - b.z) > 0.3 ? Math.atan2(W.hole.x - b.x, -(W.hole.z - b.z)) : 0;
   R.cam.kp = 3; R.cam.kt = 5; camAim(); if (snap) R.camSnap(); hudPlayers(); hudInfo(); gaugeDraw(); hint();
   $('club-name').textContent = p.name; $('b-range').style.display = 'none';
-  toast(p.name + ' ist dran', 'Du schaust zu', 1.8);
+  toast(Lg('{0} ist dran', p.name), Lg('Du schaust zu'), 1.8);
 }
 // Schlag eines Mitspielers nachfliegen lassen. Am Ende zählt der Stand, den er selbst meldet.
 function netReplay(i, ls) {
   const p = G.players[i], b = p.ball, n = G.net; if (![ls.a, ls.v, ls.f[0], ls.f[1], ls.f[2]].every(isFinite)) return;
   b.x = ls.f[0]; b.y = ls.f[1]; b.z = ls.f[2]; p.started = true; n.replay = i; G.shotPutt = ls.t === 'p'; G.aim = ls.a; G.shotFrom = { x: b.x, y: b.y, z: b.z, aim: ls.a };
-  if (ls.t === 'p') { launchPutt(b, ls.a, clamp(ls.v, 0, 40)); Snd.fx('putt', 0.6); } else { launchBall(b, ls.a, clamp(ls.v, 0, 120), clamp(+ls.l || 10, 0, 80), clamp(+ls.s || 0, 0, 14000), clamp(+ls.ti || 0, -1, 1)); Snd.fx(ls.c ? 'driver' : 'iron'); }
-  G.phase = 'watch'; G.tPhase = 0; acc = 0; R.clearAim(); R.trailReset(); hint();
+  G.club = clubById(ls.cl) || clubById(ls.t === 'p' ? 'PT' : ls.c ? 'DR' : 'I7'); G.range = 1; G.pre = { ls, p: clamp(isFinite(ls.p) ? +ls.p : 0.8, 0.05, 1) }; G.phase = 'pre'; G.tPhase = 0; R.clearAim(); R.trailReset(); hint();
+}
+function netLaunch() {
+  const ls = G.pre.ls, b = cur().ball; Club.follow = 0.001; Club.fp0 = G.pre.p;
+  if (ls.t === 'p') { launchPutt(b, ls.a, clamp(ls.v, 0, 40)); Snd.fx('putt', 0.6); } else { launchBall(b, ls.a, clamp(ls.v, 0, 120), clamp(+ls.l || 10, 0, 80), clamp(+ls.s || 0, 0, 14000), clamp(+ls.ti || 0, -1, 1)); Snd.fx(ls.c ? 'driver' : 'iron'); Spray.burst(b.x, b.y - BALL_R, b.z, ls.a, G.world.surfAt(b.x, b.z), 0.5); }
+  G.phase = 'watch'; G.tPhase = 0; acc = 0; hint();
 }
 // Läuft in jedem Bild. true = neue Bahn wird geladen.
 function netTick() {
@@ -2995,13 +3292,13 @@ function lobbyDraw() {
   const ok = Net.state === 'ok'; $('on-enter').hidden = !!Net.code; $('on-room').hidden = !Net.code; $('on-code').textContent = Net.code;
   if (ok) {
     const ps = lobbyPeers(), busy = Net.peers().filter(q => q.p.g && !q.me).length;
-    st.textContent = ps.length < 2 ? (Net.host ? 'Raum ist offen. Gib deinen Mitspielern den Code oder den kopierten Link.' : 'Verbunden. Warte auf die anderen.') : ps.length + ' Spieler bereit. Wer auf Runde starten drückt, legt Platz und Umfang fest.' + (ps.length > 3 ? ' Es spielen die ersten drei.' : '');
-    ps.forEach((q, i) => { const li = document.createElement('li'), dot = document.createElement('i'); dot.style.background = COLORS[i] || '#888'; li.append(dot, String(q.p.n || 'Spieler').slice(0, 14) + (q.me ? ' (du)' : '')); ul.append(li); });
-    if (busy) { const li = document.createElement('li'); li.textContent = busy + ' weitere spielen gerade eine Runde'; ul.append(li); }
-  } else st.textContent = Net.msg || 'Einer öffnet einen Raum und gibt den Code weiter, bis zu zwei andere treten damit bei.';
+    st.textContent = ps.length < 2 ? (Net.host ? Lg('Raum ist offen. Gib deinen Mitspielern den Code oder den kopierten Link.') : Lg('Verbunden. Warte auf die anderen.')) : Lg('{0} Spieler bereit. Wer auf Runde starten drückt, legt Platz und Umfang fest.', ps.length) + (ps.length > 3 ? ' ' + Lg('Es spielen die ersten drei.') : '');
+    ps.forEach((q, i) => { const li = document.createElement('li'), dot = document.createElement('i'); dot.style.background = COLORS[i] || '#888'; li.append(dot, q.me ? Lg('{0} (du)', String(q.p.n || Lg('Spieler ')).slice(0, 14)) : String(q.p.n || Lg('Spieler ')).slice(0, 14)); ul.append(li); });
+    if (busy) { const li = document.createElement('li'); li.textContent = Lg('{0} weitere spielen gerade eine Runde', busy); ul.append(li); }
+  } else st.textContent = Net.msg || Lg('Einer öffnet einen Raum und gibt den Code weiter, bis zu zwei andere treten damit bei.');
   $('b-start').disabled = !ok || lobbyPeers().length < 2;
 }
-function lobbyEnter() { Net.init(); Net.set({ on: 1, n: (cfg.names[0] || '').trim().slice(0, 14) || 'Spieler', t: Net.mine.t || Date.now() }); lobbyDraw(); }
+function lobbyEnter() { Net.init(); Net.set({ on: 1, fg: cfg.fig[0], n: (cfg.names[0] || '').trim().slice(0, 14) || Lg('Spieler '), t: Net.mine.t || Date.now() }); lobbyDraw(); }
 function lobbyLeave() { if (Net.state !== 'idle') Net.set({ on: null }); }
 // Runde, zu der ich gehöre und die ich noch nicht verlassen habe: einsteigen
 function lobbyJoin() {
@@ -3012,7 +3309,7 @@ function lobbyJoin() {
 function netJoin(g) {
   const c = g.cfg, mode = ['course', 'pitch', 'mini'].includes(c.mode) ? c.mode : 'course';
   cfg.mode = mode; if (mode === 'course' && COURSES[c.course] && c.course !== 'pitch' && c.course !== 'range') cfg.course = c.course; if (['18', 'f9', 'b9', '3', '1'].includes(c.holes)) cfg.holes = c.holes; cfg.start = clamp(c.start | 0, 1, 18); if (DIFF[c.diff]) cfg.diff = c.diff;
-  const game = { id: g.id, t0: g.t0 | 0, cfg: { mode: cfg.mode, course: cfg.course, holes: cfg.holes, start: cfg.start, diff: cfg.diff }, seed: g.seed | 0, roster: g.roster.slice(0, 3).map(String), names: (g.names || []).slice(0, 3).map(v => String(v).slice(0, 14)) };
+  const game = { id: g.id, t0: g.t0 | 0, cfg: { mode: cfg.mode, course: cfg.course, holes: cfg.holes, start: cfg.start, diff: cfg.diff }, seed: g.seed | 0, roster: g.roster.slice(0, 3).map(String), names: (g.names || []).slice(0, 3).map(v => String(v).slice(0, 14)), figs: (g.figs || []).slice(0, 3).map(String) };
   let saved = null; try { saved = JSON.parse(localStorage.getItem('golfsol.net') || 'null'); } catch (e) { /* egal */ }
   let hi = 0; for (const q of Net.peers()) if (q.p.g && q.p.g.id === g.id) hi = Math.max(hi, q.p.h | 0);
   const mine = saved && saved.id === g.id ? saved : null; if (mine) hi = Math.max(hi, mine.hi | 0);
@@ -3021,7 +3318,7 @@ function netJoin(g) {
 }
 function lobbyStart() {
   const ps = lobbyPeers().slice(0, 3); if (!ps.some(q => q.me)) return;
-  netJoin({ id: Net.newId(), t0: Date.now(), cfg: { mode: cfg.mode === 'range' ? 'course' : cfg.mode, course: cfg.course, holes: cfg.holes, start: cfg.start, diff: cfg.diff }, seed: (Math.random() * 1e6) | 0, roster: ps.map(q => q.p.c), names: ps.map(q => String(q.p.n || 'Spieler').slice(0, 14)) });
+  netJoin({ id: Net.newId(), t0: Date.now(), cfg: { mode: cfg.mode === 'range' ? 'course' : cfg.mode, course: cfg.course, holes: cfg.holes, start: cfg.start, diff: cfg.diff }, seed: (Math.random() * 1e6) | 0, roster: ps.map(q => q.p.c), names: ps.map(q => String(q.p.n || Lg('Spieler ')).slice(0, 14)), figs: ps.map(q => String(q.p.fg || '')) });
 }
 
 // ---------- Scorekarte ----------
@@ -3031,10 +3328,10 @@ function showCard(final) {
   const tb = document.createElement('table'); tb.className = 'sc';
   const row = (cells, cls) => { const tr = document.createElement('tr'); cells.forEach((c, i) => { const td = document.createElement(cls && i ? 'th' : i ? 'td' : 'th'); if (c && c.nodeType) td.append(c); else if (c && c.html) { td.textContent = c.t; if (c.cls) td.className = c.cls; } else td.textContent = c === undefined || c === null ? '' : c; tr.append(td); }); tb.append(tr); };
   const split = n === 18;
-  const head = [mini ? 'Bahn' : 'Loch'], pars = ['Par']; let pt = 0;
-  G.list.forEach((h, i) => { head.push(h + 1); const pr = parOf(h); pars.push(pr); pt += pr; if (split && i === 8) { head.push({ html: 1, t: 'Hin', cls: 'sum' }); pars.push({ html: 1, t: G.list.slice(0, 9).reduce((a, x) => a + parOf(x), 0), cls: 'sum' }); } });
-  if (split) { head.push({ html: 1, t: 'Zurück', cls: 'sum' }); pars.push({ html: 1, t: G.list.slice(9).reduce((a, x) => a + parOf(x), 0), cls: 'sum' }); }
-  head.push({ html: 1, t: 'Summe', cls: 'sum' }, { html: 1, t: 'zu Par', cls: 'sum' }); pars.push({ html: 1, t: pt, cls: 'sum' }, { html: 1, t: '', cls: 'sum' });
+  const head = [mini ? Lg('Bahn ') : Lg('Loch')], pars = [Lg('Par')]; let pt = 0;
+  G.list.forEach((h, i) => { head.push(h + 1); const pr = parOf(h); pars.push(pr); pt += pr; if (split && i === 8) { head.push({ html: 1, t: Lg('Hin'), cls: 'sum' }); pars.push({ html: 1, t: G.list.slice(0, 9).reduce((a, x) => a + parOf(x), 0), cls: 'sum' }); } });
+  if (split) { head.push({ html: 1, t: Lg('Zurück'), cls: 'sum' }); pars.push({ html: 1, t: G.list.slice(9).reduce((a, x) => a + parOf(x), 0), cls: 'sum' }); }
+  head.push({ html: 1, t: Lg('Summe'), cls: 'sum' }, { html: 1, t: Lg('zu Par'), cls: 'sum' }); pars.push({ html: 1, t: pt, cls: 'sum' }, { html: 1, t: '', cls: 'sum' });
   row(head, true); row(pars);
   G.players.forEach(p => {
     const nm = document.createElement('span'), dot = document.createElement('i'); dot.style.background = p.color; nm.append(dot, p.name);
@@ -3044,14 +3341,14 @@ function showCard(final) {
     cells.push({ html: 1, t: sum || '', cls: 'sum' }, { html: 1, t: sum ? rel(parSoFar(p)) : '', cls: 'sum' }); row(cells);
   });
   body.append(tb);
-  const place = mini ? 'Minigolf' : COURSES[G.courseId].name;
-  $('card-sub').textContent = place + ' · ' + done + ' von ' + n + (mini ? ' Bahnen' : ' Löchern');
+  const place = mini ? Lg('Minigolf') : COURSES[G.courseId].name;
+  $('card-sub').textContent = Lg(mini ? '{0} · {1} von {2} Bahnen' : '{0} · {1} von {2} Löchern', place, done, n);
   if (final) {
     const rank = G.players.slice().sort((x, y) => x.scores.reduce((s, v) => s + v, 0) - y.scores.reduce((s, v) => s + v, 0)), top = rank[0], tot = top.scores.reduce((s, v) => s + v, 0);
     const tie = rank.length > 1 && rank[1].scores.reduce((s, v) => s + v, 0) === tot;
-    $('card-title').textContent = G.players.length === 1 ? `Runde beendet: ${tot} Schläge (${rel(parSoFar(top))})` : tie ? 'Unentschieden an der Spitze' : `${top.name} gewinnt mit ${tot} Schlägen`;
-    $('b-card-next').textContent = G.net ? 'Zurück zum Menü' : 'Neue Runde';
-  } else { $('card-title').textContent = G.phase === 'done' ? (mini ? 'Bahn ' : 'Loch ') + (G.list[G.hi] + 1) + ' gespielt' : 'Scorekarte'; $('b-card-next').textContent = G.phase === 'done' ? (mini ? 'Nächste Bahn' : 'Nächstes Loch') : 'Weiterspielen'; }
+    $('card-title').textContent = G.players.length === 1 ? Lg('Runde beendet: {0} Schläge ({1})', tot, rel(parSoFar(top))) : tie ? Lg('Unentschieden an der Spitze') : Lg('{0} gewinnt mit {1} Schlägen', top.name, tot);
+    $('b-card-next').textContent = G.net ? Lg('Zurück zum Menü') : Lg('Neue Runde');
+  } else { $('card-title').textContent = G.phase === 'done' ? Lg(mini ? 'Bahn {0} gespielt' : 'Loch {0} gespielt', G.list[G.hi] + 1) : Lg('Scorekarte'); $('b-card-next').textContent = G.phase === 'done' ? (mini ? Lg('Nächste Bahn') : Lg('Nächstes Loch')) : Lg('Weiterspielen'); }
   G.cardFinal = !!final; $('card').hidden = false;
 }
 function cardNext() {
@@ -3063,7 +3360,7 @@ function cardNext() {
 function toMenu() {
   if (G && G.net) { Net.left.add(G.net.g.id); Net.set({ g: null, h: null, s: null, d: null, b: null, sc: null, k: null, f: null, ls: null }); }
   G = null; $('hud').hidden = true; $('card').hidden = true; $('pause').hidden = true; $('pin').hidden = true; $('shot').hidden = true; $('menu').hidden = false;
-  R.clearAim(); R.trailReset(); for (const b of R.balls) b.visible = false; startDemo();
+  Golfer.hide(); Club.grp.visible = false; Club.fan.visible = false; R.clearAim(); R.trailReset(); for (const b of R.balls) b.visible = false; startDemo();
 }
 
 // ---------- Übersichtskarte ----------
@@ -3105,15 +3402,25 @@ function frame(ts) {
   clubFrame(dt);
   R.frame(dt * (window.GolfSol.fast || 1), G.wind);
 }
-// Schläger am Ball: folgt beim Handschwung der Bewegung, schwingt nach dem Treffer aus
+// Golfer und Schläger am Ball: folgt beim Handschwung der Bewegung, schwingt nach dem Treffer aus
+const gfOpt = { gy: (x, z) => { const W = G.world; return W.golferY ? W.golferY(x, z) : W.groundY ? W.groundY(x, z) : W.heightAt(x, z); }, eye: null };
+const figOf = i => { const p = G.players[i]; return p && p.fig || 'g1'; };
+const swVis = c => (c.putter ? 1 : c.id === 'CH' ? 0.42 : G.range > 0.9 ? 1 : G.range > 0.4 ? 0.7 : 0.46); // so weit holt der Golfer sichtbar aus
 function clubFrame(dt) {
-  const mine = !G.net || G.active === G.net.me, ph = G.phase; let th = 0, show = mine && G.view !== 'top' && (ph === 'aim' || ph === 'swing' || ph === 'power' || ph === 'acc'), b = cur().ball, aim = G.aim;
+  const ph = G.phase, mine = !G.net || G.active === G.net.me; let th = 0, fol = -1, b = cur().ball, aim = G.aim, pow = 0, show = ph === 'aim' || ph === 'swing' || ph === 'power' || ph === 'acc' || (ph === 'wait' && !cur().away && !cur().other) || ph === 'intro'; const vis = swVis(G.club);
   if (ph === 'swing' && G.sw) { const s = G.sw, d = (s.y - s.y0) / swSpan(); th = -clamp(d, -0.05, U_MAX); }
   else if (ph === 'power') th = -Math.max(0, G.meter.u); else if (ph === 'acc') th = -clamp(G.meter.u, -0.05, G.meter.p);
-  else if (Club.follow > 0 && (ph === 'fly' || ph === 'settle') && G.shotFrom) { Club.follow += dt; const f = Club.follow; show = f < (G.club.putter ? 0.9 : 1.15); th = Club.fp0 * (G.club.putter ? 0.8 : 1.05) * (1 - Math.exp(-f * (G.club.putter ? 6 : 9))); b = G.shotFrom; aim = b.aim; }
-  if (th !== 0 || !show) Club.sm = th; else Club.sm = (Club.sm || 0) * Math.exp(-dt * 12);
-  Club.place(b, aim, G.club, Club.sm, show, dt);
+  else if (ph === 'pre') { show = true; b = G.shotFrom; aim = b.aim; th = -preSwing(G.tPhase) * G.pre.p; }
+  else if (Club.follow > 0 && (ph === 'fly' || ph === 'settle' || ph === 'watch' || ph === 'wsettle') && G.shotFrom) { Club.follow += dt; const f = Club.follow; show = true; b = G.shotFrom; aim = b.aim; pow = clamp(Club.fp0 * vis, 0, 1); if (G.club.putter) { th = Club.fp0 * 0.8 * (1 - Math.exp(-f * 6)) * (1 - 0.55 * sstep(0.7, 1.6, f)); } fol = f; }
+  if (ph === 'swing' || ph === 'power' || ph === 'acc' || ph === 'pre' || fol >= 0) Club.sm = th; else Club.sm = (Club.sm || 0) * Math.exp(-dt * 7);
+  if (Golfer.st.pid !== G.active || !Golfer.st.rig) { Golfer.use(figOf(G.active)); Golfer.st.pid = G.active; }
+  if (!show || G.mode !== 'mini' && ph === 'intro' && G.tPhase < 1) { if (Golfer.st.rig) Golfer.st.rig.grp.visible = false; } else if (Golfer.st.rig) Golfer.st.rig.grp.visible = true;
+  gfOpt.eye = fol >= 0 ? cur().ball : null; Club.place(b, aim, G.club, G.club.putter ? Club.sm : Club.sm * (Club.sm < 0 ? vis : 1), show, dt, fol, pow, gfOpt);
+  if (Golfer.near(R.cam.pos)) { Club.grp.visible = false; Club.fan.visible = false; }
 }
+// Bewegung für Schläge der Mitspieler: ausholen, kurz oben bleiben, durchschwingen. 1 = ganz oben
+const PRE = { up: 0.8, top: 0.08, down: 0.24 }, PRE_T = PRE.up + PRE.top + PRE.down;
+const preSwing = t => (t < PRE.up ? sstep(0, 1, t / PRE.up) : t < PRE.up + PRE.top ? 1 : Math.max(0, 1 - Math.pow((t - PRE.up - PRE.top) / PRE.down, 1.6)));
 function step(dt) {
   G.t += dt; G.tPhase += dt; const m = G.meter;
   if (G.phase === 'intro') { camAim(); if (G.tPhase > 3.4) introEnd(); return; }
@@ -3121,8 +3428,9 @@ function step(dt) {
   if (G.phase === 'wsettle') { if (G.tPhase > 1.1) { G.net.replay = -1; G.phase = 'wait'; G.tPhase = 0; } return; }
   if (G.phase === 'aim') { camAim(); if (R.handles && R.handles.slopes) R.handles.slopes.visible = !!G.club.putter; return; }
   if (G.phase === 'swing') { camAim(); updateAim(); Sw.draw(); return; }
-  if (G.phase === 'power') { m.u += dt / D().t; if (m.u >= U_MAX) { G.phase = 'aim'; m.u = 0; m.p = 0; toast('Schwung abgebrochen', 'Kein Schlag gezählt', 1.6); hint(); } gaugeDraw(); camAim(); return; }
+  if (G.phase === 'power') { m.u += dt / D().t; if (m.u >= U_MAX) { G.phase = 'aim'; m.u = 0; m.p = 0; toast(Lg('Schwung abgebrochen'), Lg('Kein Schlag gezählt'), 1.6); hint(); } gaugeDraw(); camAim(); return; }
   if (G.phase === 'acc') { m.u -= dt * Math.max(m.p, 0.4) / (0.5 + 0.38 * m.p); gaugeDraw(); if (m.u <= U_MIN) strike(U_MIN); return; }
+  if (G.phase === 'pre') { camAim(); if (G.tPhase >= PRE_T) netLaunch(); return; }
   if (G.phase === 'fly' || G.phase === 'watch') {
     const b = cur().ball, W = G.world, h = W.kind === 'mini' ? 1 / 480 : 1 / 240; acc += dt; let n = 0;
     while (acc >= h && n++ < 60) { stepBall(b, W, h, G.wind, G.t); acc -= h; if (b.mode !== 'fly' && b.mode !== 'roll') break; }
@@ -3140,11 +3448,11 @@ function step(dt) {
 // ---------- Bedienung ----------
 function nudgeAim(d) { if (!G || G.phase !== 'aim') return; G.aim += d; updateAim(); }
 function stepClub(d) { if (!G || G.phase !== 'aim' || G.clubs.length < 2) return; const i = G.clubs.indexOf(G.club); setClub(G.clubs[(i + d + G.clubs.length) % G.clubs.length], true); gaugeDraw(); Snd.fx('click'); }
-function toggleView() { if (!G || G.phase !== 'aim') return; G.view = G.view === 'top' ? 'aim' : 'top'; $('b-view').textContent = G.view === 'top' ? 'Ballsicht' : 'Übersicht'; R.cam.kp = 3; camAim(); }
+function toggleView() { if (!G || G.phase !== 'aim') return; G.view = G.view === 'top' ? 'aim' : 'top'; $('b-view').textContent = G.view === 'top' ? Lg('Ballsicht') : Lg('Übersicht'); R.cam.kp = 3; camAim(); }
 function wireGame() {
   const cv = $('view'); let drag = null, sid = null;
   const nearBall = e => { const b = cur().ball, q = R.toScreen(b.x, b.y, b.z); return q.vis && Math.hypot(e.clientX - q.x, e.clientY - q.y) < 64; };
-  cv.addEventListener('pointerdown', e => { if (G && G.phase === 'intro') { swingDown(); return; } cv.setPointerCapture(e.pointerId); if (G && G.phase === 'aim' && drag3() && G.view !== 'top' && nearBall(e)) { Snd.init(); if (Sw.start(e)) { sid = e.pointerId; return; } } if (sid === null) drag = { x: e.clientX, y: e.clientY }; });
+  cv.addEventListener('pointerdown', e => { if (G && G.phase === 'intro') { swingDown(); return; } cv.setPointerCapture(e.pointerId); if (G && G.phase === 'aim' && drag3() && G.view !== 'top' && nearBall(e)) { Snd.init(); if (Sw.start(e, true)) { sid = e.pointerId; return; } } if (sid === null) drag = { x: e.clientX, y: e.clientY }; });
   cv.addEventListener('pointermove', e => { if (e.pointerId === sid) { Sw.move(e); return; } cv.style.cursor = G && G.phase === 'aim' && drag3() && nearBall(e) ? 'grab' : ''; if (!drag || !G || G.phase !== 'aim') return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; G.aim += dx * (G.club.putter ? 0.0011 : 0.0024); G.tilt = clamp((G.tilt || 0) - dy * 0.0012, -0.16, 0.3); updateAim(); });
   const end = e => { drag = null; if (e.pointerId === sid) { sid = null; Sw.end(e); } }; cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', e => { drag = null; if (e.pointerId === sid) { sid = null; Sw.cancel(); } });
   const pad = $('pad'); let pid = null; pad.addEventListener('pointerdown', e => { e.preventDefault(); Snd.init(); if (Sw.start(e)) { pid = e.pointerId; pad.setPointerCapture(pid); } }); pad.addEventListener('pointermove', e => { if (e.pointerId === pid) Sw.move(e); }); pad.addEventListener('pointerup', e => { if (e.pointerId === pid) { pid = null; Sw.end(e); } }); pad.addEventListener('pointercancel', e => { if (e.pointerId === pid) { pid = null; Sw.cancel(); } });
@@ -3187,13 +3495,17 @@ function wireGame() {
 }
 
 // ---------- Menü ----------
+// Vorgabenamen wandern mit der Sprache, eigene Namen bleiben
+function setLang(l, keep) { Page.set(l, keep); cfg.names = cfg.names.map((n, i) => (!n || /^(Spieler|Player|Jugador) [123]$/.test(n) ? Lg('Spieler {0}', i + 1) : n)); if (Page.on) menuSync(); }
 function menuSync() {
+  document.querySelectorAll('.lg').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === LANG)); $('on-copy').textContent = Lg('Link kopieren');
+  document.querySelectorAll('.fig').forEach(b => b.setAttribute('aria-pressed', cfg.fig[+b.dataset.p] === b.dataset.fig));
   document.querySelectorAll('.mode').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === cfg.mode));
   document.querySelectorAll('.course').forEach(b => b.setAttribute('aria-pressed', b.dataset.course === cfg.course));
   document.querySelectorAll('.pn').forEach(b => b.setAttribute('aria-pressed', +b.dataset.n === cfg.n));
-  const on = cfg.n === 0 && cfg.mode !== 'range'; $('online').hidden = !on; $('b-start').textContent = on ? 'Runde starten' : 'Abschlag'; $('b-start').disabled = false; $('p1-label').textContent = on ? 'Dein Name' : 'Weißer Ball';
+  const on = cfg.n === 0 && cfg.mode !== 'range'; $('online').hidden = !on; $('b-start').textContent = on ? Lg('Runde starten') : Lg('Abschlag'); $('b-start').disabled = false; $('p1-label').textContent = on ? Lg('Dein Name') : Lg('Weißer Ball');
   if (on) lobbyEnter(); else lobbyLeave();
-  $('mode-info').textContent = MODE_INFO[cfg.mode] + (cfg.mode === 'course' ? ' ' + COURSES[cfg.course].info : '');
+  $('mode-info').textContent = Lg(MODE_INFO[cfg.mode]) + (cfg.mode === 'course' ? ' ' + Lg(COURSES[cfg.course].info) : '');
   $('opt-course').hidden = cfg.mode !== 'course'; $('opt-holes').hidden = cfg.mode === 'range'; $('opt-players').hidden = cfg.mode === 'range';
   $('f2').hidden = cfg.n < 2; $('f3').hidden = cfg.n < 3;
   const total = cfg.mode === 'pitch' ? 9 : 18, ss = $('sel-start');
@@ -3205,17 +3517,19 @@ function menuSync() {
 }
 function wireMenu() {
   const set = (k, v) => { cfg[k] = v; saveCfg(); menuSync(); };
+  document.querySelectorAll('.lg').forEach(b => { b.onclick = () => setLang(b.dataset.lang, true); });
+  document.querySelectorAll('.figs').forEach(el => { const p = +el.dataset.p; Golfer.LIST.forEach((f, i) => { const b = document.createElement('button'); b.className = 'fig'; b.type = 'button'; b.dataset.p = p; b.dataset.fig = f.id; b.style.backgroundImage = `url(${A3.base}${f.id}_p.webp)`; const de = ['Golfer im gestreiften Polo', 'Golferin in Pink', 'Golfer mit Rautenmuster'][i]; b.setAttribute('aria-label', de); Page.a.push([b, 'aria-label', de]); b.onclick = () => { const o = cfg.fig.indexOf(f.id); if (o >= 0 && o !== p) cfg.fig[o] = cfg.fig[p]; cfg.fig[p] = f.id; saveCfg(); if (cfg.n === 0) Net.set({ fg: cfg.fig[0] }); menuSync(); }; el.append(b); }); });
   document.querySelectorAll('.mode').forEach(b => { b.onclick = () => set('mode', b.dataset.mode); });
   document.querySelectorAll('.course').forEach(b => { b.onclick = () => { set('course', b.dataset.course); startDemo(); }; });
   document.querySelectorAll('.pn').forEach(b => { b.onclick = () => set('n', +b.dataset.n); });
   $('on-new').onclick = () => Net.create(); const jn = () => Net.join($('on-in').value); $('on-join').onclick = jn; $('on-in').onkeydown = e => { if (e.key === 'Enter') jn(); }; $('on-leave').onclick = () => Net.leave();
-  $('on-copy').onclick = () => { const t = /^(127|localhost)/.test(location.hostname) ? Net.code : Leitung.link(Net.code).replace('?join=', '?raum='); try { navigator.clipboard.writeText(t).then(() => { $('on-copy').textContent = 'Kopiert'; setTimeout(() => { $('on-copy').textContent = 'Link kopieren'; }, 1500); }, () => {}); } catch (e) { /* ohne Zwischenablage */ } };
+  $('on-copy').onclick = () => { const t = /^(127|localhost)/.test(location.hostname) ? Net.code : Leitung.link(Net.code).replace('?join=', '?raum='); try { navigator.clipboard.writeText(t).then(() => { $('on-copy').textContent = Lg('Kopiert'); setTimeout(() => { $('on-copy').textContent = Lg('Link kopieren'); }, 1500); }, () => {}); } catch (e) { /* ohne Zwischenablage */ } };
   Net.onChange(() => { if (!G) { lobbyDraw(); lobbyJoin(); } }); setInterval(() => { if (!G && cfg.n === 0) lobbyDraw(); }, 1500);
   $('sel-holes').onchange = e => set('holes', e.target.value); $('sel-start').onchange = e => set('start', +e.target.value);
   $('sel-diff').onchange = e => set('diff', e.target.value); $('sel-q').onchange = e => { set('q', e.target.value); R.setQuality(cfg.q); startDemo(); };
   $('chk-music').onchange = e => { set('music', e.target.checked); Snd.init(); Snd.setMusic(cfg.music); };
   $('chk-nature').onchange = e => { set('nature', e.target.checked); Snd.init(); Snd.setNature(cfg.nature); };
-  ['p1', 'p2', 'p3'].forEach((id, i) => { $(id).oninput = e => { cfg.names[i] = e.target.value; saveCfg(); if (i === 0 && cfg.n === 0) Net.set({ n: e.target.value.trim().slice(0, 14) || 'Spieler' }); }; });
+  ['p1', 'p2', 'p3'].forEach((id, i) => { $(id).oninput = e => { cfg.names[i] = e.target.value; saveCfg(); if (i === 0 && cfg.n === 0) Net.set({ n: e.target.value.trim().slice(0, 14) || Lg('Spieler ') }); }; });
   $('b-start').onclick = () => { if (cfg.n === 0 && cfg.mode !== 'range') lobbyStart(); else startRound(); };
 }
 // Ruhige Kamerafahrt um ein Grün als Hintergrund des Menüs
@@ -3232,11 +3546,11 @@ async function startDemo() {
 // ---------- Start ----------
 async function boot(data) {
   const qs = new URLSearchParams(location.search); if (qs.get('raum') || qs.get('join') || qs.has('online')) { cfg.n = 0; if (cfg.mode === 'range') cfg.mode = 'course'; }
-  calibrateClubs();
+  calibrateClubs(); setLang(LANG);
   R.init($('view'), cfg.q); $('load-txt').textContent = 'Golf Sol 3D'; $('loading').hidden = false;
-  try { await A3.start(p => { $('load-sub').textContent = 'Landschaft wird geladen, ' + Math.round(p * 100) + ' %'; }); } catch (e) { $('load-sub').textContent = 'Die Spieldateien konnten nicht geladen werden. (' + e.message + ')'; return; }
-  await A3.plants(Veg.names((COURSES[cfg.course] || COURSES.bandama).theme)); $('loading').hidden = true; $('load-sub').textContent = 'Gelände wird aufgebaut'; if (cfg.n === 0) $('opt-players').scrollIntoView({ block: 'center' });
-  wireMenu(); wireGame(); menuSync(); gaugeStatic();
+  try { await A3.start(p => { $('load-sub').textContent = Lg('Landschaft wird geladen, {0} %', Math.round(p * 100)); }); } catch (e) { $('load-sub').textContent = Lg('Die Spieldateien konnten nicht geladen werden. ({0})', e.message); return; }
+  await A3.plants(Veg.names((COURSES[cfg.course] || COURSES.bandama).theme)); $('loading').hidden = true; $('load-sub').textContent = Lg('Gelände wird aufgebaut'); if (cfg.n === 0) $('opt-players').scrollIntoView({ block: 'center' });
+  wireMenu(); wireGame(); Page.on = true; setLang(LANG); if (!Array.isArray(cfg.fig) || cfg.fig.length !== 3) cfg.fig = ['g1', 'g2', 'g3']; menuSync(); gaugeStatic();
   if (data && data.cfg) Object.assign(cfg, data.cfg);
   if (data && data.round && cfg.n !== 0) { cfg.mode = data.round.mode; if (data.round.mode === 'course') cfg.course = data.round.courseId; cfg.n = data.round.players.length; startRound(data.round); }
   else startDemo();
@@ -3246,6 +3560,6 @@ const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => ({ cfg, round: G && G.mode !== 'range' && !G.net ? { mode: G.mode, courseId: G.courseId, list: G.list, hi: G.hi, seed: G.seed, players: G.players.map(p => ({ name: p.name, scores: p.scores })) } : null }));
 if (hot && hot.ready) hot.ready(boot); else boot((hot && hot.data) || {});
 // Für Tests von außen erreichbar
-window.GolfSol = { get ready() { return !!(demo || G); }, get G() { return G; }, R, cfg, Net, startRound, toMenu, showCard, swingDown, swingUp, fps, Sw, Club, shot(p, u) { G.phase = 'acc'; G.meter.p = p; strike(u || 0); } };
+window.GolfSol = { get ready() { return !!(demo || G); }, get G() { return G; }, R, cfg, Net, startRound, toMenu, showCard, swingDown, swingUp, fps, Sw, Club, Golfer, LgMiss, get LANG() { return LANG; }, setLang, shot(p, u) { G.phase = 'acc'; G.meter.p = p; strike(u || 0); } };
 
 })();

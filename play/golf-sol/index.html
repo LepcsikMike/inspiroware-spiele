@@ -58,6 +58,15 @@ details .row{margin-top:8px}
 .field{display:flex;flex-direction:column;gap:3px;flex:1 1 120px;font-size:.82rem;color:var(--dim)}
 .field select,.field input{background:rgba(245,241,228,.08);border:1px solid var(--line);border-radius:10px;padding:.5em .6em;color:var(--chalk);width:100%}
 .field select option{color:#111}
+.langs{display:flex;gap:6px}
+.lg{padding:.3em .7em;font-size:.85rem;border-radius:999px}
+.lg[aria-pressed="true"]{background:var(--chalk);border-color:var(--chalk);color:var(--pine)}
+.who{display:flex;flex-direction:column;gap:6px;flex:1 1 140px}
+.who .field{flex:none}
+.figs{display:flex;gap:6px}
+.fig{width:44px;height:52px;padding:0;border-radius:10px;background-color:#8fb6cf;background-size:cover;background-position:50% 0;border:2px solid transparent;opacity:.72}
+.fig:hover{opacity:1;background-color:#a9cbe0}
+.fig[aria-pressed="true"]{border-color:var(--sun);opacity:1}
 .check{display:flex;align-items:center;gap:.45em;padding:.3em 0}
 .check input{width:1.1em;height:1.1em;accent-color:var(--sun)}
 .cta{background:var(--sun);border-color:var(--sun);color:var(--pine);font-family:var(--disp);font-size:1.45rem;font-weight:700;padding:.5em 1em;border-radius:999px;align-self:flex-start;min-width:200px}
@@ -67,6 +76,7 @@ details .row{margin-top:8px}
 </style>
 <section id="menu" aria-label="Hauptmenü">
   <div class="m-panel">
+    <div class="langs" role="group" aria-label="Sprache"><button class="lg" data-lang="de" lang="de">Deutsch</button><button class="lg" data-lang="en" lang="en">English</button><button class="lg" data-lang="es" lang="es">Español</button></div>
     <h1 class="mark">Golf <em>Sol</em> <span>3D</span></h1>
     <p class="lede">Ruhiges Golf ohne Hektik: eine Runde auf Bandama oder Lahinch, Bälle schlagen auf der Range, kurzes Spiel oder Minigolf.</p>
     <div class="grp">
@@ -100,9 +110,9 @@ details .row{margin-top:8px}
       </div>
       <p class="hint" id="pn-info">1 bis 3 spielen am selben Gerät abwechselnd. Online spielt jeder an seinem eigenen Gerät, bis zu drei gegeneinander.</p>
       <div class="row">
-        <label class="field"><span id="p1-label">Weißer Ball</span><input id="p1" maxlength="14" autocomplete="off"></label>
-        <label class="field" id="f2">Gelber Ball<input id="p2" maxlength="14" autocomplete="off"></label>
-        <label class="field" id="f3">Oranger Ball<input id="p3" maxlength="14" autocomplete="off"></label>
+        <div class="who"><label class="field"><span id="p1-label">Weißer Ball</span><input id="p1" maxlength="14" autocomplete="off"></label><div class="figs" data-p="0" role="group" aria-label="Golfer"></div></div>
+        <div class="who" id="f2"><label class="field">Gelber Ball<input id="p2" maxlength="14" autocomplete="off"></label><div class="figs" data-p="1" role="group" aria-label="Golfer"></div></div>
+        <div class="who" id="f3"><label class="field">Oranger Ball<input id="p3" maxlength="14" autocomplete="off"></label><div class="figs" data-p="2" role="group" aria-label="Golfer"></div></div>
       </div>
       <div id="online" hidden>
         <div id="on-enter" class="row"><button id="on-new">Raum öffnen</button><span class="or">oder</span><input id="on-in" maxlength="7" placeholder="Code" aria-label="Raumcode" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="on-join">Beitreten</button></div>
@@ -123,7 +133,7 @@ details .row{margin-top:8px}
         <label class="check"><input type="checkbox" id="chk-nature">Vögel, Wind und Meer</label>
       </div>
     </details>
-    <p class="fine">Bandama und Lahinch: Lage und Form der Bahnen, Grüns, Bunker, Wege, Häuser und Küste aus OpenStreetMap (© OpenStreetMap-Mitwirkende, ODbL), Gelände aus offenen Höhendaten (Terrain Tiles, 30 m Raster). Himmel, Böden, Pflanzen und Gegenstände: Fotos und Scans von Poly Haven und ambientCG (CC0). Bewuchs, Farben und Kleinrelief sind ergänzt. Golf Sol 3D ist ein eigenständiges Spiel ohne Verbindung zu den Clubs.</p>
+    <p class="fine">Bandama und Lahinch: Lage und Form der Bahnen, Grüns, Bunker, Wege, Häuser und Küste aus OpenStreetMap (© OpenStreetMap-Mitwirkende, ODbL), Gelände aus offenen Höhendaten (Terrain Tiles, 30 m Raster). Himmel, Böden, Pflanzen und Gegenstände: Fotos und Scans von Poly Haven und ambientCG (CC0). Golfer: Microsoft Rocketbox (MIT), Schwung aus der CMU Motion Capture Database. Bewuchs, Farben und Kleinrelief sind ergänzt. Golf Sol 3D ist ein eigenständiges Spiel ohne Verbindung zu den Clubs.</p>
     <div class="go">
       <button class="cta" id="b-start">Abschlag</button>
     </div>
@@ -142,6 +152,8 @@ details .row{margin-top:8px}
 #players li.on{background:rgba(246,196,69,.18);color:var(--chalk)}
 #players i{width:11px;height:11px;border-radius:50%;border:1px solid rgba(0,0,0,.35)}
 #players .tot{min-width:2.2em;text-align:right;font-weight:600}
+#players span{white-space:nowrap}
+@media (max-width:480px){#h-title{font-size:1.02rem}#players li{font-size:.86rem;gap:6px;padding:3px 5px}#hud-hole{padding:8px 10px}}
 #hud-right{grid-area:right;justify-self:end;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
 #wind{display:flex;align-items:center;gap:8px;padding:6px 12px 6px 8px}
 #wind svg{width:38px;height:38px}
@@ -314,6 +326,6 @@ table.sc i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-
 
 <script src="lib/three.min.js"></script>
 <script src="lib/peerjs.min.js"></script>
-<script src="game.js?v=3"></script>
+<script src="game.js?v=4"></script>
 </body>
 </html>

@@ -4,6 +4,8 @@ Game (c) 2026 Inspiroware OÜ. Independent game, not affiliated with any golf cl
 Map data of Bandama and Lahinch (holes, greens, bunkers, paths, buildings, coast): (c) OpenStreetMap contributors, Open Database License 1.0, https://www.openstreetmap.org/copyright. The derived course data inside game.js is also available under the ODbL 1.0, https://opendatacommons.org/licenses/odbl/1-0/
 Elevation: Terrain Tiles by Mapzen/Tilezen (AWS Open Data), containing SRTM data courtesy of the U.S. Geological Survey and EU-DEM data produced using Copernicus data and information funded by the European Union
 Skies, ground and wall textures, trees, bushes, flowers, rocks and garden objects: Poly Haven (https://polyhaven.com) and ambientCG (https://ambientcg.com), public domain (CC0 1.0), partly simplified and re-rendered
+Golfers: Microsoft Rocketbox Avatar Library, MIT License, Copyright (c) 2020 Microsoft (https://github.com/microsoft/Microsoft-Rocketbox), clothing recoloured, caps and gloves added
+Golf swing: derived from recordings of the CMU Graphics Lab Motion Capture Database. The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
 three.js: MIT License, Copyright 2010 to 2023 three.js authors
 PeerJS: MIT License, Copyright (c) 2015 Michelle Bu and Eric Zhang
 Fonts: Besley, Copyright 2020 The Besley Project Authors, and Figtree, Copyright 2022 The Figtree Project Authors, SIL Open Font License 1.1, full text in lib/OFL-Besley.txt and lib/OFL-Figtree.txt
