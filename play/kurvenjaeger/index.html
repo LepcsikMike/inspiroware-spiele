@@ -4063,7 +4063,7 @@ const G = {
 const QUAL = {
   niedrig: { px: 1, shadow: 0, sky: 1024, phys: false, lambert: true, far: 2600, dichte: 0.55, post: false, glatt: 0, spiegel: 0, raum: 0 },
   mittel: { px: 1.5, shadow: 1024, sky: 1024, phys: true, lambert: false, far: 4200, dichte: 0.8, post: true, glatt: 0, spiegel: 128, raum: 8 },
-  hoch: { px: 2, shadow: 2048, sky: 2048, phys: true, lambert: false, far: 5200, dichte: 1, post: true, glatt: 4, spiegel: 256, raum: 14 },
+  hoch: { px: 1.75, shadow: 2048, sky: 2048, phys: true, lambert: false, far: 5200, dichte: 1, post: true, glatt: 4, spiegel: 256, raum: 14 },
 };
 
 /* Zufall mit festem Startwert, damit jede Stadt immer gleich aussieht */
@@ -5049,15 +5049,15 @@ const GEHWEG = { 1: ['m_gehweg1', 1.83, 1.5], 2: ['m_gehweg2', 1.8, 1.3], 3: ['m
 
 /* ---------- Viele Kopien, nach Gegend gebündelt ---------- */
 
-/* Kopien eines Gitters werden in Felder von 150 Metern sortiert. Felder weit weg oder weit hinter der Kamera
-   werden nicht gezeichnet: so bleibt die Zahl der Dreiecke im Bild klein, auch wenn die Stadt voll steht */
+/* Kopien eines Gitters werden in Felder von 60 Metern sortiert. Gezeichnet wird nur, was im Blickfeld liegt. Schatten werfen
+   nur nahe Felder, ferne Felder dürfen ein einfacheres Gitter benutzen (o.fern): das spart Millionen Dreiecke je Bild */
 const Buendel = {
   liste: [], _v: null,
   leer() { this.liste.length = 0; },
   /* eintraege: { m: Matrix, x, z, farbe }. o: weit Sichtweite, schatten, empfang, tiefe Material für den Schatten */
   setze(scene, geo, mat, eintraege, o) {
     o = o || {};
-    const zellen = {}, gr = 150;
+    const zellen = {}, gr = o.gross || 60;
     for (const e of eintraege) { const k = Math.floor(e.x / gr) + ',' + Math.floor(e.z / gr); (zellen[k] = zellen[k] || []).push(e); }
     for (const k in zellen) {
       const l = zellen[k], im = new THREE.InstancedMesh(geo, mat, l.length); let cx = 0, cz = 0;
@@ -5065,7 +5065,8 @@ const Buendel = {
       im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true;
       im.frustumCulled = false; im.castShadow = o.schatten !== false; im.receiveShadow = o.empfang !== false;
       if (o.tiefe) im.customDepthMaterial = o.tiefe;
-      scene.add(im); this.liste.push({ im, x: cx / l.length, z: cz / l.length, weit: o.weit || 260 });
+      cx /= l.length; cz /= l.length; let r = 0; for (const e of l) r = Math.max(r, Math.hypot(e.x - cx, e.z - cz));
+      scene.add(im); this.liste.push({ im, x: cx, z: cz, r: r + (o.hoch || 8), weit: o.weit || 260, schatten: im.castShadow, nah: geo, fern: o.fern || null, ab: o.fernAb || 38 });
     }
   },
   /* aus [x, y, z, Drehung, Maßstab] die Einträge für setze bauen */
@@ -5074,10 +5075,37 @@ const Buendel = {
     return liste.map(p => { d.position.set(p[0], p[1], p[2]); d.rotation.set(0, p[3] || 0, 0); d.scale.setScalar(p[4] || 1); d.updateMatrix(); return { m: d.matrix.clone(), x: p[0], z: p[2] }; });
   },
   update(cam) {
-    const p = cam.position, f = cam.getWorldDirection(this._v || (this._v = new THREE.Vector3()));
-    for (const e of this.liste) { const dx = e.x - p.x, dz = e.z - p.z, d = Math.hypot(dx, dz); e.im.visible = d < e.weit && (d < 130 || dx * f.x + dz * f.z > -110); }
+    const p = cam.position, F = this._f || (this._f = new THREE.Frustum()), M = this._m || (this._m = new THREE.Matrix4()), K = this._k || (this._k = new THREE.Sphere());
+    cam.updateMatrixWorld(); F.setFromProjectionMatrix(M.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
+    for (const e of this.liste) {
+      const d = Math.hypot(e.x - p.x, e.z - p.z) - e.r; K.center.set(e.x, 4, e.z); K.radius = e.r + 4; e.d = d;
+      e.im.visible = d < e.weit && (d < 32 || F.intersectsSphere(K)); e.im.castShadow = e.schatten && d < 62;
+      if (e.fern) e.im.geometry = d > e.ab ? e.fern : e.nah;
+    }
+  },
+  /* fürs Spiegelbild auf dem Lack reicht die nahe Umgebung, dafür in alle Richtungen */
+  spiegelbild(an) {
+    for (const e of this.liste) if (an) { e.v = e.im.visible; e.im.visible = e.d < 45; if (e.fern) e.im.geometry = e.fern; } else { e.im.visible = e.v; if (e.fern) e.im.geometry = e.d > e.ab ? e.fern : e.nah; }
   },
 };
+
+/* einfachere Fassung eines Gitters für die Entfernung: Punkte im selben kleinen Würfel fallen zusammen */
+function vereinfache(g, zelle) {
+  const p = g.attributes.position, ru = g.attributes.uv, n = p.count, uf = ru && ru.normalized ? 1 / ({ Uint8Array: 255, Int8Array: 127, Uint16Array: 65535, Int16Array: 32767 }[(ru.array || ru.data.array).constructor.name] || 1) : 1, uv = ru && { getX: i => ru.getX(i) * uf, getY: i => ru.getY(i) * uf }, nr = new Map(), auf = new Uint32Array(n), idx = [], I = g.index, ortNr = new Map(), ort = new Uint32Array(n);
+  for (let i = 0; i < n; i++) {
+    /* alle Punkte eines Würfels bekommen denselben Ort, auch über Nähte der Textur hinweg: so entstehen keine Lücken */
+    const kp = Math.round(p.getX(i) / zelle) + ',' + Math.round(p.getY(i) / zelle) + ',' + Math.round(p.getZ(i) / zelle); let o = ortNr.get(kp); if (o === undefined) { o = i; ortNr.set(kp, i); } ort[i] = o;
+    const k = kp + (uv ? ',' + Math.round(uv.getX(i) * 7) + ',' + Math.round(uv.getY(i) * 7) : '');
+    let r = nr.get(k); if (r === undefined) { r = i; nr.set(k, i); } auf[i] = r;
+  }
+  const m = I ? I.count : n;
+  for (let t = 0; t < m; t += 3) { const a = auf[I ? I.getX(t) : t], b = auf[I ? I.getX(t + 1) : t + 1], c = auf[I ? I.getX(t + 2) : t + 2]; if (ort[a] !== ort[b] && ort[b] !== ort[c] && ort[a] !== ort[c]) idx.push(a, b, c); }
+  /* nur die benutzten Punkte behalten */
+  const neu = new Map(), P = [], N = [], U = [], C2 = [], no = g.attributes.normal, co = g.attributes.color;
+  const ix = idx.map(i => { let q = neu.get(i); if (q === undefined) { q = neu.size; neu.set(i, q); P.push(p.getX(ort[i]), p.getY(ort[i]), p.getZ(ort[i])); if (no) N.push(no.getX(i), no.getY(i), no.getZ(i)); if (uv) U.push(uv.getX(i), uv.getY(i)); if (co) C2.push(co.getX(i), co.getY(i), co.getZ(i)); } return q; });
+  const h = new THREE.BufferGeometry(); h.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); if (no) h.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); if (uv) h.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); if (co) h.setAttribute('color', new THREE.Float32BufferAttribute(C2, 3));
+  h.setIndex(ix); return h;
+}
 
 /* ---------- Gescannte Straßenmöbel ---------- */
 
@@ -5196,8 +5224,8 @@ const Baeume = {
     im.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: 0.3 });
     im.customDepthMaterial.onBeforeCompile = wind; im.customDepthMaterial.customProgramCacheKey = () => 'windT' + art;
     scene.add(im);
-    if (f.stamm) for (const t of f.stamm) Buendel.setze(scene, t.geo, t.mat, nahe, { weit: 280 });
-    Buendel.setze(scene, f.fern, matRau({ color: C(a.rinde), roughness: 0.95, envMapIntensity: 0.2 }), ferne, { weit: 700 });
+    if (f.stamm) for (const t of f.stamm) Buendel.setze(scene, t.geo, t.mat, nahe, { weit: 220 });
+    Buendel.setze(scene, f.fern, matRau({ color: C(a.rinde), roughness: 0.95, envMapIntensity: 0.2 }), ferne, { weit: 700, gross: 150 });
     return true;
   },
 };
@@ -6026,14 +6054,15 @@ const Flotte = {
     };
   },
   /* Parkendes Auto als zwei Gitter: Lack (wird je Auto eingefärbt) und der Rest mit Rädern */
-  parker(k) {
-    const lod = G.q.lambert ? 3 : G.q.glatt > 0 ? 1 : 2, Gk = this.geo[k][lod] || this.geo[k][2], S = this.spec[k], rest = new GeoBuilder(); rest.uvFest = true;
+  parker(k, fern) {
+    const lod = G.q.lambert ? 3 : fern ? 2 : G.q.glatt > 0 ? 1 : 2, Gk = this.geo[k][lod] || this.geo[k][2], S = this.spec[k], rest = new GeoBuilder(); rest.uvFest = true;
     const kopie = g => { const c = new THREE.BufferGeometry(); for (const a in g.attributes) c.setAttribute(a, g.attributes[a]); c.setIndex(g.index); return c; };
     if (Gk.glass) rest.addGeo(kopie(Gk.glass), null, C(0x0b1118));
     for (const m of ['trim', 'metal', 'lamp']) if (Gk[m]) rest.addGeo(kopie(Gk[m]), null, null);
     const Gw = this.geo['w' + S.w][1], mt = new THREE.Matrix4(), q = new THREE.Quaternion(), sk = S.r / 0.345;
     for (const [s, z] of [[1, S.zf], [-1, S.zf], [1, S.zr], [-1, S.zr]]) {
       mt.compose(new THREE.Vector3(s * (S.hw - 0.125), S.r, z), q.setFromEuler(new THREE.Euler(0, s < 0 ? Math.PI : 0, 0)), new THREE.Vector3(1, sk, sk));
+      if (fern) { const rd = new THREE.CylinderGeometry(0.335, 0.335, 0.2, 12); rd.rotateZ(Math.PI / 2); rest.addGeo(rd, mt, C(0x17181a)); const fl = new THREE.CylinderGeometry(0.22, 0.22, 0.215, 10); fl.rotateZ(Math.PI / 2); rest.addGeo(fl, mt, C(0x8d9196)); continue; }
       rest.addGeo(kopie(Gw.trim), mt, null); rest.addGeo(kopie(Gw.metal), mt, null);
     }
     return { lack: Gk.paint, rest: rest.build() };
@@ -6879,10 +6908,10 @@ function baueStadt(scene, tr, city, atName) {
     const dm = new THREE.Object3D();
     typen.forEach((id, t) => {
       const liste = parker.filter(p => (fertig ? ((p[4] * 977) | 0) % 4 : p[3]) === t); if (!liste.length) return;
-      const geo = fertig ? Flotte.parker(id) : parkAutoGeo(id);
+      const geo = fertig ? Flotte.parker(id) : parkAutoGeo(id), fern = fertig && !G.q.lambert ? Flotte.parker(id, true) : {};
       const ein = liste.map(p => { dm.position.set(p[0], 0.03, p[1]); dm.rotation.set(0, p[2], 0); dm.updateMatrix(); return { m: dm.matrix.clone(), x: p[0], z: p[1], farbe: C(farben[(p[4] * farben.length) | 0]) }; });
-      Buendel.setze(scene, geo.lack, lackMat, ein, { weit: 300 });
-      Buendel.setze(scene, geo.rest, restMat, ein.map(e => ({ m: e.m, x: e.x, z: e.z })), { weit: 300 });
+      Buendel.setze(scene, geo.lack, lackMat, ein, { weit: 300, fern: fern.lack });
+      Buendel.setze(scene, geo.rest, restMat, ein.map(e => ({ m: e.m, x: e.x, z: e.z })), { weit: 300, fern: fern.rest });
     });
   }
   const glowMat = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false });
@@ -7411,7 +7440,7 @@ const Palmen = {
     teil.forEach((l, i) => {
       if (!l.length) return; const a = PALMEN_ART[i], ein = Buendel.ausListe(l);
       const holz = matRau({ map: rinde, normalMap: rindeN, normalScale: new THREE.Vector2(1.6, 1.6), color: C(i ? 0xc9bfae : 0xa88c6c), roughness: 0.95, envMapIntensity: 0.55 });
-      Buendel.setze(scene, this._krone(a, 71 + i), mat, ein, { weit: 900, tiefe, empfang: false }); Buendel.setze(scene, this._stamm(a), holz, ein, { weit: 900 });
+      Buendel.setze(scene, this._krone(a, 71 + i), mat, ein, { weit: 900, tiefe, empfang: false, hoch: 14 }); Buendel.setze(scene, this._stamm(a), holz, ein, { weit: 900, hoch: 14 });
     });
   },
 };
@@ -7589,7 +7618,7 @@ const Leute = {
     for (let f = 0; f < n; f++) {
       const teil = liste.filter((p, k) => form(k) === f); if (!teil.length) continue;
       const ein = Buendel.ausListe(teil);
-      for (const t of this.formen[f]) Buendel.setze(scene, t.g, new THREE.MeshStandardMaterial({ map: t.map, roughness: 0.85, metalness: 0, envMapIntensity: 0.4, alphaTest: t.durch ? 0.5 : 0 }), ein, { weit: 240, schatten: !t.durch });
+      for (const t of this.formen[f]) Buendel.setze(scene, t.g, new THREE.MeshStandardMaterial({ map: t.map, roughness: 0.85, metalness: 0, envMapIntensity: 0.4, alphaTest: t.durch ? 0.5 : 0 }), ein, { weit: 170, fern: t.fern || (t.fern = vereinfache(t.g, 0.042)), fernAb: 2, gross: 24, hoch: 3, schatten: !t.durch });
     }
   },
 };
@@ -8331,7 +8360,7 @@ function baueSpiegel(groesse) {
       const r = G.renderer;
       cam.position.set(x, y, z); cam.updateMatrixWorld(true);
       const sicht = verstecke.map(o => o.visible);
-      verstecke.forEach(o => { o.visible = false; });
+      verstecke.forEach(o => { o.visible = false; }); Buendel.spiegelbild(true);
       const sA = r.shadowMap.autoUpdate; r.shadowMap.autoUpdate = false;
       const alt = r.getRenderTarget();
       const seiten = S.voll ? [0, 1, 2, 3, 4, 5] : [[0, 4, 1, 5, 0, 4, 1, 5, 2, 3][S.seite++ % 10]];
@@ -8339,7 +8368,7 @@ function baueSpiegel(groesse) {
       for (const f of seiten) { r.setRenderTarget(rt, f); r.render(scene, cam.children[f]); }
       r.setRenderTarget(alt);
       r.shadowMap.autoUpdate = sA;
-      verstecke.forEach((o, i) => { o.visible = sicht[i]; });
+      verstecke.forEach((o, i) => { o.visible = sicht[i]; }); Buendel.spiegelbild(false);
     },
     dispose() { rt.dispose(); },
   };
