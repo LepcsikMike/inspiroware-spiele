@@ -2,6 +2,7 @@
 import { LANG, LANGS, setLang, tr, t, fit, walk } from './i18n.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { Environment, WEATHER, TIMES } from './env.js';
+import { Post } from './post.js';
 import { Terrain } from './terrain.js';
 import { AirportScene } from './airportScene.js';
 import { City } from './city.js';
@@ -13,6 +14,7 @@ import { loadPlane, planeShadow } from './planes.js';
 import { buildCockpit } from './cockpit.js';
 import { Input } from './input.js';
 import { Sound } from './audio.js';
+import { Music } from './music.js';
 import { buildMapTiles } from './mapdata.js';
 import { LESSONS, CHECKLISTS } from './lessons.js';
 import { School } from './school.js';
@@ -23,7 +25,7 @@ const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls)
 const STORE = 'vuelosol3d';
 
 const G = {
-  mode: 'load', frame: 0, settings: { volume: 0.7, quality: 'mittel', autoRudder: true, autoTrim: true, invert: false, hud: true }, progress: {}, last: null,
+  mode: 'load', frame: 0, settings: { volume: 0.7, music: 0.5, musicOn: true, quality: 'mittel', autoRudder: true, autoTrim: true, invert: false, hud: true }, progress: {}, last: null,
   ac: null, model: null, cockpit: null, apt: null, end: null, cfg: null, view: 'cockpit', timeScale: 1, touchVs: 0,
   look: { yaw: 0, pitch: -6, fov: 72, ty: 0, tp: -6, tf: 72 }, ext: { yaw: 25, pitch: 12, dist: 30 },
   sound: new Sound(), msgs: [], hover: null, drag: null, resultShown: false, crashT: 0,
@@ -41,7 +43,7 @@ const canvas = $('view');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, logarithmicDepthBuffer: true, powerPreference: 'high-performance' });
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(72, 1, 0.08, 700000);
-const env = new Environment(scene);
+const env = new Environment(scene), post = new Post(renderer, env); env.ground = groundAt; window.__env = env; window.__post = post;
 let terrain, aps, city, mapCtx = { tiles: [], ndRange: 20 };
 const input = new Input(canvas);
 const school = new School(G);
@@ -54,11 +56,13 @@ marker.geometry.rotateX(-Math.PI / 2); marker.visible = false; marker.renderOrde
 marker.material.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n mvPosition.xyz *= 0.998; gl_Position = projectionMatrix * mvPosition;'); };
 scene.add(marker);
 
+const LOOK = { niedrig: { samples: 0, cloudDiv: 4, steps: 44, bloom: 0, sharp: 0.2 }, mittel: { samples: 4, cloudDiv: 3, steps: 84, bloom: 1, sharp: 0.45 }, hoch: { samples: 4, cloudDiv: 2, steps: 130, bloom: 1, sharp: 0.5 } };
+function setLook() { const q = LOOK[G.settings.quality] ? G.settings.quality : 'mittel'; const e = G.eco || 0, L = { ...LOOK[q] }; if (e > 0) { L.cloudDiv += 1; L.steps = Math.round(L.steps * 0.7); } if (e > 2) { L.samples = Math.min(L.samples, 2); L.steps = Math.round(L.steps * 0.75); } post.setup(L); env.shadowOn = q !== 'niedrig' && e < 4; }
 function resize() {
   const q = G.settings.quality, pr = q === 'hoch' ? Math.min(devicePixelRatio || 1, 2) : q === 'niedrig' ? 0.7 : Math.min(devicePixelRatio || 1, 1.25);
-  renderer.setPixelRatio(pr); renderer.setSize(innerWidth, innerHeight, false); camera.aspect = cabCam.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); cabCam.updateProjectionMatrix();
+  renderer.setPixelRatio(pr * [1, 1, 0.85, 0.72, 0.6][G.eco || 0]); renderer.setSize(innerWidth, innerHeight, false); camera.aspect = cabCam.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); cabCam.updateProjectionMatrix();
 }
-addEventListener('resize', resize);
+addEventListener('resize', resize); env.onHour = (sd, e) => { if (terrain && terrain.sunKey !== env.hour) { terrain.sunKey = env.hour; terrain.setSun(sd); } };
 
 // ---------- Meldungen ----------
 G.toast = (text, cls = '', sec = 3.5) => { const d = el('div', cls, text); $('msg').appendChild(d); G.msgs.push({ d, t: sec }); while (G.msgs.length > 3) { G.msgs[0].d.remove(); G.msgs.shift(); } };
@@ -71,7 +75,7 @@ function clearFlight() {
   G.model = null; G.cockpit = null; G.ac = null; marker.visible = false; school.l = null;
 }
 function startFlight(cfg) {
-  clearFlight(); G.sound.start(); G.sound.setVolume(G.settings.volume);
+  clearFlight(); G.sound.start(); G.sound.setVolume(G.settings.volume); music.setHour(TIMES[cfg.time || 'mittag'].h); G.perf = null;
   const def = AIRCRAFT[cfg.ac], ac = new Aircraft(def), apt = airportById[cfg.apt];
   G.cfg = cfg; G.ac = ac; G.apt = apt; G.touchVs = 0; G.resultShown = false; G.crashT = 0; G.timeScale = 1; G.route = null; G.lastDist = null; G.fuelSaid = false; G.landedSaid = false;
   ac.assist.autoRudder = G.settings.autoRudder; ac.assist.autoTrim = G.settings.autoTrim;
@@ -153,6 +157,7 @@ function flightKey(code, e) {
     case 'KeyC': setView(G.view === 'cockpit' ? 'ext' : 'cockpit'); break;
     case 'KeyV': lookAtControl(null, 'pilot'); break;
     case 'Digit1': case 'Digit2': case 'Digit3': case 'Digit4': { const names = Object.keys(G.cockpit.spec.views), n = names[+code.slice(5) - 1]; if (n) { setView('cockpit'); lookAtControl(null, n); const v = G.cockpit.spec.views[n]; G.look.ty = v[0]; G.look.tp = v[1]; G.look.tf = v[2]; } break; }
+    case 'KeyT': if (e && e.shiftKey) music.next(); else toggleMusic(); break;
     case 'KeyH': G.settings.hud = !G.settings.hud; save(); break;
     case 'KeyM': openMap(); break;
     case 'KeyL': $('check').hidden = !$('check').hidden; break;
@@ -199,6 +204,19 @@ function watchTime() {
   if (G.frame % 5 === 0 && mountain(G.timeScale)) back('Berg voraus: Die Zeit läuft wieder normal. Steig höher oder nimm „Zum Anflug springen“.');
 }
 function skipToApproach() { const e = G.ac.nav.target; if (!e || school.active) return; startFlight({ ...G.cfg, apt: e.apt.id, end: e.id, start: 'final', dist: 8, lesson: null, alt: undefined, ias: undefined, flaps: undefined, ap: false, athr: false }); }
+// ---------- Musik ----------
+const music = new Music(); window.__music = music; G.music = music;
+function syncMusic() { music.on = G.settings.musicOn; music.vol = G.settings.music; const box = $('musicbar'); if (!box.firstChild) { const p = el('button', 'mus'), n = el('button', 'nxt', '⏭'); p.onclick = () => { p.blur(); toggleMusic(); }; n.onclick = () => { n.blur(); music.next(); }; n.title = tr('Nächstes Stück (Umschalt+T)'); p.title = tr('Musik ein oder aus (Taste T)'); box.append(p, n); } const p = box.firstChild, on = music.on && music.vol > 0.005; p.textContent = '♪ ' + (on ? tr(music.track ? music.track.name : 'Musik') : tr('Musik aus')); p.classList.toggle('off', !on); box.lastChild.hidden = !on; for (const c of document.querySelectorAll('[data-musicon]')) c.checked = G.settings.musicOn; }
+function toggleMusic() { G.settings.musicOn = !G.settings.musicOn; if (G.settings.musicOn && G.settings.music < 0.05) G.settings.music = 0.5; syncMusic(); save(); }
+music.changed = syncMusic; for (const e of ['pointerdown', 'keydown']) addEventListener(e, () => music.unlock(), { capture: true });
+
+// ---------- Tempo ----------
+// Wird das Bild zaeh, spart das Spiel in Stufen: erst an den Wolken, dann an der Aufloesung
+const ECO = !/[?&]eco=0/.test(location.search);
+function watchPerf(ms) {
+  if (!ECO || document.hidden || G.mode !== 'flight') { G.perf = null; return; } const p = G.perf || (G.perf = { t: 0, n: 0, wait: 5000 }); if (ms > 2500) return; ms = Math.min(ms, 500); if (p.wait > 0) { p.wait -= ms; return; }
+  p.t += ms; p.n++; if (p.t < 4000) return; const avg = p.t / p.n; p.t = p.n = 0; if (avg > 33 && (G.eco || 0) < 4) { G.eco = (G.eco || 0) + 1; p.wait = 2500; setLook(); resize(); }
+}
 function timeBar(force) {
   const box = $('timebar'), ac = G.ac; if (!box.firstChild) { box.appendChild(el('small', 'mute', 'Zeit')); for (const n of SPEEDS) { const b = el('button', '', n + 'x'); b.dataset.n = n; b.onclick = () => { setTime(n); b.blur(); }; box.appendChild(b); } const s = el('button', 'skip', 'Zum Anflug springen'); s.onclick = () => { s.blur(); skipToApproach(); }; box.appendChild(s); }
   if (!force && G.frame % 15) return; for (const b of box.querySelectorAll('[data-n]')) b.classList.toggle('on', +b.dataset.n === G.timeScale); box.querySelector('.skip').hidden = !(ac.nav.target && !school.active && ac.nav.dist > 9 * NM);
@@ -347,7 +365,7 @@ $('pause').addEventListener('click', (e) => { const a = e.target.dataset && e.ta
 
 const KEYS = [['Fliegen'], ['<kbd>↑</kbd><kbd>↓</kbd>', 'Nase runter und hoch (wie am Steuerhorn: drücken und ziehen)'], ['<kbd>←</kbd><kbd>→</kbd>', 'Nach links und rechts rollen'], ['<kbd>A</kbd><kbd>D</kbd>', 'Seitenruder, am Boden lenken'], ['<kbd>W</kbd><kbd>S</kbd>', 'Mehr und weniger Gas'], ['<kbd>U</kbd><kbd>J</kbd>', 'Trimmung: Nase hoch und runter'],
   ['<kbd>F</kbd><kbd>R</kbd>', 'Klappen weiter aus und wieder ein'], ['<kbd>G</kbd>', 'Fahrwerk ein und aus'], ['<kbd>Leertaste</kbd>', 'Bremsen (halten)'], ['<kbd>P</kbd>', 'Parkbremse'], ['<kbd>B</kbd>', 'Schubumkehr nach der Landung (halten)'], ['<kbd>X</kbd>', 'Störklappen im Jet'], ['<kbd>Q</kbd>', 'Autopilot ein und aus'],
-  ['Cockpit und Blick'], ['Linke Maustaste', 'Schalter, Knöpfe und Hebel bedienen'], ['Rechte Maustaste', 'Zurückschalten oder halten und umsehen'], ['Mausrad', 'Drehknöpfe drehen, Hebel schieben, sonst zoomen'], ['<kbd>1</kbd> bis <kbd>4</kbd>', 'Blickrichtungen: Pilot, Instrumente, Mittelkonsole, oben'], ['<kbd>C</kbd>', 'Cockpit oder Außenansicht'], ['<kbd>V</kbd>', 'Blick geradeaus'],
+  ['<kbd>T</kbd>', 'Musik ein und aus, mit Umschalt das nächste Stück'], ['Cockpit und Blick'], ['Linke Maustaste', 'Schalter, Knöpfe und Hebel bedienen'], ['Rechte Maustaste', 'Zurückschalten oder halten und umsehen'], ['Mausrad', 'Drehknöpfe drehen, Hebel schieben, sonst zoomen'], ['<kbd>1</kbd> bis <kbd>4</kbd>', 'Blickrichtungen: Pilot, Instrumente, Mittelkonsole, oben'], ['<kbd>C</kbd>', 'Cockpit oder Außenansicht'], ['<kbd>V</kbd>', 'Blick geradeaus'],
   ['Hilfen'], ['<kbd>E</kbd>', 'Triebwerke automatisch anlassen'], ['<kbd>L</kbd>', 'Checkliste zum Anlassen'], ['<kbd>M</kbd>', 'Karte und Ziel wählen'], ['<kbd>H</kbd>', 'Flugdaten oben ein und aus'], ['<kbd>N</kbd>', 'Zeitraffer: 2x, 4x, 8x, 16x (mit Umschalttaste langsamer)'], ['<kbd>Esc</kbd>', 'Pause'],
   ['Gamepad'], ['Linker Stick', 'Rollen und Nicken'], ['Rechter Stick', 'Seitenruder'], ['Trigger', 'Gas'], ['A, B, X, Y', 'Bremse, Fahrwerk, Klappen aus, Klappen ein']];
 const KEYS_HTML = KEYS.map((k) => (k.length === 1 ? `<div class="h">${k[0]}</div>` : `<div>${k[0]}</div><div>${k[1]}</div>`)).join('');
@@ -379,8 +397,8 @@ function buildMenu() {
   const S = G.settings, sb = $('settings-body'); sb.innerHTML = '';
   const range = (label, key, min, max, step, fmt) => { const l = el('label', '', `${label} <output></output>`), i = el('input'); i.type = 'range'; i.min = min; i.max = max; i.step = step; i.value = S[key]; const o = l.querySelector('output'); const up = () => { S[key] = +i.value; o.textContent = fmt(S[key]); G.sound.setVolume(S.volume); save(); }; i.oninput = up; l.appendChild(i); sb.appendChild(l); o.textContent = fmt(S[key]); };
   const check = (label, key, note) => { const l = el('label', 'chk'), i = el('input'); i.type = 'checkbox'; i.checked = S[key]; i.onchange = () => { S[key] = i.checked; input.invert = S.invert; if (G.ac) { G.ac.assist.autoRudder = S.autoRudder; G.ac.assist.autoTrim = S.autoTrim; } save(); }; l.appendChild(i); l.appendChild(el('span', '', `${label}<br><small class="mute">${note}</small>`)); sb.appendChild(l); };
-  range('Lautstärke', 'volume', 0, 1, 0.05, (v) => Math.round(v * 100) + ' %');
-  const ql = el('label', '', 'Grafik'), qs = el('select'); qs.innerHTML = '<option value="niedrig">Niedrig (für ältere Rechner)</option><option value="mittel">Mittel</option><option value="hoch">Hoch (scharf, braucht eine gute Grafikkarte)</option>'; walk(qs); qs.value = S.quality; qs.onchange = () => { S.quality = qs.value; resize(); if (city) city.setQuality(S.quality); save(); }; ql.appendChild(qs); sb.appendChild(ql);
+  range('Lautstärke', 'volume', 0, 1, 0.05, (v) => Math.round(v * 100) + ' %'); range('Musik', 'music', 0, 1, 0.05, (v) => (v < 0.05 ? tr('aus') : Math.round(v * 100) + ' %')); { const i = sb.lastChild.querySelector('input'), old = i.oninput; i.oninput = () => { old(); if (S.music >= 0.05) S.musicOn = true; syncMusic(); }; }
+  const ql = el('label', '', 'Grafik'), qs = el('select'); qs.innerHTML = '<option value="niedrig">Niedrig (für ältere Rechner)</option><option value="mittel">Mittel</option><option value="hoch">Hoch (scharf, braucht eine gute Grafikkarte)</option>'; walk(qs); qs.value = S.quality; qs.onchange = () => { S.quality = qs.value; G.eco = 0; setLook(); resize(); if (city) city.setQuality(S.quality); save(); }; ql.appendChild(qs); sb.appendChild(ql);
   check('Seitenruder automatisch mitführen', 'autoRudder', 'Hält Kurven sauber. Zum echten Üben ausschalten.');
   check('Trimmung automatisch nachführen', 'autoTrim', 'Das Flugzeug merkt sich die Lage, wenn du die Pfeiltasten loslässt.');
   check('Höhenruder umkehren', 'invert', 'Dann hebt Pfeil nach oben die Nase.');
@@ -393,7 +411,8 @@ function showMenu(tab = 'school') { clearFlight(); G.sound.silence(); G.mode = '
 let last = performance.now(), menuT = 0;
 function frame(now) {
   requestAnimationFrame(frame);
-  const dt = Math.min(0.05, (now - last) / 1000); last = now; G.frame++;
+  const real = now - last; watchPerf(real); const dt = Math.min(0.05, real / 1000); last = now; G.frame++;
+  music.update(Math.min(0.5, real / 1000), G.mode === 'flight' && G.ac && (G.ac.warn.stall || G.ac.warn.overspeed || G.ac.warn.pullUp || G.ac.warn.gear));
   input.invert = G.settings.invert; input.update(dt); tickMsgs(dt);
   if (G.mode === 'flight' && G.ac) {
     const ac = G.ac;
@@ -404,7 +423,7 @@ function frame(now) {
     if (ac.fm.crashed) { G.crashT += dt; if (G.crashT > 1.4 && !G.resultShown) { G.resultShown = true; crashResult(ac.fm.crashed); } }
     placeModel(); G.model.update(ac, dt, env.night); updateCamera(dt); G.cockpit.update(dt, G.frame, env.day, G.look);
     const p = ac.fm.pos, gy = Math.max(0, groundAt(p.x, p.z)), sh = G.model.shadow, agl = p.y - gy;
-    sh.visible = agl < 250 && env.day > 0.3; if (sh.visible) { sh.position.set(p.x, gy + 0.06, p.z); sh.rotation.y = -ac.fm.out.heading * DEG; sh.material.opacity = clamp(1 - agl / 250, 0, 1) * (G.model.glb ? 0.55 : 0.8) * env.day; }
+    sh.visible = agl < 250 && env.day > 0.3; if (sh.visible) { const sd = env.shared.uSunDir.value, sk = Math.min(agl, 250) / Math.max(sd.y, 0.16); sh.position.set(p.x - sd.x * sk, gy + 0.06, p.z - sd.z * sk); if (agl > 12) sh.position.y = Math.max(0, groundAt(sh.position.x, sh.position.z)) + 0.06; sh.rotation.y = -ac.fm.out.heading * DEG; sh.material.opacity = clamp(1 - agl / 250, 0, 1) * (G.model.glb ? 0.55 : 0.8) * env.day; }
     const S = env.shared, L = G.model.parts; S.uLLInt.value = L.landingOn ? env.night * 1.6 : 0;
     if (L.landingOn) { _v.set(...L.lampPos.landing).applyMatrix4(G.model.root.matrixWorld); S.uLLPos.value.copy(_v); S.uLLDir.value.set(0, -0.12, -1).normalize().applyQuaternion(G.model.root.quaternion); }
     G.sound.update(ac, G.view === 'cockpit', dt); updateHud(dt);
@@ -413,13 +432,13 @@ function frame(now) {
     menuT += dt; const a = airportById.GCLB, r = 2600, an = menuT * 0.035 + 2.2;
     camera.position.set(a.x + Math.cos(an) * r, 420, a.z + Math.sin(an) * r); camera.lookAt(a.x - 600, 60, a.z - 900);
   }
-  if (terrain) { env.update(G.mode === 'pause' || G.mode === 'map' || G.mode === 'result' ? 0 : dt, camera); terrain.update(camera.position, 6); city.update(camera.position, dt); aps.update(dt, camera.position, innerHeight, camera.fov); renderer.shadowMap.enabled = false; renderer.autoClear = true; renderer.render(scene, camera);
+  if (terrain) { env.update(G.mode === 'pause' || G.mode === 'map' || G.mode === 'result' ? 0 : dt, camera); terrain.update(camera.position, 6); city.update(camera.position, dt); aps.update(dt, camera.position, innerHeight, camera.fov); { const e = camera.matrixWorld.elements, l = Math.hypot(e[8], e[10]) || 1; env.fwd = { x: -e[8] / l, z: -e[10] / l }; } renderer.shadowMap.enabled = env.shadowOn; renderer.autoClear = true; post.render(scene, camera, dt);
     if (G.cockpit && G.view === 'cockpit' && G.mode !== 'menu') { G.cockpit.light(env, G.model.root.quaternion, G.frame); renderer.shadowMap.enabled = G.settings.quality !== 'niedrig'; renderer.autoClear = false; renderer.clearDepth(); renderer.render(cabin, cabCam); renderer.autoClear = true; } }
 }
 
 // ---------- Start ----------
 async function boot(data) {
-  load(data); resize(); input.invert = G.settings.invert;
+  load(data); setLook(); resize(); input.invert = G.settings.invert;
   for (const id of ['loading', 'menu', 'hud', 'mapview', 'pause', 'result']) walk($(id)); $('allgames').href = 'https://spiele.inspiroware.com/' + (LANG === 'en' ? '' : LANG + '/');
   for (const l in LANGS) { const b = document.createElement('button'); b.textContent = LANGS[l]; b.lang = l; b.classList.toggle('on', l === LANG); b.onclick = () => { if (l !== LANG) setLang(l); }; $('langs').appendChild(b); }
   if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => ({ settings: G.settings, progress: G.progress, last: G.last }));
@@ -432,7 +451,7 @@ async function boot(data) {
   for (const isl of islands) terrain.addIsland(isl);
   aps = new AirportScene(scene, renderer, env); city = new City(scene, env); city.setQuality(G.settings.quality); window.__city = city; mapCtx.tiles = buildMapTiles();
   env.hour = 10.5; env.setWeather(WEATHER.heiter, 40, 10);
-  $('loadbar').style.width = '100%'; buildMenu();
+  $('loadbar').style.width = '100%'; buildMenu(); syncMusic();
   const q = new URLSearchParams(location.search);
   $('loading').hidden = true;
   if (q.get('lesson')) startFlight(lessonCfg(LESSONS.find((l) => l.id === q.get('lesson'))));

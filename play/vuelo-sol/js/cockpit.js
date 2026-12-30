@@ -115,7 +115,7 @@ export function buildCockpit(def, ac, mapCtx) {
     // Sonne und Himmelslicht in das Flugzeugsystem drehen
     light(env, q, frame = 0) {
       sun.shadow.autoUpdate = false; if (frame % 2 === 0 || !sun.shadow.map) sun.shadow.needsUpdate = true;
-      _q.copy(q).invert(); _v.copy(env.shared.uSunDir.value).applyQuaternion(_q); sun.position.set(...L.c).addScaledVector(_v, 4); sun.color.copy(env.sun.color); sun.intensity = env.sun.intensity * 1.05; sun.visible = env.sunElev > -2;
+      _q.copy(q).invert(); _v.copy(env.shared.uSunDir.value).applyQuaternion(_q); sun.position.set(...L.c).addScaledVector(_v, 4); sun.color.copy(env.sun.color); sun.intensity = env.cabSun * 1.05; sun.visible = env.sunElev > -2;
       hemi.color.copy(env.hemi.color).lerp(white, 0.55 * env.day); hemi.groundColor.copy(env.hemi.groundColor).multiplyScalar(0.8); hemi.intensity = env.hemi.intensity * (L.sky || 0.95); hemi.position.set(0, 1, 0).applyQuaternion(_q);
     },
     dispose() { K.dispose(); sun.shadow.map && sun.shadow.map.dispose(); for (const I of insts.values()) I.mat && I.mat.dispose(); },

@@ -81,8 +81,11 @@ export class AirportScene {
     this.scene = scene; this.env = env; this.group = new THREE.Group(); scene.add(this.group);
     const an = Math.min(16, renderer.capabilities.getMaxAnisotropy());
     this.an = an;
-    const asph = noiseCanvas(128, [72, 73, 76], 16, 11).c, conc = noiseCanvas(128, [150, 148, 141], 12, 13);
-    conc.g.strokeStyle = 'rgba(60,60,60,0.5)'; conc.g.lineWidth = 1; conc.g.strokeRect(0.5, 0.5, 127, 127);
+    const asph = noiseCanvas(128, [72, 73, 76], 16, 11).c, conc = noiseCanvas(512, [146, 143, 135], 13, 13);
+    { const g = conc.g; let s = 5; const r = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);      // vier mal vier Betonplatten, jede etwas anders, mit Oel und Reifenspuren
+      for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { g.fillStyle = r() > 0.5 ? `rgba(255,250,235,${r() * 0.10})` : `rgba(30,30,34,${r() * 0.11})`; g.fillRect(i * 128, j * 128, 128, 128); }
+      for (let i = 0; i < 26; i++) { const x = 40 + r() * 430, y = 40 + r() * 430, q = 6 + r() * 34, a = g.createRadialGradient(x, y, 0, x, y, q); a.addColorStop(0, `rgba(28,26,24,${0.05 + r() * 0.16})`); a.addColorStop(1, 'rgba(28,26,24,0)'); g.fillStyle = a; g.fillRect(x - q, y - q, q * 2, q * 2); }
+      g.strokeStyle = 'rgba(52,50,48,0.55)'; g.lineWidth = 1.2; for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(i * 128 + 0.5, 0); g.lineTo(i * 128 + 0.5, 512); g.moveTo(0, i * 128 + 0.5); g.lineTo(512, i * 128 + 0.5); g.stroke(); } }
     this.mTaxi = decal(new THREE.MeshLambertMaterial({ map: tex(asph, an, true) }), 0.9994);
     this.mApron = decal(new THREE.MeshLambertMaterial({ map: tex(conc.c, an, true) }), 0.9995);
     this.mLine = decal(new THREE.MeshLambertMaterial({ color: 0xd9b400 }), 0.9990);
@@ -100,7 +103,7 @@ export class AirportScene {
     // Streifen von (s0,t0) nach (s1,t1) mit halber Breite half; uv: [u0, v0, u1, v1] oder null fuer weltfeste Koordinaten
     const dx = s1 - s0, dz = t1 - t0, l = Math.hypot(dx, dz) || 1, nx = -dz / l * half, nz = dx / l * half;
     const P = [[s0 - nx, t0 - nz], [s0 + nx, t0 + nz], [s1 - nx, t1 - nz], [s1 + nx, t1 + nz]], base = geo.pos.length / 3;
-    const U = uv ? [[uv[0], uv[1]], [uv[2], uv[1]], [uv[0], uv[3]], [uv[2], uv[3]]] : P.map((p) => [p[0] / 16, p[1] / 16]);
+    const U = uv ? [[uv[0], uv[1]], [uv[2], uv[1]], [uv[0], uv[3]], [uv[2], uv[3]]] : P.map((p) => [p[0] / 32, p[1] / 32]);
     for (let i = 0; i < 4; i++) { geo.pos.push(P[i][0], a.padH(P[i][0]) + dy, P[i][1]); geo.uv.push(U[i][0], U[i][1]); geo.nrm.push(0, 1, 0); }
     geo.idx.push(base, base + 1, base + 2, base + 1, base + 3, base + 2);
   }

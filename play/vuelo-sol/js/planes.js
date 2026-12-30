@@ -10,7 +10,8 @@ export async function loadPlane(id) {
   if (cache[id]) return cache[id];
   const g = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(new URL(`../models/${id}.glb`, import.meta.url).href);
   g.scene.traverse((o) => {
-    if (!o.isMesh) return; const m = o.material; m.envMapIntensity = 1;
+    if (!o.isMesh) return; const m = o.material; m.envMapIntensity = 0.55; if (!m.transparent && !m.userData.dim) { m.userData.dim = 1; m.color.multiplyScalar(0.84); }
+    if (!m.userData.cap) { m.userData.cap = 1; m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', '#include <opaque_fragment>\n gl_FragColor.rgb = min(gl_FragColor.rgb, vec3(1.5));'); }; }
     if (m.map) m.map.anisotropy = 8;
     if (m.transparent) { m.color.set(0x2a3a44); m.opacity = 0.42; m.roughness = 0.06; m.depthWrite = false; m.side = THREE.FrontSide; o.renderOrder = 5; }
     else if (m.name === 'DefaultWhite') { m.roughness = 0.34; }

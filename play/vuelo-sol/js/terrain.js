@@ -3,6 +3,8 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { islands, groundAt, airports } from './terrainData.js';
 import { ORTHO } from './data/ortho.js';
+import { reliefData, sunShadows, SHMAP_GLSL } from './shade.js';
+import { WEATHER_GLSL } from './post.js';
 
 const N = 32;               // Felder je Kachelseite
 const ROOT = 30720;         // Kantenlaenge der groebsten Kachel in Metern
@@ -28,7 +30,6 @@ const INDEX = makeIndex();
 
 const VERT = /* glsl */`
 #include <common>
-#include <fog_pars_vertex>
 #include <logdepthbuf_pars_vertex>
 varying vec3 vWorld;
 void main() {
@@ -37,48 +38,52 @@ void main() {
   vec4 mvPosition = viewMatrix * wp;
   gl_Position = projectionMatrix * mvPosition;
   #include <logdepthbuf_vertex>
-  #include <fog_vertex>
 }`;
 const FRAG = /* glsl */`
-uniform sampler2D tAlbedo; uniform sampler2D tNormal; uniform sampler2D tDetail; uniform sampler2D tPatch;
+uniform sampler2D tAlbedo; uniform sampler2D tNormal; uniform sampler2D tBoden; uniform sampler2D tBodenN; uniform sampler2D tPatch;
 uniform sampler2D tOrtho; uniform vec2 uSlot[16];
 uniform vec4 uIsl; uniform vec4 uPatch; uniform float uPatchOn;
 uniform vec3 uSunDir; uniform vec3 uSunCol; uniform vec3 uAmbCol;
 uniform vec3 uLLPos; uniform vec3 uLLDir; uniform float uLLInt;
-uniform float uCloudCover; uniform vec2 uCloudOff; uniform float uCloudBase;
 #include <common>
-#include <fog_pars_fragment>
 #include <logdepthbuf_pars_fragment>
 varying vec3 vWorld;
+${WEATHER_GLSL}
+${SHMAP_GLSL}
 void main() {
   #include <logdepthbuf_fragment>
   vec2 uv = (vWorld.xz - uIsl.xy) * uIsl.zw;
-  vec3 alb = texture2D(tAlbedo, uv).rgb;
+  vec3 alb = texture2D(tAlbedo, uv).rgb, soft = texture2D(tAlbedo, uv, 2.5).rgb; alb = max(alb + clamp(alb - soft, -0.07, 0.07) * 0.6, 0.0);
   float dist = length(vWorld - cameraPosition);
-  { vec2 ot = vWorld.xz / 5120.0, tl = floor(ot), sl = mod(tl, 4.0); vec3 o = texture2D(tOrtho, ot * 0.25).rgb; vec2 have = uSlot[int(sl.y * 4.0 + sl.x + 0.5)]; if (have == tl) alb = mix(alb, o, 1.0 - smoothstep(4800.0, 7300.0, dist)); }
+  // Kleinere Luftbildkacheln rund um die Kamera, leicht nachgeschaerft
+  { vec2 ot = vWorld.xz / 5120.0, tl = floor(ot), sl = mod(tl, 4.0); vec3 o = texture2D(tOrtho, ot * 0.25, -0.5).rgb, ob = texture2D(tOrtho, ot * 0.25, 2.2).rgb; o = max(o + clamp(o - ob, -0.12, 0.12) * 0.7, 0.0); vec2 have = uSlot[int(sl.y * 4.0 + sl.x + 0.5)]; if (have == tl) alb = mix(alb, o, 1.0 - smoothstep(4800.0, 7300.0, dist)); }
+  float pad = 0.0;
   vec2 pu = (vWorld.xz - uPatch.xy) * uPatch.zw;
   if (uPatchOn > 0.5 && pu.x > 0.0 && pu.y > 0.0 && pu.x < 1.0 && pu.y < 1.0) {
     vec2 e = min(pu, 1.0 - pu);
-    alb = mix(alb, texture2D(tPatch, pu).rgb, smoothstep(0.0, 0.08, min(e.x, e.y)));
+    pad = smoothstep(0.0, 0.08, min(e.x, e.y)); alb = mix(alb, texture2D(tPatch, pu).rgb, pad);
   }
+  float lum = dot(alb, vec3(0.3, 0.55, 0.15)); { vec3 ch = alb - lum; float cm = max(max(abs(ch.r), abs(ch.g)), abs(ch.b)); alb = max(vec3(lum) + ch * min(1.22, (0.055 + lum * 0.22) / max(cm, 0.001)), 0.0); } alb *= mix(0.80, 1.12, smoothstep(0.03, 0.34, lum));
   vec4 nt = texture2D(tNormal, uv);
   vec2 nxz = nt.xy * 2.0 - 1.0;
   vec3 n = vec3(nxz.x, sqrt(max(0.05, 1.0 - dot(nxz, nxz))), nxz.y);
-  // Feines Korn in der Naehe, damit der Boden im Tiefflug nicht verwaschen wirkt
-  float d1 = texture2D(tDetail, vWorld.xz * 0.0041).r, d2 = texture2D(tDetail, vWorld.xz * 0.023).r, d3 = texture2D(tDetail, vWorld.xz * 0.117).r, d4 = texture2D(tDetail, vWorld.xz * 0.61).r;
-  float nearF = 1.0 - smoothstep(60.0, 900.0, dist), midF = 1.0 - smoothstep(600.0, 7000.0, dist), farF = 1.0 - smoothstep(4000.0, 30000.0, dist);
-  float dn = (d1 - 0.5) * 0.30 * farF + (d2 - 0.5) * 0.42 * midF + (d3 - 0.5) * 0.36 * midF + (d4 - 0.5) * 0.34 * nearF;
-  float lum = dot(alb, vec3(0.3, 0.5, 0.2));
-  alb = max(alb * (1.0 + dn * 1.25) + (alb - lum) * dn * 0.6, 0.0);
-  float ndl = max(dot(n, uSunDir), 0.0);
-  // Wolkenschatten: dasselbe Rauschen wie fuer die Wolkenfelder
-  float sh = 1.0;
-  if (uCloudCover > 0.01 && vWorld.y < uCloudBase) {
-    vec2 cp = (vWorld.xz + uSunDir.xz / max(uSunDir.y, 0.15) * (uCloudBase - vWorld.y) + uCloudOff) / 9000.0;
-    float c = texture2D(tDetail, cp).g * 0.65 + texture2D(tDetail, cp * 3.1).g * 0.35;
-    sh = 1.0 - 0.45 * smoothstep(1.0 - uCloudCover * 0.75 - 0.08, 1.0 - uCloudCover * 0.75 + 0.08, c);
-  }
-  vec3 light = uAmbCol * (0.55 + 0.45 * n.y) + uSunCol * (0.28 + 0.72 * ndl) * sh;
+  float steep = 1.0 - n.y, green = clamp((alb.g - max(alb.r, alb.b)) * 16.0 + 0.35, 0.0, 1.0);
+  // Felswaende: Schichten laufen waagerecht um den Hang, wie in den Barrancos
+  vec2 aw = abs(n.xz); float side = smoothstep(-0.12, 0.12, (aw.x - aw.y) / (aw.x + aw.y + 0.001)); vec2 wx = vec2(vWorld.z, vWorld.y * 1.7), wz = vec2(vWorld.x, vWorld.y * 1.7);
+  vec4 rkA = mix(vec4(texture2D(tBoden, wz / 230.0).g, texture2D(tBodenN, wz / 230.0).rgb), vec4(texture2D(tBoden, wx / 230.0).g, texture2D(tBodenN, wx / 230.0).rgb), side);
+  float rkB = mix(texture2D(tBoden, wz / 1150.0 + 0.3).g, texture2D(tBoden, wx / 1150.0 + 0.3).g, side);
+  vec3 bA = texture2D(tBoden, vWorld.xz / 185.0).rgb, bB = texture2D(tBoden, vec2(vWorld.x * 0.8 - vWorld.z * 0.6, vWorld.x * 0.6 + vWorld.z * 0.8) / 97.0).rgb, bC = texture2D(tBoden, vec2(vWorld.z, -vWorld.x) / 1400.0).rgb;
+  vec3 gA = texture2D(tBodenN, vWorld.xz / 26.0).rgb; float gB = texture2D(tBodenN, vWorld.zx / 6.1).b;
+  float rock = smoothstep(0.10, 0.34, steep + (rkB - 0.5) * 0.12) * (1.0 - pad * 0.8);
+  float dScrub = (bA.r - 0.5) * 0.85 + (bB.r - 0.5) * 0.50 + (bC.r - 0.5) * 0.35, dRock = (rkA.x - 0.5) * 1.25 + (rkB - 0.5) * 0.75, dGr = (gA.b - 0.5) * 0.42 + (gB - 0.5) * 0.36;
+  float amt = mix(1.0, 0.45, pad), dn = (mix(dScrub, dRock, rock) + dGr * (1.0 - rock * 0.5)) * amt;
+  float bush = max(bA.b, bB.b * 0.7) * (1.0 - rock) * (0.40 + 0.60 * green) * amt;
+  alb *= exp(dn * 1.35); alb = mix(alb, alb * vec3(0.48, 0.63, 0.38), bush * 0.72); alb = mix(alb, alb * vec3(1.07, 1.0, 0.90), rock * 0.6);
+  vec3 nd = n; nd.xz += (rkA.yz - 0.5) * vec2(1.0, 0.25) * rock * 0.95 + (vec2(bA.r, bB.r) - 0.5) * 0.10 * amt; nd = normalize(nd);
+  float ndl = max(dot(nd, uSunDir), 0.0) * smoothstep(-0.02, 0.10, dot(n, uSunDir));
+  float sh = cloudShade(vWorld, uSunDir) * smoothstep(0.12, 0.88, nt.b); if (sh > 0.01 && dist < 4000.0) sh *= sunMap(vWorld);
+  float ao = clamp(nt.a * 2.0 - 1.0, 0.0, 1.0); if (vWorld.y < 6.0) ao = max(ao, 0.75); ao *= 1.0 - 0.35 * clamp(-dn * 2.0, 0.0, 1.0);
+  vec3 light = uAmbCol * (0.62 + 0.38 * n.y) * ao * 1.12 + uSunCol * vec3(0.9, 0.85, 0.78) * 0.10 * ao + uSunCol * ndl * sh * 1.55;
   // Landescheinwerfer
   if (uLLInt > 0.0) {
     vec3 d = vWorld - uLLPos; float dl = length(d); d /= max(dl, 0.01);
@@ -86,8 +91,6 @@ void main() {
     light += vec3(1.0, 0.96, 0.85) * uLLInt * cone * 900.0 / (dl * dl + 900.0);
   }
   gl_FragColor = vec4(alb * light, 1.0);
-  #include <colorspace_fragment>
-  #include <fog_fragment>
 }`;
 
 function makeDetailTexture() {
@@ -105,16 +108,9 @@ function makeDetailTexture() {
 }
 
 function makeNormalTexture(isl) {
-  const w = isl.hw, h = isl.hh, H = isl.H, d = new Uint8Array(w * h * 4), k = 1 / (2 * isl.hres);
-  for (let r = 0; r < h; r++) for (let c = 0; c < w; c++) {
-    const i = r * w + c;
-    const hx = (H[r * w + Math.min(w - 1, c + 1)] - H[r * w + Math.max(0, c - 1)]) * k, hz = (H[Math.min(h - 1, r + 1) * w + c] - H[Math.max(0, r - 1) * w + c]) * k;
-    const l = 1 / Math.hypot(hx, 1, hz);
-    d[i * 4] = (-hx * l * 0.5 + 0.5) * 255; d[i * 4 + 1] = (-hz * l * 0.5 + 0.5) * 255; d[i * 4 + 2] = 255; d[i * 4 + 3] = 255;
-  }
-  const t = new THREE.DataTexture(d, w, h, THREE.RGBAFormat);
+  const t = new THREE.DataTexture(reliefData(isl), isl.hw, isl.hh, THREE.RGBAFormat);
   t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true;
-  return t;
+  const s = isl.shoreTex = new THREE.DataTexture(isl.shore, isl.hw, isl.hh, THREE.RedFormat); s.unpackAlignment = 1; s.magFilter = s.minFilter = THREE.LinearFilter; s.needsUpdate = true; return t;
 }
 
 // Scharfe Luftbildkacheln (10 m je Pixel) rund um die Kamera, ringfoermig in einer 2048er Textur abgelegt
@@ -152,6 +148,8 @@ export class Terrain {
     this.shared = shared; this.frame = 0; this.queue = []; this.shown = new Set();
     this.detail = makeDetailTexture();
     this.aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    const grey = new THREE.DataTexture(new Uint8Array([128, 128, 0, 255]), 1, 1, THREE.RGBAFormat), greyN = new THREE.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1, THREE.RGBAFormat); grey.needsUpdate = greyN.needsUpdate = true; this.uB = { value: grey }; this.uBN = { value: greyN };
+    for (const [f, u] of [['boden', this.uB], ['boden_n', this.uBN]]) new THREE.TextureLoader().load(`data/${f}.webp`, (t) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = this.aniso; t.minFilter = THREE.LinearMipmapLinearFilter; t.needsUpdate = true; u.value = t; });
     this.blank = new THREE.DataTexture(new Uint8Array([150, 135, 110, 255]), 1, 1, THREE.RGBAFormat); this.blank.colorSpace = THREE.SRGBColorSpace; this.blank.needsUpdate = true;
     this.loader = new THREE.TextureLoader();
     this.ortho = new Ortho(renderer, this.aniso);
@@ -161,19 +159,24 @@ export class Terrain {
 
   addIsland(isl) {
     const u = {
-      ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog),
-      tAlbedo: { value: this.blank }, tNormal: { value: makeNormalTexture(isl) }, tDetail: { value: this.detail }, tPatch: { value: this.blank },
+      tAlbedo: { value: this.blank }, tNormal: { value: makeNormalTexture(isl) }, tBoden: this.uB, tBodenN: this.uBN, tPatch: { value: this.blank },
       uIsl: { value: new THREE.Vector4(isl.x0, isl.z0, 1 / (isl.x1 - isl.x0), 1 / (isl.z1 - isl.z0)) }, uPatch: { value: new THREE.Vector4(0, 0, 1, 1) }, uPatchOn: { value: 0 },
       tOrtho: { value: this.ortho.tex }, uSlot: { value: this.ortho.slots },
       uSunDir: this.shared.uSunDir, uSunCol: this.shared.uSunCol, uAmbCol: this.shared.uAmbCol,
       uLLPos: this.shared.uLLPos, uLLDir: this.shared.uLLDir, uLLInt: this.shared.uLLInt,
-      uCloudCover: this.shared.uCloudCover, uCloudOff: this.shared.uCloudOff, uCloudBase: this.shared.uCloudBase,
+      uCloudCover: this.shared.uCloudCover, uCloudOff: this.shared.uCloudOff, uCloudBase: this.shared.uCloudBase, uCloudThick: this.shared.uCloudThick, tWx: this.shared.tWx,
+      tShMap: this.shared.tShMap, uShMat: this.shared.uShMat, uShOn: this.shared.uShOn,
     };
-    const mat = new THREE.ShaderMaterial({ uniforms: u, vertexShader: VERT, fragmentShader: FRAG, fog: true, side: THREE.DoubleSide });
+    const mat = new THREE.ShaderMaterial({ uniforms: u, vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide });
     this.mats.set(isl.id, mat); isl.mat = mat; isl.texState = 0; isl.patchId = null;
     for (let z = isl.z0; z < isl.z1; z += ROOT) for (let x = isl.x0; x < isl.x1; x += ROOT) {
       const n = new Node(isl, 0, x, z, ROOT, null); this.build(n); this.roots.push(n);
     }
+  }
+
+  // Bergschatten fuer die aktuelle Sonne neu rechnen
+  setSun(dir) {
+    for (const isl of islands) { if (!isl.mat) continue; const t = isl.mat.uniforms.tNormal.value; sunShadows(isl, t.image.data, dir); t.needsUpdate = true; }
   }
 
   loadTexture(isl) {
@@ -244,6 +247,7 @@ export class Terrain {
   // budgetMs: wie lange pro Bild neue Kacheln gebaut werden duerfen
   update(camPos, budgetMs = 5) {
     this.ortho.update(camPos);
+    { let b = null, bd = 1e12; for (const i of islands) { if (!i.mat) continue; const d = Math.hypot(Math.max(i.x0 - camPos.x, 0, camPos.x - i.x1), Math.max(i.z0 - camPos.z, 0, camPos.z - i.z1)); if (d < bd) { bd = d; b = i; } } if (b && b !== this.nearIsl) { this.nearIsl = b; this.shared.tCoast.value = b.mat.uniforms.tNormal.value; this.shared.tShore.value = b.shoreTex; this.shared.uIslV.value.copy(b.mat.uniforms.uIsl.value); } }
     this.frame++; this.queue.length = 0; this.now = new Set();
     for (const isl of islands) {
       if (!isl.mat) continue;

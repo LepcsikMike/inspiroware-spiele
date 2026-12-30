@@ -11,6 +11,8 @@ Außenmodelle, alle CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), be
   Pardela: "Tecnam P2010" von helijah, https://sketchfab.com/3d-models/1284afa5a5554e19a91b9d5545ca66a8
   Guincho: "Dornier Do 228" von helijah, https://sketchfab.com/3d-models/f24b42d883e744118244d29f5867bdea
   Vencejo: "a320 200 with cockpit (plain)" von TonyWony, https://sketchfab.com/3d-models/09d408791ef444158166d017a46f1aa1
+Baumbilder (data/baeume.webp): nach Modellen von Poly Haven, https://polyhaven.com, CC0 1.0 (gemeinfrei)
+Musik (music/*.mp3): eigene Stücke, gespielt mit Aufnahmen der Versilian Studios Chamber Orchestra 2 Community Edition, https://github.com/sgossner/VSCO-2-CE, CC0 1.0 (gemeinfrei)
 
 three.js und GLTFLoader:
 The MIT License

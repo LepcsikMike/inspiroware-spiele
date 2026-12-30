@@ -109,3 +109,8 @@ kbd { display: inline-block; min-width: 26px; text-align: center; padding: 3px 7
 #langs { margin: 14px 0 10px; }
 #allgames { color: var(--ink); text-underline-offset: 3px; } #allgames:hover { color: var(--sun); }
 #langs button { padding: 7px 10px; font-size: 13px; } #langs { gap: 6px; }
+
+/* Musik */
+#musicbar { position: absolute; right: 14px; bottom: 98px; display: flex; gap: 2px; background: var(--glass); border: 1px solid var(--line); border-radius: 11px; padding: 5px; pointer-events: auto; }
+#musicbar button { font: 600 13px/1 inherit; font-family: inherit; color: var(--ink); background: transparent; border: 1px solid transparent; border-radius: 7px; padding: 7px 9px; white-space: nowrap; }
+#musicbar button:hover { border-color: var(--line); } #musicbar .off { color: var(--mute); }

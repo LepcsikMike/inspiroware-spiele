@@ -174,7 +174,7 @@ export function buildModel(def) {
     L2.beacon.visible = pw && sw.beacon && blink(1.2, 0.12);
     L2.strobeL.visible = L2.strobeR.visible = pw && sw.strobe && (blink(1.4, 0.05) || blink(1.4, 0.05, -0.15));
     const land = pw && (sw.landing || sw.taxi) && (!def.retract || c.gearPos > 0.9 || def.type === 'jet');
-    L2.landing.visible = land; P.spot.intensity = land ? (sw.landing ? 9000 : 3000) * night : 0;
+    L2.landing.visible = land && !P.inside; if (P.inside) L2.beacon.visible = L2.tail.visible = false; P.spot.intensity = land ? (sw.landing ? 9000 : 3000) * night : 0;
     const dayScale = 0.45 + 0.55 * night; for (const k in L2) L2[k].scale.setScalar(L2[k].userData.size * dayScale);
     P.landingOn = land && sw.landing;
   };

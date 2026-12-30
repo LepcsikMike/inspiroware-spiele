@@ -1,5 +1,16 @@
 // Texte: [Deutsch, Englisch, Spanisch]. {0} steht fuer einen eingesetzten Wert, der Zusatz nach § unterscheidet gleiche Woerter.
 export const TEXTE = [
+  ["Baumbilder: nach Modellen von Poly Haven (gemeinfrei, CC0)", "Tree images: based on models by Poly Haven (public domain, CC0)", "Imágenes de árboles: a partir de modelos de Poly Haven (dominio público, CC0)"],
+  ["Musik: eigene Stücke, gespielt mit Aufnahmen der Versilian Studios Chamber Orchestra 2 Community Edition (gemeinfrei, CC0)", "Music: original pieces, played with recordings from Versilian Studios Chamber Orchestra 2 Community Edition (public domain, CC0)", "Música: piezas propias, tocadas con grabaciones de Versilian Studios Chamber Orchestra 2 Community Edition (dominio público, CC0)"],
+  ["Musik ein und aus, mit Umschalt das nächste Stück", "Music on and off, with Shift the next piece", "Música sí y no, con Mayús la siguiente pieza"],
+  ["Musik ein oder aus (Taste T)", "Music on or off (T key)", "Música sí o no (tecla T)"],
+  ["Nächstes Stück (Umschalt+T)", "Next piece (Shift+T)", "Siguiente pieza (Mayús+T)"],
+  ["Nachtflug", "Night flight", "Vuelo nocturno"],
+  ["Abendlicht", "Evening light", "Luz de la tarde"],
+  ["Küstenwind", "Coastal breeze", "Brisa de la costa"],
+  ["Über den Wolken", "Above the clouds", "Sobre las nubes"],
+  ["Musik aus", "Music off", "Música apagada"],
+  ["Musik", "Music", "Música"],
   ["Flugsimulator Kanarische Inseln", "Flight simulator Canary Islands", "Simulador de vuelo Islas Canarias"],
   ["Lade Inseln …", "Loading islands …", "Cargando islas …"],
   ["Häuser und Straßen: © OpenStreetMap-Mitwirkende", "Houses and roads: © OpenStreetMap contributors", "Casas y calles: © colaboradores de OpenStreetMap"],
