@@ -42,7 +42,7 @@ SPIELE = [
                 'Three levels of difficulty, wind, calm music and birdsong.',
                 'An independent game, not affiliated with the golf clubs.',
             ],
-            'online_text': 'Free, no sign-up and no email. In the game choose “Online”, open a room (“Raum öffnen”) and send the code to your friends. They type it in and join (“Beitreten”). Everyone plays on their own device. The host keeps the game open while you play.',
+            'online_text': 'Free, no sign-up and no email. In the game choose “Online”, open a room (“Raum öffnen”) and send the code or the link to your friends. They type in the code and join (“Beitreten”). Everyone plays on their own device. The host keeps the game open while you play.',
         },
         'de': {
             'name': 'Golf Sol 3D',
@@ -64,7 +64,7 @@ SPIELE = [
                 'Drei Schwierigkeitsstufen, Wind, ruhige Musik und Vogelstimmen.',
                 'Ein eigenständiges Spiel ohne Verbindung zu den Golfclubs.',
             ],
-            'online_text': 'Kostenlos, ohne Anmeldung und ohne E-Mail. Wähle im Spiel „Online“, öffne einen Raum und schick den Code an deine Freunde. Sie geben ihn ein und treten bei. Jeder spielt an seinem eigenen Gerät. Der Gastgeber lässt das Spiel dabei geöffnet.',
+            'online_text': 'Kostenlos, ohne Anmeldung und ohne E-Mail. Wähle im Spiel „Online“, öffne einen Raum und schick den Code oder den Link an deine Freunde. Sie treten damit bei. Jeder spielt an seinem eigenen Gerät. Der Gastgeber lässt das Spiel dabei geöffnet.',
         },
         'es': {
             'name': 'Golf Sol 3D',
@@ -86,7 +86,7 @@ SPIELE = [
                 'Tres niveles de dificultad, viento, música tranquila y canto de pájaros.',
                 'Un juego independiente, sin relación con los clubes de golf.',
             ],
-            'online_text': 'Gratis, sin registro y sin correo. En el juego elige «Online», abre una sala («Raum öffnen») y envía el código a tus amigos. Lo escriben y entran («Beitreten»). Cada uno juega en su propio dispositivo. El anfitrión debe mantener el juego abierto.',
+            'online_text': 'Gratis, sin registro y sin correo. En el juego elige «Online», abre una sala («Raum öffnen») y envía el código o el enlace a tus amigos. Escriben el código y entran («Beitreten»). Cada uno juega en su propio dispositivo. El anfitrión debe mantener el juego abierto.',
         },
     },
     {
