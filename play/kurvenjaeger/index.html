@@ -10247,11 +10247,11 @@ function baueWelt(R) {
     /* Nachschub: Autos, die weit weg sind, kommen in der Nähe wieder */
     const c = autos[(welt.nr = ((welt.nr || 0) + 1) % autos.length)]; if (c && c.frei <= 0) { const w = Math.hypot(c.x - P.x, c.z - P.z); if (w > (c.art === 'stadt' ? 360 : 760)) (c.art === 'stadt' ? setzeStadt : setzeBahn)(c, false); }
   };
-  const dm = new THREE.Object3D(); dm.rotation.order = 'YXZ'; const vRot = new THREE.Color(1, 0.06, 0.03), vWeiss = new THREE.Color(1, 0.93, 0.78);
+  const dm = new THREE.Object3D(); dm.rotation.order = 'YXZ'; const vRot = new THREE.Color(1, 0.06, 0.03), vWeiss = new THREE.Color(1, 0.93, 0.78), vTon = new THREE.Color();
   const malen = cam => {
     for (const f of flotte) { f.n = f.m = 0; } let nl = 0; const cx = cam.position.x, cz = cam.position.z, fw = new THREE.Vector3(); cam.getWorldDirection(fw);
     for (const c of autos) { const dx = c.x - cx, dz = c.z - cz, w = Math.hypot(dx, dz); if (w > 620 || (w > 40 && dx * fw.x + dz * fw.z < -10)) continue; const f = flotte[c.ty]; dm.position.set(c.x, c.y + 0.03, c.z); dm.rotation.set(c.nick || 0, c.th, 0); dm.scale.setScalar(1); dm.updateMatrix(); const fern = f.fLack && w > 42; const a = fern ? f.fLack : f.lack, b = fern ? f.fRest : f.rest, i = fern ? f.m++ : f.n++; a.setMatrixAt(i, dm.matrix); a.setColorAt(i, c.farbe); b.setMatrixAt(i, dm.matrix);
-      if (w < 320) { const sn = Math.sin(c.th), cs = Math.cos(c.th), l = c.car.dims.L / 2, vonHinten = dx * sn + dz * cs > 0; if (vonHinten ? c.bremst || nacht : nacht) for (const s of [0.62, -0.62]) { const o = (vonHinten ? -1 : 1) * (l + 0.06); lm.setMatrixAt(nl, (dm.position.set(c.x + sn * o + cs * s, c.y + (c.ty === 5 ? 0.95 : 0.74), c.z + cs * o - sn * s), dm.rotation.set(0, c.th + (vonHinten ? Math.PI : 0), 0), dm.scale.setScalar(vonHinten ? (c.bremst ? 0.95 : 0.5) : 1.25), dm.updateMatrix(), dm.matrix)); lm.setColorAt(nl++, vonHinten ? vRot : vWeiss); } } }
+      if (w < 320) { const sn = Math.sin(c.th), cs = Math.cos(c.th), l = c.car.dims.L / 2, vonHinten = dx * sn + dz * cs > 0, schau = Math.pow(Math.min(1, Math.abs(dx * sn + dz * cs) / (w || 1)), 3); if (vonHinten ? c.bremst || nacht : nacht) for (const s of [0.62, -0.62]) { const o = (vonHinten ? -1 : 1) * (l + 0.06); lm.setMatrixAt(nl, (dm.position.set(c.x + sn * o + cs * s, c.y + (c.ty === 5 ? 0.95 : 0.74), c.z + cs * o - sn * s), dm.rotation.set(0, c.th + (vonHinten ? Math.PI : 0), 0), dm.scale.setScalar(vonHinten ? (c.bremst ? 0.95 : 0.5) : 1.0), dm.updateMatrix(), dm.matrix)); lm.setColorAt(nl++, vTon.copy(vonHinten ? vRot : vWeiss).multiplyScalar(schau)); } } }
     for (const f of flotte) { f.lack.count = f.rest.count = f.n; if (f.fLack) f.fLack.count = f.fRest.count = f.m; for (const q of [f.lack, f.rest, f.fLack, f.fRest]) if (q && q.count) { q.instanceMatrix.needsUpdate = true; if (q.instanceColor) q.instanceColor.needsUpdate = true; } } lm.count = nl; if (nl) { lm.instanceMatrix.needsUpdate = true; lm.instanceColor.needsUpdate = true; }
   };
 
@@ -11474,8 +11474,10 @@ function waechter(dt) {
   /* zuerst nur die Auflösung in kleinen Schritten senken, das fällt beim Fahren kaum auf */
   const px = Math.min(window.devicePixelRatio || 1, G.q.px);
   if (G.qName === 'hoch' && !G.pxFest) {
-    if (mittel > 1 / 52 && px > 1.05) { G.q = Object.assign({}, G.q, { px: Math.max(1.05, px - (mittel > 1 / 36 ? 0.25 : 0.13)) }); G.renderer.setPixelRatio(G.q.px); G.renderer.setSize(innerWidth, innerHeight, false); Post.groesse(); return; }
+    if (mittel > 1 / 57 && px > 1.05) { G.q = Object.assign({}, G.q, { px: Math.max(1.05, px - (mittel > 1 / 36 ? 0.25 : 0.13)) }); G.renderer.setPixelRatio(G.q.px); G.renderer.setSize(innerWidth, innerHeight, false); Post.groesse(); return; }
     G.pxFest = true;
+  } else if (G.qName === 'hoch' && mittel > 1 / 48 && px > 1) { /* dichtere Gegend als am Start: noch einen Schritt */
+    G.q = Object.assign({}, G.q, { px: Math.max(1, px - 0.13) }); G.renderer.setPixelRatio(G.q.px); G.renderer.setSize(innerWidth, innerHeight, false); Post.groesse(); return;
   }
   if (mittel > 1 / 27 && G.qName !== 'niedrig') {
     G.qName = G.qName === 'hoch' ? 'mittel' : 'niedrig';
