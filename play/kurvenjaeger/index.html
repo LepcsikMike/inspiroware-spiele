@@ -291,6 +291,7 @@ body{-webkit-touch-callout:none}
       <div class="titelZeile"><button type="button" class="zurueck" data-geh="home">Zurück</button><h2>Einstellungen</h2></div>
       <div class="form">
         <div class="feld voll"><label for="eGrafik">Grafik</label><select id="eGrafik"><option value="auto">Automatisch</option><option value="niedrig">Niedrig, für ältere Geräte</option><option value="mittel">Mittel</option><option value="hoch">Hoch, mit Schatten</option></select></div>
+        <div class="feld voll"><label for="eFahrer">Dein Fahrer</label><select id="eFahrer"></select></div>
         <div class="feld voll"><label for="eLaut">Lautstärke</label><input type="range" id="eLaut" min="0" max="100" value="70"></div>
       </div>
       <label class="schalter" for="eTon"><input type="checkbox" id="eTon"> Ton an</label>
@@ -5101,7 +5102,7 @@ const GEHWEG = { 1: ['m_gehweg1', 1.83, 1.5], 2: ['m_gehweg2', 1.8, 1.3], 3: ['m
    nur nahe Felder, ferne Felder dürfen ein einfacheres Gitter benutzen (o.fern): das spart Millionen Dreiecke je Bild */
 const Buendel = {
   liste: [], _v: null,
-  leer() { this.liste.length = 0; },
+  leer() { this.liste.length = 0; Leute.leer(); },
   /* eintraege: { m: Matrix, x, z, farbe }. o: weit Sichtweite, schatten, empfang, tiefe Material für den Schatten */
   setze(scene, geo, mat, eintraege, o) {
     o = o || {};
@@ -5123,6 +5124,7 @@ const Buendel = {
     return liste.map(p => { d.position.set(p[0], p[1], p[2]); d.rotation.set(0, p[3] || 0, 0); d.scale.setScalar(p[4] || 1); d.updateMatrix(); return { m: d.matrix.clone(), x: p[0], z: p[2] }; });
   },
   update(cam) {
+    Leute.update(cam);
     const p = cam.position, F = this._f || (this._f = new THREE.Frustum()), M = this._m || (this._m = new THREE.Matrix4()), K = this._k || (this._k = new THREE.Sphere());
     cam.updateMatrixWorld(); F.setFromProjectionMatrix(M.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
     for (const e of this.liste) {
@@ -5133,6 +5135,7 @@ const Buendel = {
   },
   /* fürs Spiegelbild auf dem Lack reicht die nahe Umgebung, dafür in alle Richtungen */
   spiegelbild(an) {
+    Leute.spiegelbild(an);
     for (const e of this.liste) if (an) { e.v = e.im.visible; e.im.visible = e.d < 45; if (e.fern) e.im.geometry = e.fern; } else { e.im.visible = e.v; if (e.fern) e.im.geometry = e.d > e.ab ? e.fern : e.nah; }
   },
 };
@@ -5929,6 +5932,13 @@ const MODELL = {
   sport: { spoiler: [1.04, -1.98, 1.7], haube: [1.3, 0.86] },
 };
 /* welche Karosserie welches Modell nutzt, mit eigenen Proportionen je Klasse */
+/* Augenhöhe der Figur am Steuer: vom echten Dach über dem Sitz nach unten gemessen, damit der Kopf nie im Blech steckt */
+const SITZ = { sport: -0.24, van: 0.76 }, _dach = {};
+function sitzPlatz(kn) {
+  if (_dach[kn]) return _dach[kn]; const km = KAROSSERIE_MODELL[kn], z = SITZ[km[0]] || 0, F = Ausbau.fuehler(Ausbau.variante(kn, 1, 0)); let h = 9;
+  for (const x of [0.3, 0.44]) for (const q of [-0.32, -0.2, -0.08]) { const y = F.oben(x / km[1], (z + q) / km[3]); if (y > 0.7) h = Math.min(h, y * km[2]); } /* Glasdächer kennt der Fühler nicht: dort zählt die Höhe des ganzen Modells */
+  const H = BODIES[kn].H, dach = Math.min(h, H - 0.015); return (_dach[kn] = [clamp(Math.min(dach - 0.2, km[0] === 'van' ? H * 0.735 : 9), 0.78, 1.6), z]);
+}
 const KAROSSERIE_MODELL = {
   kombi: ['hatch', 1.03, 1, 1.12], van: ['van', 1, 1, 1], luxus: ['sedan', 1.05, 1.02, 1.12], luxsuv: ['suv', 1.05, 1.02, 1.08], keil: ['sport', 1.0, 0.98, 1.0], lemans: ['sport', 1.0, 0.93, 1.0],
   kompakt: ['hatch', 1, 1, 1], suv: ['suv', 1, 1, 1], limo: ['sedan', 1, 1, 1], muscle: ['sedan', 1.03, 0.95, 1.05],
@@ -6139,6 +6149,8 @@ const Flotte = {
     const hb = ort(0, MO.haube[0], MO.haube[1]), camHaube = new THREE.Object3D(); camHaube.position.set(0, hb[1] * sy, hb[2] * sz); camHaube.rotation.y = Math.PI; traeger.add(camHaube);
     let camInnen = camHaube, lenkrad = null, innenG = null, fahrer = null;
     if (innen) { innenG = innen.bodyG; innenG.visible = false; traeger.add(innenG); camInnen = innen.camInnen; lenkrad = innen.lenkrad; fahrer = innen.fahrer; }
+    /* jemand sitzt am Steuer: im eigenen Auto die gewählte Figur, sonst irgendwer */
+    if (!o.ohneFahrer && !G.q.lambert) { const kn = KAROSSERIE_MODELL[spec.body] && BODIES[spec.body] ? spec.body : 'kompakt', sp = sitzPlatz(kn), f = Fahrer.vonAussen(o.cockpit ? Fahrer.eigener() : spec.polizei ? 'p1' : FAHRER[(Math.random() * FAHRER.length) | 0][0], o.cockpit || spec.polizei || (G.q.glatt > 0 && o.detail) ? 1 : 2, 0.36, sp[0] - (spec.polizei ? 0.03 : 0), sp[1]); if (f) { traeger.add(f); fahrer = f; } }
     return {
       root, bodyG, aussen, spoilerG, wheels, paint, glas, trim, paintMat, glasMat, trimMat, felgeMat, headMat, tailMat, blob, fahrer, lenkrad, camInnen, camHaube, innen, auspuff: auspuff.map(p => [p[0] * sx, p[1] * sy + hebe, p[2] * sz]), traeger,
       dims: { L, W, H: vm.y1 * sy, R, wb: zFA - zRA, zFA, zRA, clr: 0.13, deck: hb[1] * sy - 0.4, mitte: false },
@@ -6168,10 +6180,10 @@ const Flotte = {
     };
   },
   /* Parkendes Auto als zwei Gitter: Lack (wird je Auto eingefärbt) und der Rest mit Rädern */
-  parker(k, fern) {
+  parker(k, fern, klar) {
     const lod = G.q.lambert ? 3 : fern ? 2 : G.q.glatt > 0 ? 1 : 2, Gk = this.geo[k][lod] || this.geo[k][2], S = this.spec[k], rest = new GeoBuilder(); rest.uvFest = true;
     const kopie = g => { const c = new THREE.BufferGeometry(); for (const a in g.attributes) c.setAttribute(a, g.attributes[a]); c.setIndex(g.index); return c; };
-    if (Gk.glass) rest.addGeo(kopie(Gk.glass), null, C(0x0b1118));
+    if (Gk.glass && !klar) rest.addGeo(kopie(Gk.glass), null, C(0x0b1118));
     for (const m of ['trim', 'metal', 'lamp']) if (Gk[m]) rest.addGeo(kopie(Gk[m]), null, null);
     const Gw = this.geo['w' + S.w][1], mt = new THREE.Matrix4(), q = new THREE.Quaternion(), sk = S.r / 0.345;
     for (const [s, z] of [[1, S.zf], [-1, S.zf], [1, S.zr], [-1, S.zr]]) {
@@ -6179,7 +6191,11 @@ const Flotte = {
       if (fern) { const rd = new THREE.CylinderGeometry(0.335, 0.335, 0.2, 12); rd.rotateZ(Math.PI / 2); rest.addGeo(rd, mt, C(0x17181a)); const fl = new THREE.CylinderGeometry(0.22, 0.22, 0.215, 10); fl.rotateZ(Math.PI / 2); rest.addGeo(fl, mt, C(0x8d9196)); continue; }
       rest.addGeo(kopie(Gw.trim), mt, null); rest.addGeo(kopie(Gw.metal), mt, null);
     }
-    return { lack: Gk.paint, rest: rest.build() };
+    /* hinter klaren Scheiben: Wanne, Sitze, Armaturenbrett und Lenkrad, sonst schaut man durch das Auto hindurch */
+    if (klar) { const M = this.mass[k], kn = { sedan: 'limo', hatch: 'kompakt', suv: 'suv', van: 'van', sport: 'super' }[k] || 'limo', [ey, ez] = sitzPlatz(kn), b = S.hw * 0.86, grau = C(0x17191d), sitz = C(0x24272d), q = (x, y, z, w, h, t, f, rx) => { const g = new THREE.BoxGeometry(w, h, t, 1, 1, 1); if (rx) g.rotateX(rx); g.translate(x, y, z); rest.addGeo(g, null, f); }; void M;
+      q(0, ey - 0.62, ez - 0.35, b * 2, 0.34, 2.3, grau); q(0, ey - 0.33, ez + 0.72, b * 1.94, 0.2, 0.42, grau, 0.12); for (const x of [0.36, -0.36]) { q(x, ey - 0.3, ez - 0.36, 0.46, 0.62, 0.13, sitz, -0.16); q(x, ey - 0.005, ez - 0.41, 0.25, 0.17, 0.09, sitz, -0.1); } if (k !== 'sport') { q(0, ey - 0.3, ez - 1.12, b * 1.7, 0.56, 0.15, sitz, -0.2); for (const x of [0.36, -0.36]) q(x, ey - 0.02, ez - 1.17, 0.24, 0.13, 0.08, sitz, -0.15); }
+      const l = new THREE.TorusGeometry(0.172, 0.015, 6, 22); l.rotateX(0.36); l.translate(0.36, ey - 0.352, ez + 0.4); rest.addGeo(l, null, C(0x0c0d0f)); }
+    return { lack: Gk.paint, rest: rest.build(), glas: klar ? (this.geo[k][0] || Gk).glass : null };
   },
 };
 
@@ -6816,6 +6832,7 @@ function baueCockpit(spec, o) {
   const camInnen = new THREE.Object3D(); camInnen.position.set(ex, ey + 0.005, -0.02); camInnen.rotation.order = 'YXZ'; camInnen.rotation.set(-0.05, Math.PI, 0); bodyG.add(camInnen);
 
   buendle(bodyG); buendle(lenkrad); buendle(saeule);
+  const mensch = o.ohneFahrer ? null : Fahrer.imCockpit(bodyG, saeule, lenkrad, ex, ey, la === 2);
   /* Anzeigen malen */
   const g = cv.getContext('2d'), g2 = cv2.getContext('2d'), stil = spec.anzeige || 0, F = [['#f2efe6', '#ff4a2a', '#ffc400'], ['#d6f0ff', '#28a8ff', '#37e0ff'], ['#ffffff', '#ff2a1a', '#2aff6a'], ['#ffe7b0', '#e0a83a', '#ffd777']][stil], vEnd = Math.ceil(spec.vmax * 1.1 / 50) * 50;
   const uhr = (cx, cy, r, wert, max, schritt, text, einheit) => {
@@ -6832,9 +6849,9 @@ function baueCockpit(spec, o) {
   const maleKarte = (karte, x, z) => { g2.fillStyle = '#10131a'; g2.fillRect(0, 0, 512, 288); g2.strokeStyle = '#1c2230'; g2.lineWidth = 1; for (let k = 0; k < 17; k++) { g2.beginPath(); g2.moveTo(k * 32, 34); g2.lineTo(k * 32, 288); g2.moveTo(0, 34 + k * 32); g2.lineTo(512, 34 + k * 32); g2.stroke(); } if (karte) { const q = karte.width, m = 2.0; g2.save(); g2.beginPath(); g2.rect(0, 34, 512, 254); g2.clip(); g2.translate(256, 170); g2.scale(m, m); g2.translate(-x, -z); g2.drawImage(karte, 0, 0); g2.restore(); g2.fillStyle = F[2]; g2.beginPath(); g2.arc(256, 170, 11, 0, TAU); g2.fill(); g2.lineWidth = 3; g2.strokeStyle = '#fff'; g2.stroke(); } g2.fillStyle = '#0a0c11'; g2.fillRect(0, 0, 512, 34); g2.fillStyle = F[0]; g2.font = '600 19px Barlow, Arial'; g2.textAlign = 'left'; g2.textBaseline = 'middle'; g2.fillText('Navigation', 14, 18); g2.textAlign = 'right'; g2.fillText(new Date().toTimeString().slice(0, 5) + '   22 °C', 498, 18); tex2.needsUpdate = true; };
   male(0, 0.05, spec.elektro ? 'P' : 'N'); maleKarte(null);
   let tB = 0, tK = 0; const mats = [M.lack, M.spiegel, M.zier, M.chrom]; if (M.haube) mats.push(M.haube);
-  return { bodyG, camInnen, lenkrad, fahrer: null, eye: { x: ex, y: ey }, dispose() { tex.dispose(); tex2.dispose(); },
+  return { bodyG, camInnen, lenkrad, fahrer: null, eye: { x: ex, y: ey }, dispose() { tex.dispose(); tex2.dispose(); if (mensch) mensch.dispose(); },
     /* einmal je Bild, solange man innen sitzt */
-    bild(R, dt) { const P = R.P; if ((tB -= dt) <= 0) { tB = 0.05; male(Math.hypot(P.vx, P.vz) * 3.6, P.drehzahl, P.v < -0.5 && !R.frei ? 'R' : P.p.elektro ? 'D' : P.gang, P.p.nitro ? P.tank : undefined); } if ((tK -= dt) <= 0) { tK = 0.12; maleKarte(R.karte, R.kx(P.x), R.kz(P.z)); } if (spec.ambiente === 6) licht.color.setHSL((G.time * 0.08) % 1, 1, 0.6); },
+    bild(R, dt) { const P = R.P; if (mensch) mensch.schritt(); if ((tB -= dt) <= 0) { tB = 0.05; male(Math.hypot(P.vx, P.vz) * 3.6, P.drehzahl, P.v < -0.5 && !R.frei ? 'R' : P.p.elektro ? 'D' : P.gang, P.p.nitro ? P.tank : undefined); } if ((tK -= dt) <= 0) { tK = 0.12; maleKarte(R.karte, R.kx(P.x), R.kz(P.z)); } if (spec.ambiente === 6) licht.color.setHSL((G.time * 0.08) % 1, 1, 0.6); },
     spiegel(tex) { for (const m of mats) { m.envMap = tex; m.needsUpdate = true; } }, bremslicht() {} };
 }
 const NEONAMB = [0, 0xfff0d8, 0x2a7bff, 0xff2a20, 0xa040ff, 0x2aff6a, 0xffffff];
@@ -7311,6 +7328,8 @@ function baueStadt(scene, tr, city, atName) {
     for (const b of belegt) if ((b[0] - x) * (b[0] - x) + (b[1] - z) * (b[1] - z) < (b[2] + r) * (b[2] + r)) return false;
     belegt.push([x, z, r]); return true;
   };
+  /* nur nachsehen, ohne zu belegen, und ohne die Häuser: deren Kreise ragen über den Gehweg */
+  c.gehtDurch = (x, z, r) => !belegt.some(b => b[2] < 4 && (b[0] - x) * (b[0] - x) + (b[1] - z) * (b[1] - z) < (b[2] + r) * (b[2] + r));
   /* lokale Koordinaten eines gedrehten Objekts in Weltkoordinaten */
   c.lok = (x, z, rot) => { const cs = Math.cos(rot), sn = Math.sin(rot); return (lx, lz) => [x + lx * cs + lz * sn, z - lx * sn + lz * cs]; };
   c.zyl = (x, y0, z, r0, r1, h, farbe, seg, b) => (b || B.plain).put(new THREE.CylinderGeometry(r1, r0, h, seg || 12), x, y0 + h / 2, z, farbe);
@@ -7568,7 +7587,7 @@ function baueStadt(scene, tr, city, atName) {
     /* Zuschauer hinter der Betonwand: dicht an Start und Ziel, sonst in kleinen Gruppen */
     const haut = [0xf1c9a5, 0xd9a47a, 0xb07a52, 0x8a5a3a, 0x5c3a26], hemd = [0xd8322a, 0x1f5fd7, 0xf2c230, 0x2f8a4a, 0xf2f2f0, 0x222428, 0xe0762a, 0x8a3bb0];
     const folge = []; for (let i = N - 29; i < N - 2; i += 2) folge.push(i); for (let i = 3; i < N - 30; i += 2) folge.push(i);
-    for (const i of folge) {
+    for (const i of tr.segmente && leuteMax ? [] : folge) {
       const nahStart = !tr.jagd && (i < 46 || i > N - 30), gruppe = Math.floor(i / 26) % 3 === 0;
       if (!(nahStart || gruppe) || R() > (nahStart ? 0.85 : 0.5) * Math.sqrt(D)) continue;
       for (const s of [1, -1]) for (let k = 0, n = nahStart ? 2 : 1 + ((R() * 2) | 0); k < n; k++) {
@@ -7580,6 +7599,16 @@ function baueStadt(scene, tr, city, atName) {
         B.plain.put(new THREE.SphereGeometry(0.115 * gr, 7, 5), x, by + 1.56 * gr, z, C(haut[(R() * haut.length) | 0]));
         if (R() < 0.3) for (const e of [-1, 1]) B.plain.beam([x + tx[i] * e * 0.2, by + 1.3 * gr, z + tz[i] * e * 0.2], [x + tx[i] * e * 0.36, by + 1.86 * gr, z + tz[i] * e * 0.36], 0.08, f);
       }
+    }
+    /* Fußgänger auf dem Gehweg vor den Läden, dazu kleine Gruppen im Gespräch */
+    if (leuteMax) {
+      const wege = [], reden = [], mehr = G.q.glatt > 0 ? 1 : 0.45;
+      const offen = (p, r, off) => tr.abstand(p[0], p[1]) > off - 0.6 && c.gehtDurch(p[0], p[1], r), strecke = (i0, i1, s, off) => { for (let i = i0; i <= i1; i++) if (!offen(ort(i, s, off), 0.3, off)) return i - 2; return i1; };
+      const weg = (i0, i1, s, n) => { for (let k = 0; k < n; k++) { let e = -1, a0 = i0, off = 0; for (let q = 0; q < 6 && e < a0 + 6; q++) { off = tr.halfW + 7.9 + R() * 1.5; a0 = i0 + ((R() * 4) | 0); e = strecke(a0, i1, s, off); if (e < a0 + 6) { a0 = i0 + 8 + ((R() * 6) | 0); e = strecke(a0, i1, s, off); } } if (e < a0 + 6) continue; const a = ort(a0, s, off), b = ort(e, s, off); wege.push([a[0], by, a[1], 0, 0.95 + R() * 0.1, { geht: [a[0], a[1], b[0], b[1]] }]); } };
+      const paar = (i, s) => { const off = tr.halfW + 9.3, p = ort(i, s, off); if (!offen(p, 0.6, off)) return; const w = R() * TAU, r = 0.5; for (const q of [0, 1]) { const m = q ? 1 : -1; reden.push([p[0] + Math.sin(w) * r * m, by, p[1] + Math.cos(w) * r * m, w + (q ? Math.PI : 0), 0.96 + R() * 0.08, { mit: q }]); } c.reserviere(p[0], p[1], 0.8); };
+      if (tr.segmente) { for (const g of tr.segmente) for (const s of [1, -1]) { if (R() < 0.45 * mehr) paar(g.ab + 5 + ((R() * 28) | 0), s); weg(g.ab + 1, g.bis - 2, s, 1 + (R() < 0.55 * mehr ? 1 : 0) + (R() < 0.3 * mehr ? 1 : 0)); if (R() < 0.35 * mehr) { const i = g.ab + 3 + ((R() * 32) | 0), off = tr.halfW + 5.6, p = ort(i, s, off); if (offen(p, 0.4, off)) reden.push([p[0], by, p[1], Math.atan2(-nx[i] * s, -nz[i] * s) + (R() - 0.5) * 2, 0.97 + R() * 0.07, 'steht']); } } }
+      else for (let i = 4; i < N - 34; i += 15) { let j = i; while (j < i + 26 && Math.abs(K[j]) < 0.0025) j++; if (j - i < 12) continue; for (const s of [1, -1]) { if (R() < 0.7 * mehr + 0.15) weg(i, j - 1, s, 1 + (R() < 0.4 * mehr ? 1 : 0)); if (R() < 0.3 * mehr) paar(i + 6, s); } }
+      const alle = leute.length + wege.length + reden.length, max = tr.segmente ? leuteMax * 1.25 : leuteMax; if (alle > max) leute.length = Math.max(0, Math.round(max - wege.length - reden.length)); leute.push(...wege, ...reden);
     }
     /* Werbebanner quer über die Straße */
     for (let i = 60, k = 0; i < N - 30; i += 85, k++) {
@@ -8777,61 +8806,202 @@ function landBedarf(city, atName) {
   return b;
 }
 
-/* Teil 4b: Zuschauer aus den Rocketbox-Figuren (Microsoft, MIT-Lizenz). Jede Figur wird einmal in Pose gebracht
-   und dann als festes Gitter vielfach aufgestellt. */
+/* Teil 4b: Menschen. Figuren und Bewegungsaufnahmen aus der Microsoft Rocketbox Avatar Library (MIT-Lizenz).
+   Alle Haltungen liegen fertig gerechnet in einer Tafel auf der Grafikkarte: dort bewegt sich jede Figur einzeln,
+   ohne dass der Prozessor Knochen rechnen muss. */
 const Leute = {
-  bereit: false, formen: [],
+  bereit: false, figuren: [], alle: [], netze: [], kopf: null, bew: null, szene: null, halt: 0,
+  /* vor einem Rennen kurz auf die Figuren warten, sonst wäre die Straße leer */
+  warte(ms) { const t0 = performance.now(); return new Promise(ok => { const p = () => (G.q.lambert || this.fertig || this.figuren.length >= (G.mobile ? 5 : 9) || performance.now() - t0 > ms ? ok() : setTimeout(p, 80)); p(); }); },
   lade() {
-    if (!THREE.GLTFLoader) return Promise.resolve();
-    const lader = new THREE.GLTFLoader();
-    return Promise.all(['f1', 'm1', 'f2', 'm2'].map(n => new Promise(ok => lader.load('leute/' + n + '.json', g => {
-      try { const a = this.backe(g.scene, false), b = this.backe(g.scene, true); this.formen.push(a, b); } catch (e) { if (window.console) console.warn('Figur ausgelassen', e && e.message); }
-      ok();
-    }, undefined, () => ok())))).then(() => { this.bereit = this.formen.length > 1; });
+    const hol = (n, a) => fetch('leute/' + n).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return a ? r.arrayBuffer() : r.json(); });
+    const liste = (G.mobile ? ['f1', 'm2', 'f3', 'm1', 'f6', 'm4', 'k1', 'm3', 'p1'] : ['f1', 'm2', 'f3', 'm1', 'f6', 'm4', 'k1', 'm3', 'f4', 'm6', 'k2', 'f2', 'm5', 'f5', 'p1']);
+    return Promise.all([hol('figuren.json'), hol('bewegung.bin', true)]).then(([k, b]) => {
+      this.kopf = k; this.bew = new Int16Array(b); this.nB = k._.knochen.length; this.clips = k._.clips;
+      /* eine Figur nach der anderen, damit das Menü nicht stockt */
+      return liste.reduce((kette, id) => kette.then(() => hol(id + '.bin', true)).then(d => new Promise(ok => setTimeout(() => { try { this.figuren.push(this.baue(id, d)); if (this.figuren.length >= 4) this.bereit = true; } catch (e) { if (window.console) console.warn('Figur ausgelassen', id, e && e.message); } ok(); }, 0))), Promise.resolve());
+    }).catch(e => { if (window.console) console.warn('Figuren fehlen', e && e.message); }).then(() => { this.fertig = true; });
   },
-  /* Arme aus der T-Stellung nach unten oder jubelnd nach oben drehen, dann die Haut fest ausrechnen */
-  backe(szene, jubel) {
-    szene.updateMatrixWorld(true);
-    const v = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), tmp = new THREE.Vector3(), q = new THREE.Quaternion(), pq = new THREE.Quaternion(), bq = new THREE.Quaternion(), alt = [];
-    szene.traverse(o => {
-      if (!o.isBone || !/UpperArm$/.test(o.name) || !o.children[0]) return;
-      alt.push([o, o.quaternion.clone()]);
-      o.getWorldPosition(a); o.children[0].getWorldPosition(b); v.copy(b).sub(a).normalize();
-      const ziel = jubel ? new THREE.Vector3(v.x * 0.5, 1, v.z * 0.5).normalize() : new THREE.Vector3(v.x * 0.16, -1, v.z * 0.16).normalize();
-      q.setFromUnitVectors(v, ziel); o.parent.getWorldQuaternion(pq); o.getWorldQuaternion(bq);
-      o.quaternion.copy(pq.invert()).multiply(q).multiply(bq);
-    });
-    szene.updateMatrixWorld(true);
-    const teile = [], box = new THREE.Box3(), m = new THREE.Matrix4();
-    szene.traverse(o => {
-      if (!o.isSkinnedMesh) return;
-      const geo = o.geometry, p = geo.attributes.position, si = geo.attributes.skinIndex, sw = geo.attributes.skinWeight, sk = o.skeleton, n = p.count, out = new Float32Array(n * 3);
-      const pf = p.normalized ? 1 / 32767 : 1, wf = sw.normalized ? 1 / (sw.array instanceof Uint8Array ? 255 : 65535) : 1;
-      const mats = sk.bones.map((bn, k) => new THREE.Matrix4().multiplyMatrices(bn.matrixWorld, sk.boneInverses[k]));
-      for (let i = 0; i < n; i++) {
-        a.set(p.getX(i) * pf, p.getY(i) * pf, p.getZ(i) * pf).applyMatrix4(o.bindMatrix); v.set(0, 0, 0); let ws = 0;
-        const W = [sw.getX(i), sw.getY(i), sw.getZ(i), sw.getW(i)], I = [si.getX(i), si.getY(i), si.getZ(i), si.getW(i)];
-        for (let k = 0; k < 4; k++) { const w = W[k] * wf; if (!w) continue; v.addScaledVector(tmp.copy(a).applyMatrix4(mats[I[k]]), w); ws += w; }
-        if (ws > 0) v.multiplyScalar(1 / ws); else v.copy(a);
-        v.applyMatrix4(o.bindMatrixInverse).applyMatrix4(o.matrixWorld); out[i * 3] = v.x; out[i * 3 + 1] = v.y; out[i * 3 + 2] = v.z; box.expandByPoint(v);
-      }
-      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(out, 3)); g.setAttribute('uv', geo.attributes.uv); g.setIndex(geo.index);
-      teile.push({ g, map: o.material.map, durch: /opacity/.test(o.material.name) });
-    });
-    const s = 1.72 / Math.max(0.01, box.max.y - box.min.y), cx = (box.min.x + box.max.x) / 2, cz = (box.min.z + box.max.z) / 2;
-    for (const t of teile) { t.g.translate(-cx, -box.min.y, -cz); t.g.scale(s, s, s); t.g.computeVertexNormals(); }
-    for (const [o, qa] of alt) o.quaternion.copy(qa);
-    return teile;
-  },
-  /* stellt die Figuren auf: liste aus [x, y, z, Drehung, Größe] */
-  stelle(scene, liste) {
-    const n = this.formen.length, d = new THREE.Object3D(), form = k => Math.min(n - 1, (k % Math.max(1, n >> 1)) * 2 + (k % 5 === 0 ? 1 : 0));
-    for (let f = 0; f < n; f++) {
-      const teil = liste.filter((p, k) => form(k) === f); if (!teil.length) continue;
-      const ein = Buendel.ausListe(teil);
-      for (const t of this.formen[f]) Buendel.setze(scene, t.g, new THREE.MeshStandardMaterial({ map: t.map, roughness: 0.85, metalness: 0, envMapIntensity: 0.4, alphaTest: t.durch ? 0.5 : 0 }), ein, { weit: 170, fern: t.fern || (t.fern = vereinfache(t.g, 0.042)), fernAb: 2, gross: 24, hoch: 3, schatten: !t.durch });
+  /* Haltung einer Zeile für eine Figur: Weltmatrizen aller Knochen (in Metern, Figur steht im Ursprung) */
+  haltung(K, zeile, W, zusatz) {
+    const nB = this.nB, b = this.bew, el = this.kopf._.eltern, o = zeile * (nB * 4 + 4), q = this._q || (this._q = new THREE.Quaternion()), p = this._p || (this._p = new THREE.Vector3()), e = this._e || (this._e = new THREE.Vector3(1, 1, 1)), hh = K.lage[0][1] / 0.8952;
+    for (let k = 0; k < nB; k++) {
+      const a = o + 4 + k * 4; q.set(b[a], b[a + 1], b[a + 2], b[a + 3]).normalize(); if (k === 0) p.set(b[o] / 32767 * 2 * hh, b[o + 1] / 32767 * 2 * hh, b[o + 2] / 32767 * 2 * hh); else p.fromArray(K.lage[k]);
+      if (zusatz) zusatz(k, q, p, W); const m = W[k] || (W[k] = new THREE.Matrix4()); m.compose(p, q, e); if (el[k] >= 0) m.premultiply(W[el[k]]);
     }
+    return W;
   },
+  teile(id, puffer) {
+    const K = this.kopf[id], n = K.nV, g = {}; let o = 0; const nimm = (T, z) => { const a = new T(puffer, o, z); o += a.byteLength; o = (o + 3) & ~3; return a; };
+    const p = nimm(Int16Array, n * 4), pos = new Float32Array(n * 3); for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) pos[i * 3 + k] = p[i * 4 + k] * 2.2 / 32767;
+    g.pos = pos; g.nor = nimm(Int8Array, n * 4); g.uv = nimm(Uint16Array, n * 2); g.kn = nimm(Uint8Array, n * 4); g.gw = nimm(Uint8Array, n * 4); g.idx = K.stufen.map(z => nimm(Uint16Array, z)); return g;
+  },
+  baue(id, puffer) {
+    const K = this.kopf[id], T = this.teile(id, puffer), nB = this.nB, ge = id[0] === 'f' || id === 'k1' ? 'f' : 'm', F = { id, K, T, ge, kind: id[0] === 'k', dienst: id[0] === 'p', hoehe: K.hoehe, clip: {}, inv: K.inv.map(a => new THREE.Matrix4().fromArray(a)) };
+    /* nur die eigenen Bewegungen in die Tafel */
+    const namen = Object.keys(this.clips).filter(c => c.startsWith(ge + '_')); let z = 0; for (const c of namen) { const C0 = this.clips[c]; F.clip[c.slice(2)] = { ab: z, n: C0.n, dauer: C0.dauer, tempo: C0.tempo * (K.lage[0][1] / 0.8952) }; z += C0.n; }
+    const daten = new Uint16Array(nB * 3 * z * 4), W = [], M = new THREE.Matrix4(), h = THREE.DataUtils.toHalfFloat; let r = 0;
+    for (const c of namen) { const C0 = this.clips[c]; for (let i = 0; i < C0.n; i++, r++) { this.haltung(K, C0.ab + i, W); for (let k = 0; k < nB; k++) { const e = M.multiplyMatrices(W[k], F.inv[k]).elements, a = (r * nB * 3 + k * 3) * 4; for (let q = 0; q < 3; q++) for (let s = 0; s < 4; s++) daten[a + q * 4 + s] = h(e[s * 4 + q]); } } }
+    const t = new THREE.DataTexture(daten, nB * 3, z, THREE.RGBAFormat, THREE.HalfFloatType); t.minFilter = t.magFilter = THREE.NearestFilter; t.generateMipmaps = false; t.needsUpdate = true; F.tafel = t;
+    /* ein flaches Telefon in der rechten Hand, sichtbar nur beim Tippen */
+    const hand = this.kopf._.knochen.indexOf('R_Hand'), box = new THREE.BoxGeometry(0.155, 0.009, 0.076), n = K.nV, m = n + 24, HI = new THREE.Matrix4().copy(F.inv[hand]).invert().multiply(new THREE.Matrix4().makeTranslation(0.105, 0.04, 0.0)); box.applyMatrix4(HI);
+    const pos = new Float32Array(m * 3), nor = new Int8Array(m * 4), uv = new Uint16Array(m * 2), kn = new Uint8Array(m * 4), gw = new Uint8Array(m * 4); pos.set(T.pos); nor.set(T.nor); uv.set(T.uv); kn.set(T.kn); gw.set(T.gw); pos.set(box.attributes.position.array, n * 3);
+    for (let i = 0; i < 24; i++) { for (let k = 0; k < 3; k++) nor[(n + i) * 4 + k] = box.attributes.normal.array[i * 3 + k] * 127; nor[(n + i) * 4 + 3] = 127; uv[(n + i) * 2] = 65000; uv[(n + i) * 2 + 1] = 32000; kn[(n + i) * 4] = hand; gw[(n + i) * 4] = 255; }
+    const A = { position: new THREE.BufferAttribute(pos, 3), normal: new THREE.BufferAttribute(nor, 4, true), uv: new THREE.BufferAttribute(uv, 2, true), aKn: new THREE.BufferAttribute(kn, 4), aGw: new THREE.BufferAttribute(gw, 4, true) }, tel = Array.from(box.index.array).map(i => i + n);
+    F.geo = T.idx.map((ix, s) => { const g = new THREE.BufferGeometry(); for (const a in A) g.setAttribute(a, A[a]); g.setIndex(s < 2 ? Array.from(ix).concat(tel) : Array.from(ix)); return g; });
+    const bild = (n, daten) => { const q = new THREE.Texture(), i = new Image(); q.flipY = false; q.anisotropy = Math.min(4, G.aniso); if (!daten) q.encoding = THREE.sRGBEncoding; i.onload = () => { q.image = i; q.needsUpdate = true; }; i.src = 'leute/' + n + '.webp'; return q; };
+    F.farbe = bild(id); F.relief = bild(id + '_n', true);
+    return F;
+  },
+  /* Baustein für den Vertexteil: vier Knochen, zwischen zwei Bildern und beim Wechsel zwischen zwei Bewegungen überblendet */
+  _kopfteil: ['attribute vec4 aKn; attribute vec4 aGw; attribute vec4 iBild; attribute vec4 iAlt; attribute vec3 iTon; uniform highp sampler2D tKn; varying vec3 vTon;',
+    'void mach(float z, float k, float g, inout vec4 a, inout vec4 b, inout vec4 c){ int x = int(k) * 3, y = int(z); a += texelFetch(tKn, ivec2(x, y), 0) * g; b += texelFetch(tKn, ivec2(x + 1, y), 0) * g; c += texelFetch(tKn, ivec2(x + 2, y), 0) * g; }',
+    'void zeile(float z, float g, inout vec4 a, inout vec4 b, inout vec4 c){ mach(z, aKn.x, aGw.x * g, a, b, c); if (aGw.y > 0.0) mach(z, aKn.y, aGw.y * g, a, b, c);\n#ifndef GROB\nif (aGw.z > 0.0) mach(z, aKn.z, aGw.z * g, a, b, c); if (aGw.w > 0.0) mach(z, aKn.w, aGw.w * g, a, b, c);\n#endif\n}',
+    'vec4 kA, kB, kC; void knochen(){ kA = kB = kC = vec4(0.0);\n#ifdef GROB\nfloat su = 1.0 / max(0.01, aGw.x + aGw.y); zeile(iBild.x, su, kA, kB, kC);\n#else\nfloat u = iAlt.y; zeile(iBild.x, (1.0 - iBild.z) * (1.0 - u), kA, kB, kC); if (iBild.z > 0.0) zeile(iBild.y, iBild.z * (1.0 - u), kA, kB, kC); if (u > 0.0) zeile(iAlt.x, u, kA, kB, kC);\n#endif\n}',
+    'vec3 beuge(vec3 p, float w){ vec4 q = vec4(p, w); return vec3(dot(kA, q), dot(kB, q), dot(kC, q)); }'].join('\n') + '\n',
+  stoff(F, stufe) {
+    const m = new THREE.MeshStandardMaterial({ map: F.farbe, normalMap: stufe < 2 && G.q.phys ? F.relief : null, roughness: 0.82, metalness: 0, envMapIntensity: 0.62, alphaTest: 0.42 }); if (m.normalMap) m.normalScale.set(0.9, 0.9);
+    m.defines = Object.assign(m.defines || {}, stufe > 1 ? { GROB: 1 } : {}, stufe < 2 ? { HAUT: 1 } : {});
+    m.onBeforeCompile = s => {
+      s.uniforms.tKn = { value: F.tafel };
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + Leute._kopfteil).replace('#include <beginnormal_vertex>', 'knochen(); vTon = iTon; vec3 objectNormal = normalize(beuge(normal.xyz, 0.0));').replace('#include <begin_vertex>', 'vec3 transformed = beuge(position, 1.0); if (aGw.x > 0.99 && iBild.w < 0.5 && gl_VertexID >= ' + F.K.nV + ') transformed = vec3(0.0);');
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vTon; float haut = 0.0, glanz = 0.24;')
+        /* Haut erkennt man am Farbton, alles andere am Körper ist Kleidung und bekommt je Person eine eigene Tönung */
+        .replace('#include <map_fragment>', '#include <map_fragment>\n{ vec3 f = diffuseColor.rgb; float mx = max(f.r, max(f.g, f.b)) + 0.001, sa = (mx - min(f.r, min(f.g, f.b))) / mx, w = (f.g - f.b) / (f.r - f.b + 0.001); haut = step(f.g, f.r) * step(f.b, f.g) * smoothstep(0.2, 0.34, sa) * (1.0 - smoothstep(0.82, 0.95, sa)) * smoothstep(0.1, 0.22, w) * (1.0 - smoothstep(0.62, 0.78, w)); if (vUv.x < 0.6667) diffuseColor.rgb = mix(f * vTon, f, haut); else haut = max(haut, 0.75) * step(vUv.y, 0.36); }')
+        .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = roughness;\n#ifdef USE_NORMALMAP\nglanz = texture2D(normalMap, vUv).b;\nroughnessFactor = clamp(0.98 - glanz * 0.75, 0.32, 1.0);\n#endif\nroughnessFactor = mix(roughnessFactor, min(roughnessFactor, 0.62), haut);')
+        .replace('#include <normal_fragment_maps>', '#ifdef USE_NORMALMAP\n{ vec2 xy = texture2D(normalMap, vUv).rg * 2.0 - 1.0; vec3 mapN = vec3(xy * normalScale, sqrt(max(0.0, 1.0 - dot(xy, xy)))); normal = perturbNormal2Arb(-vViewPosition, normal, mapN, faceDirection); }\n#endif')
+        /* Licht dringt ein Stück in die Haut ein: warmer Rand statt harter Kante zum Schatten */
+        .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n#if defined( HAUT ) && NUM_DIR_LIGHTS > 0\n{ float nl = dot(normal, directionalLights[0].direction), wr = clamp((nl + 0.45) / 1.45, 0.0, 1.0) - clamp(nl, 0.0, 1.0); reflectedLight.directDiffuse += haut * wr * directionalLights[0].color * diffuseColor.rgb * vec3(0.5, 0.2, 0.13) * 0.55; }\n#endif');
+    };
+    m.customProgramCacheKey = () => 'leute' + (stufe > 1 ? 'g' : 'f') + F.K.nV; return m;
+  },
+  tiefe(F) {
+    const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: F.farbe, alphaTest: 0.42 });
+    m.onBeforeCompile = s => { s.uniforms.tKn = { value: F.tafel }; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + Leute._kopfteil).replace('#include <begin_vertex>', 'knochen(); vTon = iTon; vec3 transformed = beuge(position, 1.0); if (iBild.w < 0.5 && gl_VertexID >= ' + F.K.nV + ') transformed = vec3(0.0);'); };
+    m.customProgramCacheKey = () => 'leutetiefe' + F.K.nV; return m;
+  },
+  leer() { for (const n of this.netze) { n.im.geometry.dispose(); n.im.material.dispose(); if (n.im.customDepthMaterial) n.im.customDepthMaterial.dispose(); } this.netze.length = 0; this.alle.length = 0; this.szene = null; this.wege = null; },
+  TON: [[1, 1, 1], [1, 1, 1], [0.62, 0.7, 0.95], [0.95, 0.66, 0.6], [0.66, 0.85, 0.68], [0.95, 0.85, 0.6], [0.55, 0.55, 0.58], [0.8, 0.68, 0.9]],
+  /* stellt Menschen auf: liste aus [x, y, z, Drehung, Größe, Art]. Art: zuschauer, steht, oder { geht: [x0, z0, x1, z1] }, { mit: 0 oder 1 } für Gespräche */
+  stelle(scene, liste) {
+    const auswahl = this.figuren.filter(f => !f.dienst); if (!auswahl.length) return; if (this.szene !== scene) { this.leer(); this.szene = scene; }
+    const R = rng(liste.length * 7 + 3), n = auswahl.length;
+    liste.forEach((p, i) => { const F = auswahl[(R() * n) | 0], a = p[5], P = { F, x: p[0], y: p[1], z: p[2], th: p[3] || 0, s: (p[4] || 1), hx: p[0], hz: p[2], hth: p[3] || 0, ax: 0, az: 0, ton: this.TON[(R() * this.TON.length) | 0], r: R, bis: 0, c: null, t: 0, alt: 0, um: 0, laut: R() };
+      if (a && a.geht) { P.art = 'geht'; P.w = a.geht; P.u = R(); P.dir = R() < 0.5 ? 1 : -1; P.eilt = R() < 0.25; } else if (a && a.mit !== undefined) { P.art = 'rede'; P.rolle = a.mit; } else P.art = a || 'zuschauer';
+      this.waehle(P, false); P.t = R() * P.c.dauer; P.um = 0; P.bis = R() * 5; this.alle.push(P); });
+    /* je Figur und Feinheitsstufe ein Netz */
+    const zahl = new Map(); for (const P of this.alle) zahl.set(P.F, (zahl.get(P.F) || 0) + 1); for (const q of this.netze) { scene.remove(q.im); q.im.geometry.dispose(); } this.netze.length = 0;
+    for (const [F, z] of zahl) for (let s = 0; s < 3; s++) {
+      const max = s === 0 ? Math.min(z, 12) : s === 1 ? Math.min(z, 40) : z, g = F.geo[s].clone(); for (const a in F.geo[s].attributes) g.setAttribute(a, F.geo[s].attributes[a]);
+      const ib = new THREE.InstancedBufferAttribute(new Float32Array(max * 4), 4), ia = new THREE.InstancedBufferAttribute(new Float32Array(max * 4), 4), it = new THREE.InstancedBufferAttribute(new Float32Array(max * 3), 3); for (const [a, b] of [['iBild', ib], ['iAlt', ia], ['iTon', it]]) { b.setUsage(THREE.DynamicDrawUsage); g.setAttribute(a, b); }
+      const im = new THREE.InstancedMesh(g, this.stoff(F, s), max); im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); im.frustumCulled = false; im.castShadow = s < 2 && !!G.q.shadow; im.receiveShadow = s < 2; if (im.castShadow) im.customDepthMaterial = this.tiefe(F); im.visible = false; scene.add(im);
+      this.netze.push({ F, s, im, max, n: 0, ib, ia, it });
+    }
+    this.nach = new Map(); for (const q of this.netze) { if (!this.nach.has(q.F)) this.nach.set(q.F, []); this.nach.get(q.F)[q.s] = q; }
+  },
+  waehle(P, nah) {
+    const r = Math.random(), C0 = P.F.clip; let c;
+    if (P.art === 'geht') c = P.eilt ? 'eilen' : 'gehen'; else if (P.art === 'rede') { P.rolle = 1 - P.rolle; c = P.rolle ? (r < 0.75 ? 'reden' : 'lachen') : 'hoeren'; }
+    else if (P.art === 'steht') c = r < 0.4 ? 'stehen' : r < 0.7 ? 'umsehen' : 'tippen';
+    else if (nah) c = r < 0.3 ? 'jubel1' : r < 0.55 ? 'jubel2' : r < 0.78 ? 'klatschen' : r < 0.93 ? 'winken' : 'tippen'; else c = r < 0.34 ? 'stehen' : r < 0.6 ? 'umsehen' : r < 0.74 ? 'klatschen' : r < 0.86 ? 'tippen' : r < 0.93 ? 'winken' : 'jubel2';
+    this.setze(P, c);
+  },
+  setze(P, c) { const C1 = P.F.clip[c]; if (P.c === C1) return; if (P.c) { P.alt = P.c.ab + Math.min(P.c.n - 1, Math.floor(P.t / P.c.dauer * P.c.n)); P.um = 1; } P.c = C1; P.cn = c; P.t = 0; },
+  update(cam) {
+    if (!this.alle.length || !this.szene) return; const jetzt = G.time, dt = clamp(jetzt - (this._t || jetzt), 0, 0.1); this._t = jetzt;
+    const R = G.race && G.race.scene === this.szene ? G.race : null, au = R ? R.P : null, vau = au ? Math.hypot(au.vx, au.vz) : 0, cx = cam.position.x, cz = cam.position.z, cy = cam.position.y, F = this._f || (this._f = new THREE.Frustum()), M = this._m || (this._m = new THREE.Matrix4()), S = this._s || (this._s = new THREE.Sphere(new THREE.Vector3(), 1.3));
+    cam.updateMatrixWorld(); F.setFromProjectionMatrix(M.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
+    const fein = G.mobile || !G.q.glatt ? 0.55 : 1, n0 = 13 * fein, n1 = 42 * fein, weit = G.mobile ? 110 : 190; for (const q of this.netze) q.n = 0;
+    /* offene Stadt: wer weit weg ist, taucht auf einem Gehweg in der Nähe wieder auf, außerhalb des Blicks */
+    if (R && R.welt && au) for (let k = 0; k < 3; k++) { const P = this.alle[this.halt = (this.halt + 1) % this.alle.length]; if (P.art !== 'geht' || Math.hypot(P.x - au.x, P.z - au.z) < 175) continue; if (!this.wege || this.wege.szene !== this.szene) { this.wege = this.alle.filter(q => q.art === 'geht').map(q => q.w); this.wege.szene = this.szene; } for (let q = 0; q < 8; q++) { const w = this.wege[(Math.random() * this.wege.length) | 0], u = Math.random(), x = w[0] + (w[2] - w[0]) * u, z = w[1] + (w[3] - w[1]) * u, d = Math.hypot(x - au.x, z - au.z); if (d < 45 || d > 150) continue; S.center.set(x, 1, z); if (d < 115 && F.intersectsSphere(S)) continue; const v = (Math.random() - 0.5) * 0.9, L = Math.hypot(w[2] - w[0], w[3] - w[1]) || 1, nx = (w[3] - w[1]) / L * v, nz = -(w[2] - w[0]) / L * v; P.w = [w[0] + nx, w[1] + nz, w[2] + nx, w[3] + nz]; P.u = u; P.ax = P.az = 0; break; } }
+    for (const P of this.alle) {
+      const dx = P.x + P.ax - cx, dz = P.z + P.az - cz, d = Math.hypot(dx, dz); if (d > weit + 30) continue;
+      const v = P.F.clip; let na = 99; if (au) { const ex = P.x + P.ax - au.x, ez = P.z + P.az - au.z; na = Math.hypot(ex, ez); }
+      /* wer ein Auto auf sich zukommen sieht, springt zur Seite */
+      if (au && P.art !== 'zuschauer' && na < 9 && Math.abs(au.y - P.y) < 2) { const ex = P.x + P.ax - au.x, ez = P.z + P.az - au.z, vor = vau > 3 ? (ex * au.vx + ez * au.vz) / vau : 0, qx = vau > 3 ? -au.vz / vau : ex / (na || 1), qz = vau > 3 ? au.vx / vau : ez / (na || 1), seite = ex * qx + ez * qz, sg = seite >= 0 ? 1 : -1; if (vau > 3 && vor > -3 && Math.abs(seite) < 2.7) { const w = Math.min(7.5, 3 + vau * 0.3) * dt; P.ax += qx * sg * w; P.az += qz * sg * w; P.flucht = 0.7; P.fth = Math.atan2(qx * sg, qz * sg); } if (na < 1.7) { P.ax += ex / (na || 1) * (1.7 - na); P.az += ez / (na || 1) * (1.7 - na); } }
+      if (P.flucht > 0) { P.flucht -= dt; this.setze(P, 'laufen'); P.th += wrapPi(P.fth - P.th) * Math.min(1, dt * 10); }
+      else if (P.art === 'geht') {
+        const w = P.w, lx = w[2] - w[0], lz = w[3] - w[1], L = Math.hypot(lx, lz) || 1, ruhe = Math.hypot(P.ax, P.az); this.setze(P, P.eilt ? 'eilen' : 'gehen'); P.u += P.dir * P.c.tempo * P.s * dt / L; if (P.u > 1 || P.u < 0) { P.u = clamp(P.u, 0, 1); P.dir = -P.dir; }
+        P.x = w[0] + lx * P.u; P.z = w[1] + lz * P.u; P.hth = Math.atan2(lx * P.dir, lz * P.dir); P.th += clamp(wrapPi(P.hth - P.th), -3.2 * dt, 3.2 * dt); if (ruhe > 0.01) { const f = Math.max(0, 1 - 0.7 * dt / ruhe); P.ax *= f; P.az *= f; }
+      } else { const ruhe = Math.hypot(P.ax, P.az); if (ruhe > 0.05 && vau < 99) { const f = Math.max(0, 1 - 1.1 * dt / ruhe); if (na > 6) { P.ax *= f; P.az *= f; this.setze(P, 'gehen'); P.th += wrapPi(Math.atan2(-P.ax, -P.az) - P.th) * Math.min(1, dt * 6); P.bis = 0; } } else { P.th += wrapPi(P.hth - P.th) * Math.min(1, dt * 4); P.bis -= dt; const nah = P.art === 'zuschauer' && na < 55 && vau > 6; if (P.bis <= 0 || (nah && !P.war && P.laut < 0.85)) { P.war = nah; this.waehle(P, nah); P.bis = P.art === 'rede' ? 4 + P.laut * 3 : nah ? 2.5 + Math.random() * 3 : 4 + Math.random() * 7; } if (!nah) P.war = false; } }
+      P.t += dt; if (P.t >= P.c.dauer) P.t %= P.c.dauer; if (P.um > 0) P.um = Math.max(0, P.um - dt / 0.38);
+      if (d > weit) continue; const px = P.x + P.ax, pz = P.z + P.az; S.center.set(px, P.y + 0.95, pz); if (!F.intersectsSphere(S)) continue;
+      const N = this.nach.get(P.F); let s = d < n0 ? 0 : d < n1 ? 1 : 2; while (s < 2 && N[s].n >= N[s].max) s++; const q = N[s], i = q.n; if (i >= q.max) continue; q.n++;
+      const e = q.im.instanceMatrix.array, o = i * 16, sn = Math.sin(P.th) * P.s, cs = Math.cos(P.th) * P.s; e[o] = cs; e[o + 1] = 0; e[o + 2] = -sn; e[o + 3] = 0; e[o + 4] = 0; e[o + 5] = P.s; e[o + 6] = 0; e[o + 7] = 0; e[o + 8] = sn; e[o + 9] = 0; e[o + 10] = cs; e[o + 11] = 0; e[o + 12] = px; e[o + 13] = P.y; e[o + 14] = pz; e[o + 15] = 1;
+      const f = P.t / P.c.dauer * P.c.n, a = Math.min(P.c.n - 1, Math.floor(f)), b = q.ib.array; b[i * 4] = P.c.ab + a; b[i * 4 + 1] = P.c.ab + (a + 1) % P.c.n; b[i * 4 + 2] = f - a; b[i * 4 + 3] = P.cn === 'tippen' ? 1 : 0; q.ia.array[i * 4] = P.alt; q.ia.array[i * 4 + 1] = P.um * P.um * (3 - 2 * P.um); q.it.array[i * 3] = P.ton[0]; q.it.array[i * 3 + 1] = P.ton[1]; q.it.array[i * 3 + 2] = P.ton[2]; void v; void cy;
+    }
+    for (const q of this.netze) { q.im.count = q.n; q.im.visible = q.n > 0; if (!q.n) continue; for (const a of [q.im.instanceMatrix, q.ib, q.ia, q.it]) { a.updateRange.count = q.n * a.itemSize; a.needsUpdate = true; } }
+  },
+  spiegelbild(an) { for (const q of this.netze) if (an) { q.v = q.im.visible; q.im.visible = false; } else q.im.visible = q.v; },
+};
+
+/* Teil 4c: Fahrer. Dieselben Figuren wie am Straßenrand, hier mit echten Knochen: Sie sitzen im Auto,
+   und die Hände bleiben am Lenkrad, wenn es sich dreht. */
+const FAHRER = [['m2', 'Nico'], ['f1', 'Lena'], ['m1', 'Samir'], ['f3', 'Maya'], ['m4', 'Ben'], ['f6', 'Carla'], ['m3', 'Leon'], ['f4', 'Nora']];
+const Fahrer = {
+  figur(id) { return Leute.figuren.find(f => f.id === id) || Leute.figuren.find(f => !f.kind && !f.dienst) || null; },
+  eigener() { return (G.save && G.save.einst.fahrer) || 'm2'; },
+  /* Skelett in Sitzhaltung. ex, ey: Augenpunkt; griffe: Punkte und Richtungen am Kranz */
+  skelett(F, ex, ey) {
+    const K = F.K, nm = Leute.kopf._.knochen, el = Leute.kopf._.eltern, c = Leute.clips.sitzen, b = Leute.bew, nB = Leute.nB, o = (c.ab + 4) * (nB * 4 + 4), kn = nm.map((n, k) => { const q = new THREE.Bone(); q.name = n; q.position.fromArray(K.lage[k]); const a = o + 4 + k * 4; q.quaternion.set(b[a], b[a + 1], b[a + 2], b[a + 3]).normalize(); return q; });
+    kn.forEach((q, k) => { if (el[k] >= 0) kn[el[k]].add(q); }); const g = new THREE.Group(); g.add(kn[0]); const B = {}; kn.forEach(q => { B[q.name] = q; });
+    const S = { g, B, kn, F }; const V = () => new THREE.Vector3(), v1 = V(), v2 = V(), v3 = V(), v4 = V(), v5 = V(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), q3 = new THREE.Quaternion(), m = new THREE.Matrix4(), inv = new THREE.Matrix4();
+    S.ort = (k, z) => z.setFromMatrixPosition(k.matrixWorld).applyMatrix4(inv.copy(g.matrixWorld).invert());
+    /* Drehung im Raum der Gruppe auf einen Knochen geben */
+    S.drehe = (k, dq) => { g.getWorldQuaternion(q3); k.parent.getWorldQuaternion(q2); q2.premultiply(q3.invert()); k.quaternion.premultiply(q2).premultiply(dq).premultiply(q2.clone().invert()); k.updateMatrixWorld(true); };
+    S.richte = (k, kind, ziel) => { S.ort(k, v1); S.ort(kind, v2); v2.sub(v1).normalize(); v3.copy(ziel).sub(v1).normalize(); S.drehe(k, q1.setFromUnitVectors(v2, v3)); };
+    S.glied = (u, f, h, ziel, pol) => {
+      const a = S.ort(u, v4.clone()), e = S.ort(f, v5.clone()), c2 = S.ort(h, V()), l1 = a.distanceTo(e), l2 = e.distanceTo(c2), r = V().copy(ziel).sub(a), d = clamp(r.length(), Math.abs(l1 - l2) + 0.002, l1 + l2 - 0.002); r.normalize(); const x = (l1 * l1 - l2 * l2 + d * d) / (2 * d), hh = Math.sqrt(Math.max(l1 * l1 - x * x, 0)), p = V().copy(pol).addScaledVector(r, -pol.dot(r)).normalize(), knick = V().copy(a).addScaledVector(r, x).addScaledVector(p, hh);
+      S.richte(u, f, knick); S.richte(f, h, ziel);
+    };
+    S.lage = (k, q) => { g.getWorldQuaternion(q3); k.parent.getWorldQuaternion(q2); q2.premultiply(q3.invert()); k.quaternion.copy(q2.invert()).multiply(q); k.updateMatrixWorld(true); };
+    g.updateMatrixWorld(true);
+    /* Eigenheiten der Hand: Richtung der Finger, Daumenseite, Innenfläche, jeweils im Handknochen */
+    S.hand = {}; for (const s of ['L', 'R']) { const h = B[s + '_Hand'], w = n => S.ort(B[s + '_' + n], V()), hp = S.ort(h, V()), f = w('Finger2').sub(hp).normalize(), t = w('Finger1').sub(w('Finger4')).normalize(); t.addScaledVector(f, -t.dot(f)).normalize(); const p = V().crossVectors(f, t).multiplyScalar(s === 'L' ? -1 : 1); m.makeBasis(f, t, V().crossVectors(f, t)); const hq = new THREE.Quaternion(); h.getWorldQuaternion(hq); S.hand[s] = { q: new THREE.Quaternion().setFromRotationMatrix(m).invert().multiply(hq), p }; }
+    /* Oberkörper zurücklehnen, Kopf wieder gerade */
+    const X = new THREE.Vector3(1, 0, 0); S.drehe(B.Spine, q1.setFromAxisAngle(X, -0.14)); S.drehe(B.Neck, q1.setFromAxisAngle(X, 0.08)); S.drehe(B.Head, q1.setFromAxisAngle(X, 0.08));
+    g.updateMatrixWorld(true); const kopf = S.ort(B.Head, V()); g.position.set(ex - kopf.x, ey - 0.075 - kopf.y, -0.15 - kopf.z); g.updateMatrixWorld(true);
+    /* Beine nach vorn zu den Pedalen (Ziele im Raum der Gruppe) */
+    for (const [s, x] of [['L', 0.15], ['R', -0.03]]) { const z = V().set(ex + x, ey - 0.76, 0.56).sub(g.position); S.glied(B[s + '_Thigh'], B[s + '_Calf'], B[s + '_Foot'], z, V().set(s === 'L' ? 0.25 : -0.12, 1, 0.2)); }
+    S.grund = {}; for (const n of ['L_UpperArm', 'L_Forearm', 'R_UpperArm', 'R_Forearm']) S.grund[n] = B[n].quaternion.clone();
+    /* Finger um den Kranz legen */
+    for (const s of ['L', 'R']) { const h = S.hand[s]; for (let f = 0; f < 5; f++) for (const [n, w] of [['Finger' + f, f ? 0.75 : 0.2], ['Finger' + f + '1', f ? 1.45 : 0.35]]) { const k = B[s + '_' + n]; if (!k) continue; const a = S.ort(B[s + '_Finger1'], V()).sub(S.ort(B[s + '_Finger4'], V())).normalize(); S.drehe(k, q1.setFromAxisAngle(a, (s === 'L' ? -1 : 1) * w)); } void h; }
+    return S;
+  },
+  /* Hände an den Kranz: kranz liefert Punkt, Tangente (nach oben), Einwärts und Vorwärts im Raum der Gruppe */
+  greife(S, kranz) {
+    const B = S.B, q = new THREE.Quaternion(), m = new THREE.Matrix4(), ziel = new THREE.Vector3(), pol = new THREE.Vector3();
+    for (const s of ['L', 'R']) { const k = kranz(s); B[s + '_UpperArm'].quaternion.copy(S.grund[s + '_UpperArm']); B[s + '_Forearm'].quaternion.copy(S.grund[s + '_Forearm']); B[s + '_UpperArm'].updateMatrixWorld(true);
+      /* Finger zeigen nach vorn und leicht nach innen, Daumen nach oben */
+      const f = k.vor.clone().multiplyScalar(0.95).addScaledVector(k.ein, 0.1).addScaledVector(k.tan, 0.3).normalize(), t = k.tan.clone(); t.addScaledVector(f, -t.dot(f)).normalize(); const p = new THREE.Vector3().crossVectors(f, t); m.makeBasis(f, t, p); q.setFromRotationMatrix(m).multiply(S.hand[s].q);
+      const innen = p.clone().multiplyScalar(s === 'L' ? -1 : 1); ziel.copy(k.p).addScaledVector(f, -0.08).addScaledVector(innen, 0.03); pol.set(s === 'L' ? 0.75 : -0.75, -1, -0.15); S.glied(B[s + '_UpperArm'], B[s + '_Forearm'], B[s + '_Hand'], ziel, pol); S.lage(B[s + '_Hand'], q); }
+  },
+  netz(S, stufe, kopflos) {
+    const F = S.F, T = F.T, g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(T.pos, 3)); g.setAttribute('normal', F.geo[0].attributes.normal); g.setAttribute('uv', F.geo[0].attributes.uv); g.setAttribute('skinIndex', new THREE.BufferAttribute(new Uint16Array(T.kn), 4)); const w = new Float32Array(T.gw.length); for (let i = 0; i < w.length; i++) w[i] = T.gw[i] / 255; g.setAttribute('skinWeight', new THREE.BufferAttribute(w, 4));
+    let ix = Array.from(T.idx[stufe]); if (kopflos) { const nm = Leute.kopf._.knochen, weg = new Set(['Head', 'Neck'].map(n => nm.indexOf(n))), kopf = i => { for (let k = 0; k < 4; k++) if (T.gw[i * 4 + k] > 60 && weg.has(T.kn[i * 4 + k])) return true; return T.uv[i * 2] > 43700; }, n = []; for (let i = 0; i < ix.length; i += 3) if (!kopf(ix[i]) && !kopf(ix[i + 1]) && !kopf(ix[i + 2])) n.push(ix[i], ix[i + 1], ix[i + 2]); ix = n; }
+    g.setIndex(ix); return g;
+  },
+  stoff(F) {
+    const m = new THREE.MeshStandardMaterial({ map: F.farbe, normalMap: G.q.phys ? F.relief : null, roughness: 0.75, metalness: 0, envMapIntensity: 0.7, alphaTest: 0.42 }); m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_maps>', '#ifdef USE_NORMALMAP\n{ vec2 xy = texture2D(normalMap, vUv).rg * 2.0 - 1.0; vec3 mapN = vec3(xy * normalScale, sqrt(max(0.0, 1.0 - dot(xy, xy)))); normal = perturbNormal2Arb(-vViewPosition, normal, mapN, faceDirection); }\n#endif'); }; m.customProgramCacheKey = () => 'fahrer'; return m;
+  },
+  /* Arme und Körper für den Blick aus dem Cockpit, bewegt sich mit dem Lenkrad */
+  imCockpit(bodyG, saeule, lenkrad, ex, ey, eck) {
+    const F = this.figur(this.eigener()); if (!F || G.q.lambert) return null; const S = this.skelett(F, ex, ey), g = this.netz(S, 0, true), mat = this.stoff(F); mat.skinning = true; const m = new THREE.SkinnedMesh(g, mat); m.frustumCulled = false; bodyG.add(S.g); S.g.add(m); S.g.updateMatrixWorld(true); const sk = new THREE.Skeleton(S.kn, F.inv.map(q => q.clone())); m.bind(sk, new THREE.Matrix4());
+    const Q = new THREE.Quaternion(), e = saeule.quaternion, vor = new THREE.Vector3(0, 0, 1).applyQuaternion(e); let alt = 9; m.renderOrder = 0;
+    const kranz = s => { const a = (s === 'L' ? 0.3 : Math.PI - 0.3), x = Math.cos(a) * (eck ? 0.168 : 0.172), y = eck ? 0.02 : Math.sin(a) * 0.172, d = lenkrad.rotation.z; Q.copy(e).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), d)); const p = new THREE.Vector3(x, y, 0).applyQuaternion(Q).add(saeule.position).sub(S.g.position), r = new THREE.Vector3(eck ? Math.sign(x) : Math.cos(a), eck ? 0 : Math.sin(a), 0).applyQuaternion(Q), t = new THREE.Vector3(eck ? 0 : -Math.sin(a), eck ? 1 : Math.cos(a), 0).multiplyScalar(s === 'L' ? 1 : (eck ? 1 : -1)).applyQuaternion(Q); return { p, ein: r.multiplyScalar(-1), tan: t, vor }; };
+    const o = { S, mesh: m, mat, schritt: () => { const d = lenkrad.rotation.z; if (Math.abs(d - alt) < 0.002) return; alt = d; this.greife(S, kranz); }, dispose() { g.dispose(); mat.dispose(); sk.dispose && sk.dispose(); } }; bodyG.updateMatrixWorld(true); o.schritt(); return o;
+  },
+  /* fertig gebackene Sitzfigur für den Blick von außen, je Figur und Feinheit nur einmal gerechnet */
+  _fest: {},
+  fest(id, stufe) {
+    const F = this.figur(id); if (!F) return null; const k = F.id + stufe; if (this._fest[k]) return this._fest[k];
+    const S = this.skelett(F, 0, 0), vor = new THREE.Vector3(0, -0.352, 0.94).normalize(), e = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), 0.36);
+    this.greife(S, s => { const a = s === 'L' ? 0.3 : Math.PI - 0.3; return { p: new THREE.Vector3(Math.cos(a) * 0.172, Math.sin(a) * 0.172, 0).applyQuaternion(e).add(new THREE.Vector3(0, -0.352, 0.4)).sub(S.g.position), ein: new THREE.Vector3(-Math.cos(a), -Math.sin(a), 0).applyQuaternion(e), tan: new THREE.Vector3(-Math.sin(a), Math.cos(a), 0).multiplyScalar(s === 'L' ? 1 : -1).applyQuaternion(e), vor }; });
+    S.g.updateMatrixWorld(true); const M = S.kn.map((b, i) => new THREE.Matrix4().multiplyMatrices(b.matrixWorld, F.inv[i])), T = F.T, n = F.K.nV, pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), v = new THREE.Vector3(), w = new THREE.Vector3(), z = new THREE.Vector3(), nm = M.map(q => new THREE.Matrix3().setFromMatrix4(q));
+    for (let i = 0; i < n; i++) { v.set(0, 0, 0); z.set(0, 0, 0); for (let q = 0; q < 4; q++) { const g = T.gw[i * 4 + q] / 255; if (!g) continue; const b = T.kn[i * 4 + q]; v.addScaledVector(w.fromArray(T.pos, i * 3).applyMatrix4(M[b]), g); z.addScaledVector(w.set(T.nor[i * 4], T.nor[i * 4 + 1], T.nor[i * 4 + 2]).applyMatrix3(nm[b]), g); } z.normalize(); v.toArray(pos, i * 3); z.toArray(nor, i * 3); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('uv', F.geo[0].attributes.uv); g.setIndex(Array.from(T.idx[stufe])); return (this._fest[k] = { g, F });
+  },
+  vonAussen(id, stufe, x, y, z) { const f = this.fest(id, stufe); if (!f) return null; const m = new THREE.Mesh(f.g, f.F.sitzStoff || (f.F.sitzStoff = this.stoff(f.F))); m.position.set(x, y, z || 0); m.castShadow = false; m.receiveShadow = false; return m; },
 };
 
 /* Teil 5: Rennen. Fahrphysik, Gegner, Kamera, Anzeigen */
@@ -10199,8 +10369,11 @@ function baueWelt(R) {
   /* ---- Verkehr: viele Autos aus wenigen Zeichenaufrufen ---- */
   const typen = Flotte.bereit ? ['sedan', 'hatch', 'suv', 'van', 'sport', 'bus'] : ['fink'], dichte = G.q.lambert ? 0.4 : G.q.dichte > 0.9 ? 1 : 0.7, nStadt = Math.round(62 * dichte), nBahn = Math.round(130 * dichte), farben = [0xf2f2f0, 0xe2e4e6, 0x16181b, 0x24272c, 0xa9adb3, 0x5c6168, 0x1f3a6b, 0x8a1f1f, 0x2f4a3a, 0xb9a47a, 0xd9742a, 0x3f7fa8, 0xc9a21a];
   const lackMat = matRau({ color: C(0xffffff), vertexColors: Flotte.bereit, roughness: 0.28, metalness: 0.35, envMapIntensity: 1.15 }), restMat = matRau({ vertexColors: true, roughness: 0.4, metalness: 0.35, envMapIntensity: 0.9 }), MAX = nStadt + nBahn;
-  const flotte = typen.map(t => { const nah = Flotte.bereit ? Flotte.parker(t) : parkAutoGeo(t), fern = Flotte.bereit && !G.q.lambert ? Flotte.parker(t, true) : null, mk = (g, m, s) => { const im = new THREE.InstancedMesh(g, m, MAX); im.frustumCulled = false; im.castShadow = s; im.receiveShadow = false; im.setColorAt(0, new THREE.Color(1, 1, 1)); /* legt die Farbliste in voller Länge an, deshalb vor count = 0 */ if (m !== lackMat) im.instanceColor = null; im.count = 0; scene.add(im); return im; }; const S = Flotte.bereit ? Flotte.spec[t] : null, q = { lack: mk(nah.lack, lackMat, true), rest: mk(nah.rest, restMat, true), lang: t === 'bus' ? 11.5 : t === 'van' ? 5.3 : 4.6, breit: t === 'bus' ? 2.5 : 1.9 }; if (fern) { q.fLack = mk(fern.lack, lackMat, false); q.fRest = mk(fern.rest, restMat, false); } return q; });
+  const glasMat = matRau({ color: C(0x05080a), roughness: 0.04, metalness: 0, envMapIntensity: 1.4 }); glasMat.transparent = true; glasMat.opacity = 0.55; glasMat.depthWrite = false;
+  const flotte = typen.map(t => { const mensch = Leute.bereit && !G.q.lambert && t !== 'bus', nah = Flotte.bereit ? Flotte.parker(t, false, mensch) : parkAutoGeo(t), fern = Flotte.bereit && !G.q.lambert ? Flotte.parker(t, true) : null, mk = (g, m, s) => { const im = new THREE.InstancedMesh(g, m, MAX); im.frustumCulled = false; im.castShadow = s; im.receiveShadow = false; im.setColorAt(0, new THREE.Color(1, 1, 1)); /* legt die Farbliste in voller Länge an, deshalb vor count = 0 */ if (m !== lackMat) im.instanceColor = null; im.count = 0; scene.add(im); return im; }; const S = Flotte.bereit ? Flotte.spec[t] : null, q = { lack: mk(nah.lack, lackMat, true), rest: mk(nah.rest, restMat, true), glas: nah.glas ? mk(nah.glas, glasMat, false) : null, lang: t === 'bus' ? 11.5 : t === 'van' ? 5.3 : 4.6, breit: t === 'bus' ? 2.5 : 1.9 }; if (fern) { q.fLack = mk(fern.lack, lackMat, false); q.fRest = mk(fern.rest, restMat, false); } return q; });
   /* Lichter: Bremslicht immer, Scheinwerfer und Rücklicht bei Dunkelheit */
+  /* Leute am Steuer der nahen Autos */
+  const steuer = ['m3', 'f3', 'm1'].map(id => { const f = G.q.lambert ? null : Fahrer.fest(id, 2); if (!f) return null; const im = new THREE.InstancedMesh(f.g, f.F.sitzStoff || (f.F.sitzStoff = Fahrer.stoff(f.F)), 16); im.frustumCulled = false; im.count = 0; scene.add(im); return im; }).filter(Boolean);
   const lg = new THREE.PlaneGeometry(1, 1), lm = new THREE.InstancedMesh(lg, new THREE.MeshBasicMaterial({ map: texLichtfleck(), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }), MAX * 4); lm.frustumCulled = false; lm.setColorAt(0, new THREE.Color(1, 1, 1)); lm.count = 0; lm.renderOrder = 4; scene.add(lm);
   const autos = [], typ = bahnAuto => { const r = Rz(); if (typen.length < 2) return 0; return r < 0.34 ? 0 : r < 0.6 ? 1 : r < 0.8 ? 2 : r < 0.92 ? 3 : bahnAuto || r < 0.95 ? 4 : 5; };
   const neu = (art, k) => { const t = typ(art === 'bahn'), f = flotte[t]; return { art, ty: t, farbe: C(farben[(Rz() * farben.length) | 0]).clone(), x: 0, z: 0, y: 0, th: 0, vx: 0, vz: 0, v: 0, tempo: 0, bremst: false, frei: 0, om: 0, p: { mass: t === 5 ? 9000 : t === 3 ? 2100 : 1500 }, car: { dims: { L: f.lang, W: f.breit } }, blink: 0 }; };
@@ -10249,16 +10422,17 @@ function baueWelt(R) {
   };
   const dm = new THREE.Object3D(); dm.rotation.order = 'YXZ'; const vRot = new THREE.Color(1, 0.06, 0.03), vWeiss = new THREE.Color(1, 0.93, 0.78), vTon = new THREE.Color();
   const malen = cam => {
-    for (const f of flotte) { f.n = f.m = 0; } let nl = 0; const cx = cam.position.x, cz = cam.position.z, fw = new THREE.Vector3(); cam.getWorldDirection(fw);
-    for (const c of autos) { const dx = c.x - cx, dz = c.z - cz, w = Math.hypot(dx, dz); if (w > 620 || (w > 40 && dx * fw.x + dz * fw.z < -10)) continue; const f = flotte[c.ty]; dm.position.set(c.x, c.y + 0.03, c.z); dm.rotation.set(c.nick || 0, c.th, 0); dm.scale.setScalar(1); dm.updateMatrix(); const fern = f.fLack && w > 42; const a = fern ? f.fLack : f.lack, b = fern ? f.fRest : f.rest, i = fern ? f.m++ : f.n++; a.setMatrixAt(i, dm.matrix); a.setColorAt(i, c.farbe); b.setMatrixAt(i, dm.matrix);
+    for (const f of flotte) { f.n = f.m = 0; } for (const q of steuer) q.count = 0; let nl = 0; const cx = cam.position.x, cz = cam.position.z, fw = new THREE.Vector3(); cam.getWorldDirection(fw);
+    for (const c of autos) { const dx = c.x - cx, dz = c.z - cz, w = Math.hypot(dx, dz); if (w > 620 || (w > 40 && dx * fw.x + dz * fw.z < -10)) continue; const f = flotte[c.ty]; dm.position.set(c.x, c.y + 0.03, c.z); dm.rotation.set(c.nick || 0, c.th, 0); dm.scale.setScalar(1); dm.updateMatrix(); const fern = f.fLack && w > 42; const a = fern ? f.fLack : f.lack, b = fern ? f.fRest : f.rest, i = fern ? f.m++ : f.n++; a.setMatrixAt(i, dm.matrix); a.setColorAt(i, c.farbe); b.setMatrixAt(i, dm.matrix); if (!fern && f.glas) f.glas.setMatrixAt(i, dm.matrix);
+      if (steuer.length && w < 40 && c.ty !== 5) { const q = steuer[(c.nr === undefined ? (c.nr = (Math.random() * 99) | 0) : c.nr) % steuer.length]; if (q.count < 16) { const sp = sitzPlatz(['limo', 'kompakt', 'suv', 'van', 'super'][c.ty] || 'limo'); dm.position.set(0.36, sp[0], sp[1]).applyMatrix4(dm.matrix); dm.updateMatrix(); q.setMatrixAt(q.count++, dm.matrix); q.instanceMatrix.needsUpdate = true; } }
       if (w < 320) { const sn = Math.sin(c.th), cs = Math.cos(c.th), l = c.car.dims.L / 2, vonHinten = dx * sn + dz * cs > 0, schau = Math.pow(Math.min(1, Math.abs(dx * sn + dz * cs) / (w || 1)), 3); if (vonHinten ? c.bremst || nacht : nacht) for (const s of [0.62, -0.62]) { const o = (vonHinten ? -1 : 1) * (l + 0.06); lm.setMatrixAt(nl, (dm.position.set(c.x + sn * o + cs * s, c.y + (c.ty === 5 ? 0.95 : 0.74), c.z + cs * o - sn * s), dm.rotation.set(0, c.th + (vonHinten ? Math.PI : 0), 0), dm.scale.setScalar(vonHinten ? (c.bremst ? 0.95 : 0.5) : 1.0), dm.updateMatrix(), dm.matrix)); lm.setColorAt(nl++, vTon.copy(vonHinten ? vRot : vWeiss).multiplyScalar(schau)); } } }
-    for (const f of flotte) { f.lack.count = f.rest.count = f.n; if (f.fLack) f.fLack.count = f.fRest.count = f.m; for (const q of [f.lack, f.rest, f.fLack, f.fRest]) if (q && q.count) { q.instanceMatrix.needsUpdate = true; if (q.instanceColor) q.instanceColor.needsUpdate = true; } } lm.count = nl; if (nl) { lm.instanceMatrix.needsUpdate = true; lm.instanceColor.needsUpdate = true; }
+    for (const f of flotte) { f.lack.count = f.rest.count = f.n; if (f.fLack) f.fLack.count = f.fRest.count = f.m; if (f.glas) f.glas.count = f.n; for (const q of [f.lack, f.rest, f.glas, f.fLack, f.fRest]) if (q && q.count) { q.instanceMatrix.needsUpdate = true; if (q.instanceColor) q.instanceColor.needsUpdate = true; } } lm.count = nl; if (nl) { lm.instanceMatrix.needsUpdate = true; lm.instanceColor.needsUpdate = true; }
   };
 
   /* ---- Orte und Aufträge ---- */
   const saeule = (farbe, r) => { const g = new THREE.Group(), m = new THREE.MeshBasicMaterial({ color: farbe, transparent: true, opacity: nacht ? 0.16 : 0.3, blending: nacht ? THREE.AdditiveBlending : THREE.NormalBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }), z = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 9, 40, 1, true), m); z.position.y = 4.5; g.add(z); const k = new THREE.Mesh(new THREE.TorusGeometry(r, 0.13, 8, 48), new THREE.MeshBasicMaterial({ color: farbe, toneMapped: false })); k.rotation.x = Math.PI / 2; k.position.y = 0.22; g.add(k); g.ring = k; scene.add(g); return g; };
   const orte = [{ art: 'rennen', x: bahn.px[0] - bahn.tx[0] * 14, z: bahn.pz[0] - bahn.tz[0] * 14, r: 6, farbe: 0xffc400, text: 'Rennen starten', karte: '#ffc400' }, { art: 'werkstatt', x: -452, z: -41, r: 5, farbe: 0xff5a3a, text: 'In die Werkstatt', karte: '#ff5a3a' }, { art: 'autohaus', x: -452, z: -79, r: 5, farbe: 0x3a8aff, text: 'Ins Autohaus', karte: '#3a8aff' }];
-  welt.orte = orte;
+  welt.orte = orte; welt.malen = malen;
   /* Geisterfahrer: auf der Autobahn und ihren Rampen gegen den Verkehr */
   welt.falsch = () => { if (welt.rennen || Math.max(Math.abs(P.x), Math.abs(P.z)) < 355) return false; const r = ringLage(P.x, P.z), a = Math.abs(r.d); if (a > 24 || a < 1.5 || (a > 15 && Math.abs(r.q) < 30) || P.y < deckHoehe(r.q) - 2 && a < 15.5) return false; const R0 = W.ring, i = R0.naechster(P.x, P.z), dir = r.d > 0 ? -R0.aussen : R0.aussen; return (Math.sin(R0.hd[i]) * P.vx + Math.cos(R0.hd[i]) * P.vz) * dir < -6; };
   for (const o of orte) { o.g = saeule(o.farbe, o.r); o.g.position.set(o.x, 0, o.z); }
@@ -10422,7 +10596,7 @@ function garageFrame(dt) {
 
 /* Teil 6b: Sprachen. Der Code schreibt überall Deutsch, dieser Teil übersetzt jeden Text, sobald er auf dem Bildschirm landet */
 const WOERTER = {
-  'Autobahn': ['Motorway', 'Autopista'], 'Zentrum': ['City centre', 'Centro'], 'Nord': ['North', 'Norte'], 'Süd': ['South', 'Sur'], 'Rennstrecke': ['Race track', 'Circuito'],
+  'Dein Fahrer': ['Your driver', 'Tu piloto'], 'Autobahn': ['Motorway', 'Autopista'], 'Zentrum': ['City centre', 'Centro'], 'Nord': ['North', 'Norte'], 'Süd': ['South', 'Sur'], 'Rennstrecke': ['Race track', 'Circuito'],
   /* Stadtleben, Werkstatt und Innenraum */
   'Zurück in die Stadt': ['Back to the city', 'Volver a la ciudad'],
   'Drei Etappen, mit Rallye-Fahrzeug oder Straßenauto': ['Three stages, in a rally vehicle or a street car', 'Tres etapas, con vehículo de rally o coche de calle'],
@@ -11358,6 +11532,7 @@ function fuelleEinst() {
   el('eLoeschFrage').hidden = true;
 }
 function bindeEinst() {
+  el('eFahrer').innerHTML = FAHRER.map(f => '<option value="' + f[0] + '">' + f[1] + '</option>').join(''); el('eFahrer').value = Fahrer.eigener(); el('eFahrer').addEventListener('change', () => { G.save.einst.fahrer = el('eFahrer').value; speichere(); Ton.klick(); });
   el('eGrafik').addEventListener('change', () => { G.save.einst.grafik = el('eGrafik').value; speichere(); setzeGrafik(); garageZeige(aktuellesAuto()); });
   el('eTon').addEventListener('change', () => { Ton.init(); G.save.einst.ton = el('eTon').checked; speichere(); Ton.laut(); Musik.zeige(); Ton.klick(); });
   el('eMusik').addEventListener('change', () => { Ton.init(); G.save.einst.musik = el('eMusik').checked; speichere(); Musik.zeige(); });
@@ -11380,7 +11555,7 @@ function starteRennen(cityId, evK, online) {
   G.mode = 'laden';
   /* erst Himmel, Material und Modelle der Stadt holen, dann bauen. Nach neun Sekunden geht es auch ohne los */
   const stadt0 = cityById(cityId), atm0 = evK === 'frei' ? stadt0.atm[0] : istStadt(evK) ? evK.split(':')[1] || 'tag' : evK === 'jagd' ? jagdStimmung(stadt0) : eventsVon(stadt0)[evK].atm;
-  const warten = new Promise(ok => setTimeout(ok, 90)).then(() => Lager.warte(stadtBedarf(stadt0, atm0), 9000));
+  const warten = new Promise(ok => setTimeout(ok, 90)).then(() => Promise.all([Lager.warte(stadtBedarf(stadt0, atm0), 9000), Leute.warte(7000)]));
   warten.then(() => {
     if (online && Online.lauf !== online) { el('laden').hidden = true; if (G.mode === 'laden') { el('menu').hidden = false; G.mode = 'menu'; zeigeSchirm('online'); } return; }
     try {
