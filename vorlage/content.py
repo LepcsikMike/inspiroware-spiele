@@ -182,7 +182,7 @@ SPIELE = [
         'download': '',
         'spielmodus': ['SinglePlayer', 'MultiPlayer'],
         'sprachen': ['de', 'en', 'es'],
-        'galerie': [11, 14, 12, 13, 6, 10],
+        'galerie': [11, 15, 16, 14, 12, 17, 13, 10],
         'galerie_umbruch': False,
         'en': {
             'name': 'Kurvenjäger World Tour',
@@ -197,8 +197,9 @@ SPIELE = [
             'f_sprachen_wert': 'German, English, Spanish',
             'punkte': [
                 'Six cities, a desert and a mountain pass with day, evening and night races, and 39 trophies to win.',
-                'City life in all six cities, now with about three times the area: drive wherever you like, on a motorway full of traffic, deliver parcels, or drive into the race track and start a race there.',
+                'City life in all six cities, up to three kilometres across: drive wherever you like, on a motorway full of traffic, over meadows, through the forest and straight up the mountain, deliver parcels, or drive into the race track and start a race there.',
                 'Get out and walk: stroll through the free city, run, jump, say hello to people, deliver parcels on foot or hike in the mountains. Cars brake for you.',
+                'Walk into the shops and houses: buy clothes in the fashion shop and wear them, get bread at the bakery, ice cream, flowers or books. Food makes you run faster, flowers make people happy. In the flats you can sit on the sofa and watch TV.',
                 'A mountain road in every city: hairpin bends, forest and a viewpoint more than 200 metres above the rooftops.',
                 'Great Desert Rally: three stages over dunes and rubble with jumps and dust, in an off-roader, buggy, prototype, a truck of almost eight tonnes or your own street car.',
                 'Police chase in every city: the longer you flee, the more patrol cars come, later roadblocks and a helicopter with a searchlight. Reach the hideout and you have escaped.',
@@ -225,8 +226,9 @@ SPIELE = [
             'f_sprachen_wert': 'Deutsch, Englisch, Spanisch',
             'punkte': [
                 'Sechs Städte, eine Wüste und ein Bergpass mit Rennen am Tag, am Abend und in der Nacht, dazu 39 Pokale.',
-                'Stadtleben in allen sechs Städten, jetzt mit etwa dreimal so viel Fläche: Fahr, wohin du willst, über eine Autobahn voller Autos, liefere Pakete aus oder fahr in die Rennstrecke hinein und starte dort ein Rennen.',
+                'Stadtleben in allen sechs Städten, bis zu drei Kilometer breit: Fahr, wohin du willst, über eine Autobahn voller Autos, über Wiesen, durch den Wald und quer den Berg hinauf, liefere Pakete aus oder fahr in die Rennstrecke hinein und starte dort ein Rennen.',
                 'Aussteigen und loslaufen: durch die freie Stadt bummeln, rennen, springen, Leute grüßen, Pakete zu Fuß bringen oder in den Bergen wandern. Autos bremsen für dich.',
+                'Hinein in Läden und Häuser: im Modeladen Kleidung kaufen und anziehen, beim Bäcker Brot holen, dazu Eis, Blumen oder Bücher. Essen macht dich schneller, über Blumen freuen sich die Leute. In den Wohnungen kannst du auf dem Sofa sitzen und fernsehen.',
                 'Eine Bergstraße in jeder Stadt: Serpentinen, Wald und ein Aussichtspunkt mehr als 200 Meter über den Dächern.',
                 'Große Wüstenrallye: drei Etappen über Dünen und Geröll mit Sprüngen und Staub, im Geländewagen, Buggy, Prototyp, im fast acht Tonnen schweren Lkw oder im eigenen Straßenauto.',
                 'Verfolgungsjagd in jeder Stadt: Je länger du flüchtest, desto mehr Streifen kommen, später Straßensperren und ein Hubschrauber mit Suchscheinwerfer. Erreichst du das Versteck, bist du entkommen.',
@@ -253,8 +255,9 @@ SPIELE = [
             'f_sprachen_wert': 'Alemán, inglés, español',
             'punkte': [
                 'Seis ciudades, un desierto y un puerto de montaña con carreras de día, al atardecer y de noche, y 39 copas por ganar.',
-                'Vida en la ciudad en las seis ciudades, ahora con unas tres veces más superficie: conduce adonde quieras por una autopista llena de coches, reparte paquetes o entra en el circuito y empieza allí una carrera.',
+                'Vida en la ciudad en las seis ciudades, de hasta tres kilómetros de ancho: conduce adonde quieras, por una autopista llena de coches, por prados, por el bosque y monte arriba, reparte paquetes o entra en el circuito y empieza allí una carrera.',
                 'Baja del coche y camina: pasea por la ciudad libre, corre, salta, saluda a la gente, reparte paquetes a pie o haz senderismo en la montaña. Los coches frenan para dejarte pasar.',
+                'Entra en las tiendas y en las casas: compra ropa en la tienda de moda y póntela, pan en la panadería, helados, flores o libros. Con la comida corres más y con las flores alegras a la gente. En los pisos puedes sentarte en el sofá y ver la tele.',
                 'Una carretera de montaña en cada ciudad: curvas cerradas, bosque y un mirador a más de 200 metros sobre los tejados.',
                 'Gran Rally del Desierto: tres etapas sobre dunas y piedras con saltos y polvo, en todoterreno, buggy, prototipo, un camión de casi ocho toneladas o tu propio coche de calle.',
                 'Persecución en cada ciudad: cuanto más dure la huida, más patrullas vienen, y después controles y un helicóptero con foco. Si llegas al escondite, has escapado.',
