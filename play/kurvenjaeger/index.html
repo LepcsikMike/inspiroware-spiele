@@ -5417,7 +5417,13 @@ const BODIES = {
 };
 /* weitere Klassen: Proportionen kommen aus dem Modell, hier steht nur, was der Ersatzbau braucht */
 for (const [neu, alt, label, preis, L] of [['kombi', 'kompakt', 'Sportkombi', 5000, 4.55], ['van', 'suv', 'Van', 7000, 5.3], ['luxus', 'limo', 'Luxuslimousine', 60000, 5.4], ['luxsuv', 'suv', 'Luxusgeländewagen', 70000, 5.0], ['keil', 'super', 'Keil-Sportwagen', 35000, 4.5], ['lemans', 'hyper', 'Langstreckenrenner', 90000, 5.0]]) BODIES[neu] = Object.assign({}, BODIES[alt], { label, preis, L });
-const REIFEN = ['Straße', 'Sport', 'Slick'];
+const REIFEN = ['Straße', 'Sport', 'Slick', 'Supergrip', 'Magnetreifen'];
+/* Grenzen für den Umbau */
+const PS_MAX = 120000, VMAX_MAX = 1200;
+/* Der Halt des eigenen Autos: quer in Kurven, längs beim Anfahren und beim Bremsen */
+const HALT = { quer: 1.85, laengs: 1.35, bremse: 1.3 };
+/* Preis für Leistung und Tempo. Jenseits von 3000 PS und 500 km/h steigt er nur noch gleichmäßig, sonst wäre es unbezahlbar */
+const psWert = ps => 6 * Math.pow(Math.min(ps, 3200), 1.5) + Math.max(0, ps - 3200) * 10, tempoWert = v => 250 * Math.pow(Math.min(v, 500) / 100, 4) + Math.max(0, v - 500) * 500;
 const BREMSEN = ['Serie', 'Sport', 'Renn'];
 const ANTRIEB = { FWD: 'Frontantrieb', RWD: 'Heckantrieb', AWD: 'Allrad' };
 /* Lacke der Gegner: Farben, wie sie auf echten Straßen vorkommen */
@@ -5461,7 +5467,7 @@ function eigenbauStandard() {
   return { id: 'eigenbau', name: { en: 'My own build', es: 'Mi coche' }[Sprache.jetzt] || 'Mein Eigenbau', klasse: 'Eigenbau', body: 'coupe', color: 0x1e5fd7, finish: 'metallic', rim: 0, rimColor: 0xc9ccd2, spoiler: 1, ps: 150, vmax: 200, mass: 1300, drive: 'RWD', tires: 0, brakes: 0, plate: 'KJ 1', elektro: false };
 }
 function wertEigenbau(s) {
-  return Math.round(BODIES[s.body].preis + 6 * Math.pow(s.ps, 1.5) + 250 * Math.pow(s.vmax / 100, 4)
+  return Math.round(BODIES[s.body].preis + psWert(s.ps) + tempoWert(s.vmax)
     + teilPreis('tires', s.tires || 0) + teilPreis('brakes', s.brakes || 0) + teilPreis('spoiler', s.spoiler || 0)
     + (s.drive === 'AWD' ? 9000 : 0) + Math.max(0, 1500 - s.mass) * 20);
 }
@@ -5473,17 +5479,20 @@ function motorInfo(ps, elektro) {
   if (ps < 760) return { name: 'V8', zyl: 8 };
   if (ps < 980) return { name: 'V10', zyl: 10 };
   if (ps < 1300) return { name: 'V12', zyl: 12 };
-  return { name: 'W16 Quadturbo', zyl: 16 };
+  if (ps < 5000) return { name: 'W16 Quadturbo', zyl: 16 };
+  if (ps < 20000) return { name: 'Doppel W16', zyl: 16 };
+  if (ps < 60000) return { name: 'Gasturbine', zyl: 16 };
+  return { name: 'Raketentriebwerk', zyl: 16 };
 }
 
 /* ---------- Fahrleistung ---------- */
 
 function carPerf(s) {
   const P = s.ps * 540;                                   // Watt am Rad, Verluste eingerechnet
-  const vmax = clamp(s.vmax, 60, 500) / 3.6;
+  const vmax = clamp(s.vmax, 60, VMAX_MAX) / 3.6;
   const df = [0, 0.22, 0.65, 1.2, 0.35, 1.3, 1.5, 1.1][s.spoiler || 0] + (s.front || 0) * 0.04 + (s.heck || 0) * 0.05;
-  const mu = [0.98, 1.17, 1.4][s.tires || 0] * 1.1;
-  const kd = clamp(P / Math.pow(vmax * 1.015, 3), 0.125, 1.2) + df * 0.02;
+  const mu = [0.98, 1.17, 1.4, 1.75, 2.3][s.tires || 0] * 1.1;
+  const kd = clamp(P / Math.pow(vmax * 1.015, 3), 0.125, clamp(1.2 - (vmax - 139) * 0.0065, 0.3, 1.2)) + df * 0.02; /* sehr schnelle Autos sind windschlüpfiger, sonst wäre Gas wegnehmen wie eine Vollbremsung */
   const mi = motorInfo(s.ps, s.elektro);
   /* Startstufe: mehr Griff beim Losfahren und kurze Übersetzung, in der höchsten Stufe reicht das für 100 km/h in einer Sekunde */
   const st = clamp(s.antritt || 0, 0, 3);
@@ -5492,10 +5501,11 @@ function carPerf(s) {
     mass: s.mass, P, vmax, mu, df, kd, crr: 0.007 * s.mass * GRAV,
     driveFrac: { FWD: 0.56, RWD: 0.64, AWD: 1 }[s.drive] || 0.6, drive: s.drive,
     brakeG: [0.95, 1.2, 1.45][s.brakes || 0], zyl: mi.zyl, klang: mi.zyl === 8 && ['muscle', 'klassik', 'pritsche', 'cabrio'].includes(s.body) ? 'block' : '', elektro: !!s.elektro, lkw: !!s.lkw,
-    gaenge: vmax > 95 ? 7 : 6,
+    gaenge: vmax > 170 ? 9 : vmax > 95 ? 7 : 6,
   };
 }
-const abtrieb = (p, v) => Math.min(1.5, p.df * (v / 70) * (v / 70));
+/* Abtrieb drückt das Auto auf die Straße. Ab 400 km/h hilft zusätzlich der Unterboden, sonst wäre kein Auto mehr zu halten */
+const abtrieb = (p, v) => Math.min(1.5, p.df * (v / 70) * (v / 70)) + Math.max(0, v - 110) / 75;
 /* Vortrieb in Newton bei Geschwindigkeit v (m/s) */
 function antrieb(p, v, gas, griff) {
   if (gas <= 0) return 0;
@@ -5508,7 +5518,7 @@ function schaetze(s) {
   const p = carPerf(s), dt = 0.02;
   let v = 0, t = 0, t100 = 0;
   while (t < 150) {
-    const a = (antrieb(p, v, 1) - p.kd * v * v - p.crr) / p.mass;
+    const a = (antrieb(p, v, 1, HALT.laengs) - p.kd * v * v - p.crr) / p.mass;
     if (a < 0.012 && t > 2) break;
     v += a * dt; t += dt;
     if (!t100 && v >= 27.78) t100 = t;
@@ -6549,7 +6559,7 @@ const TEILE = {
   auspuff: { name: 'Auspuff', gruppe: 'karosserie', wahl: [['Serie', 0], ['Doppelrohr', 2500], ['Vierrohr', 5000], ['Titan in der Mitte', 12000]] },
   hoehe: { name: 'Fahrwerk', gruppe: 'raeder', wahl: [['Serie', 0], ['Tiefer', 3000], ['Ganz tief', 6000], ['Höher', 3000]] },
   rim: { name: 'Felgen', gruppe: 'raeder', wahl: [['Fünfspeiche', 0], ['Vielspeiche', 1500], ['Scheibe', 1500], ['Doppelspeiche', 2500], ['Sportstern', 6000], ['Netz', 8000], ['Turbine', 8000], ['Zehnspeiche', 7000], ['Monoblock', 9000], ['Schmiedestern', 14000], ['Brillantfelge', 180000]] },
-  tires: { name: 'Reifen', gruppe: 'raeder', wahl: [['Straße', 0], ['Sport', 8000], ['Slick', 26000]] },
+  tires: { name: 'Reifen', gruppe: 'raeder', wahl: [['Straße', 0], ['Sport', 8000], ['Slick', 26000], ['Supergrip', 60000], ['Magnetreifen', 140000]] },
   bremsfarbe: { name: 'Bremssättel', gruppe: 'raeder', wahl: [['Serie', 0], ['Rot', 800], ['Gelb', 800], ['Blau', 800], ['Gold', 2500]] },
   scheiben: { name: 'Scheiben', gruppe: 'licht', wahl: [['Klar', 0], ['Getönt', 900], ['Schwarz', 1500], ['Blau', 1500], ['Gold', 9000]] },
   licht: { name: 'Scheinwerfer', gruppe: 'licht', wahl: [['Weiß', 0], ['Laserblau', 2500], ['Gelb', 1200], ['Violett', 2500]] },
@@ -7054,7 +7064,7 @@ function baueCockpit(spec, o) {
   buendle(bodyG); buendle(lenkrad); buendle(saeule);
   const mensch = o.ohneFahrer ? null : Fahrer.imCockpit(bodyG, saeule, lenkrad, ex, ey, la === 2);
   /* Anzeigen malen */
-  const g = cv.getContext('2d'), g2 = cv2.getContext('2d'), stil = spec.anzeige || 0, F = [['#f2efe6', '#ff4a2a', '#ffc400'], ['#d6f0ff', '#28a8ff', '#37e0ff'], ['#ffffff', '#ff2a1a', '#2aff6a'], ['#ffe7b0', '#e0a83a', '#ffd777']][stil], vEnd = Math.ceil(spec.vmax * 1.1 / 50) * 50;
+  const g = cv.getContext('2d'), g2 = cv2.getContext('2d'), stil = spec.anzeige || 0, F = [['#f2efe6', '#ff4a2a', '#ffc400'], ['#d6f0ff', '#28a8ff', '#37e0ff'], ['#ffffff', '#ff2a1a', '#2aff6a'], ['#ffe7b0', '#e0a83a', '#ffd777']][stil], vEnd = spec.vmax > 600 ? Math.ceil(spec.vmax * 1.08 / 100) * 100 : Math.ceil(spec.vmax * 1.1 / 50) * 50;
   const uhr = (cx, cy, r, wert, max, schritt, text, einheit) => {
     g.lineWidth = 3; g.strokeStyle = F[0]; g.fillStyle = F[0]; g.textAlign = 'center'; g.textBaseline = 'middle'; const a0 = Math.PI * 0.75, a1 = Math.PI * 1.5;
     g.beginPath(); g.arc(cx, cy, r, a0, a0 + a1); g.globalAlpha = 0.35; g.stroke(); g.globalAlpha = 1; g.font = '600 17px Barlow, Arial, sans-serif'; for (let v = 0; v <= max; v += schritt / 2) { const a = a0 + a1 * v / max, gr = v % schritt === 0; g.lineWidth = gr ? 4 : 2; g.strokeStyle = v > max * 0.86 ? F[1] : F[0]; g.beginPath(); g.moveTo(cx + Math.cos(a) * (r - (gr ? 16 : 9)), cy + Math.sin(a) * (r - (gr ? 16 : 9))); g.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); g.stroke(); if (gr) g.fillText(einheit ? v : v, cx + Math.cos(a) * (r - 33), cy + Math.sin(a) * (r - 33)); }
@@ -7063,7 +7073,7 @@ function baueCockpit(spec, o) {
   const male = (v, dreh, gang, tank) => {
     const G1 = g.createLinearGradient(0, 0, 0, 288); G1.addColorStop(0, '#0a0b0e'); G1.addColorStop(1, '#14161b'); g.fillStyle = G1; g.fillRect(0, 0, 640, 288); g.textAlign = 'center'; g.textBaseline = 'middle';
     if (stil === 2) { for (let k = 0; k < 24; k++) { g.fillStyle = k / 24 < dreh ? (k < 13 ? F[2] : k < 19 ? '#ffc400' : F[1]) : '#23262c'; g.fillRect(30 + k * 24.4, 22, 20, 30); } g.fillStyle = F[0]; g.font = '900 150px "Big Shoulders Display", Impact, sans-serif'; g.fillText(gang, 320, 160); g.font = '800 78px "Big Shoulders Display", Impact, sans-serif'; g.fillText(Math.round(v), 130, 150); g.font = '600 24px Barlow, Arial'; g.fillText('km/h', 130, 205); g.font = '800 54px "Big Shoulders Display", Impact, sans-serif'; g.fillText(Math.round(1000 + dreh * 7600), 510, 150); g.font = '600 24px Barlow, Arial'; g.fillText('U/min', 510, 205); }
-    else { uhr(138, 146, 112, 0.6 + dreh * 7.6, 9, 1, 'x1000/min'); uhr(502, 146, 112, v, vEnd, vEnd > 300 ? 50 : vEnd > 180 ? 40 : 20, 'km/h', 1); g.fillStyle = F[0]; g.font = '900 104px "Big Shoulders Display", Impact, sans-serif'; g.fillText(gang, 320, 100); g.font = '800 56px "Big Shoulders Display", Impact, sans-serif'; g.fillStyle = F[2]; g.fillText(Math.round(v), 320, 186); g.font = '600 17px Barlow, Arial'; g.fillStyle = F[0]; g.fillText('km/h', 320, 222); }
+    else { uhr(138, 146, 112, 0.6 + dreh * 7.6, 9, 1, 'x1000/min'); uhr(502, 146, 112, v, vEnd, vEnd > 1000 ? 200 : vEnd > 600 ? 100 : vEnd > 300 ? 50 : vEnd > 180 ? 40 : 20, 'km/h', 1); g.fillStyle = F[0]; g.font = '900 104px "Big Shoulders Display", Impact, sans-serif'; g.fillText(gang, 320, 100); g.font = '800 56px "Big Shoulders Display", Impact, sans-serif'; g.fillStyle = F[2]; g.fillText(Math.round(v), 320, 186); g.font = '600 17px Barlow, Arial'; g.fillStyle = F[0]; g.fillText('km/h', 320, 222); }
     if (tank !== undefined) { g.fillStyle = '#23262c'; g.fillRect(230, 256, 180, 10); g.fillStyle = '#2aa8ff'; g.fillRect(230, 256, 180 * tank, 10); } tex.needsUpdate = true;
   };
   const maleKarte = (karte, x, z) => { g2.fillStyle = '#10131a'; g2.fillRect(0, 0, 512, 288); g2.strokeStyle = '#1c2230'; g2.lineWidth = 1; for (let k = 0; k < 17; k++) { g2.beginPath(); g2.moveTo(k * 32, 34); g2.lineTo(k * 32, 288); g2.moveTo(0, 34 + k * 32); g2.lineTo(512, 34 + k * 32); g2.stroke(); } if (karte) { const q = karte.width, m = 2.0; g2.save(); g2.beginPath(); g2.rect(0, 34, 512, 254); g2.clip(); g2.translate(256, 170); g2.scale(m, m); g2.translate(-x, -z); g2.drawImage(karte, 0, 0); g2.restore(); g2.fillStyle = F[2]; g2.beginPath(); g2.arc(256, 170, 11, 0, TAU); g2.fill(); g2.lineWidth = 3; g2.strokeStyle = '#fff'; g2.stroke(); } g2.fillStyle = '#0a0c11'; g2.fillRect(0, 0, 512, 34); g2.fillStyle = F[0]; g2.font = '600 19px Barlow, Arial'; g2.textAlign = 'left'; g2.textBaseline = 'middle'; g2.fillText('Navigation', 14, 18); g2.textAlign = 'right'; g2.fillText(new Date().toTimeString().slice(0, 5) + '   22 °C', 498, 18); tex2.needsUpdate = true; };
@@ -9658,6 +9668,8 @@ function hoehenPhysik(R, P, dt) {
   P.steigL += (clamp((yv - yh) / P.wb, -0.9, 0.9) - P.steigL) * Math.min(1, dt * 24);
   const vb = clamp((y - (P.yBoden === undefined ? y : P.yBoden)) / dt, -30, 30); P.yBoden = y;
   P.vy -= GRAV * dt; P.y += P.vy * dt;
+  /* auf Asphalt kleben die Räder am Boden, auch über Kuppen. Nur wo die Straße wirklich aufhört, hebt das Auto ab */
+  if (P.spieler && tr.land.asphalt && P.y > y && P.y - y < 0.9 && !(P.luft > 0.16)) { P.y = y; P.vy = Math.min(P.vy, vb); }
   if (P.y <= y + 0.015) {
     const auf = vb - P.vy; P.y = y; P.vy = lerp(P.vy, vb, 0.5); if (P.vy < vb) P.vy = vb;
     if (P.luft > 0.16 && auf > 1.5) { P.federV -= Math.min(3.4, auf * 0.4); P.stoss = Math.max(P.stoss, Math.min(0.8, auf / 13)); if (P.spieler) { Ton.landung(Math.min(1, auf / 9)); R.sprungWeite = P.luft; } if (R.staub) R.staub.wolke(P, 9, 1.5); }
@@ -9693,7 +9705,7 @@ function fahrSchritt(R, P, inp, dt) {
   let vl = P.vx * sn + P.vz * cs;
   /* Untergrund: auf Sand und Geröll greifen die Reifen schlechter, in der Luft gar nicht */
   const land = tr.land, gu = land ? bodenUnter(tr, P) : EBEN, fliegt = land && P.luft > 0.05, gb = fliegt ? 0.02 : gu.griff;
-  const av = Math.abs(vl), ab = abtrieb(p, av), haft = P.spieler ? 1.32 : 1, aLat = p.mu * GRAV * (1 + ab) * gb * haft;
+  const av = Math.abs(vl), ab = abtrieb(p, av), haft = P.spieler ? HALT.quer : 1, zug = P.spieler ? HALT.laengs : 1, aLat = p.mu * GRAV * (1 + ab) * gb * haft;
   /* Lenkung: bei hohem Tempo wird der Einschlag kleiner */
   const rate = Math.abs(inp.lenk) > Math.abs(P.steer) ? (P.spieler ? 3.6 : 2.8) : 6;
   P.steer += clamp(clamp(inp.lenk + P.zug, -1, 1) - P.steer, -rate * dt, rate * dt);
@@ -9702,7 +9714,7 @@ function fahrSchritt(R, P, inp, dt) {
   let gier = fliegt ? (P.gierLuft || 0) : vl * Math.tan(P.delta) / P.wb, griff = 1;
   if (!fliegt) P.gierLuft = gier * 0.6;
   if (inp.hand) { griff = 0.42; gier *= 1.35; }
-  else if (p.drive === 'RWD' && inp.gas > 0.85 && P.haftGrenze && Math.abs(P.steer) > 0.45) griff = 0.6;
+  else if (p.drive === 'RWD' && inp.gas > 0.85 && P.haftGrenze && Math.abs(P.steer) > 0.45) griff = P.spieler ? 0.86 : 0.6;
   if (land && !fliegt && gb < 0.95) {
     /* loser Boden: kontrollierter Drift. Je schräger das Auto rutscht, desto mehr gräbt es sich ein und fängt sich wieder */
     const schraeg = P.rutsch / Math.max(av, 7); if (!inp.hand && inp.gas > 0.8 && Math.abs(P.steer) > 0.7 && av > 9) griff = Math.min(griff, 0.8); griff = Math.min(1.35, griff * (1 + schraeg * 1.1)); gier *= 1 - 0.85 * smooth((schraeg - (inp.hand ? 0.5 : 0.24)) / 0.34);
@@ -9716,13 +9728,13 @@ function fahrSchritt(R, P, inp, dt) {
   let F = 0;
   P.haftGrenze = false;
   if (gas > 0) {
-    F = fliegt ? 0 : antrieb(p, Math.max(vl, 0), gas, gb);
-    P.haftGrenze = F >= p.mu * p.mass * GRAV * p.driveFrac * p.antritt * (1 + ab) * 0.97 * gb;
+    F = fliegt ? 0 : antrieb(p, Math.max(vl, 0), gas, gb * zug);
+    P.haftGrenze = F >= p.mu * p.mass * GRAV * p.driveFrac * p.antritt * (1 + ab) * 0.97 * gb * zug;
   }
   /* Lachgas: kurzer Schub, der Tank füllt sich langsam wieder */
   if (P.spieler && p.nitro) { P.tank = P.tank === undefined ? 1 : P.tank; P.brennt = !!inp.nitro && P.tank > 0.01 && !fliegt && vl > 1 && !P.kaputt; if (P.brennt) { P.tank = Math.max(0, P.tank - dt / p.nitro); F += p.nitroKraft * p.mass * clamp((p.vmax * 1.1 - vl) / 8, 0, 1); } else P.tank = Math.min(1, P.tank + dt * 0.035); }
   if (inp.bremse > 0) {
-    if (vl > 0.6) F -= inp.bremse * Math.min(p.brakeG, p.mu * (1 + ab) * gb) * p.mass * GRAV * (P.spieler ? 1.2 : 1);
+    if (vl > 0.6) F -= inp.bremse * Math.min(p.brakeG * (P.spieler ? 1 + ab * 0.85 : 1), p.mu * (1 + ab) * gb) * p.mass * GRAV * (P.spieler ? HALT.bremse : 1);
     else if (gas <= 0 && vl > -11) F -= inp.bremse * Math.min(p.P / Math.max(av, 5), 0.42 * p.mass * GRAV);
   }
   if (inp.hand && av > 0.5) F -= Math.sign(vl) * 0.45 * p.mass * GRAV;
@@ -9946,7 +9958,7 @@ function kameraSchritt(R, dt) {
       const g = clamp(P.steigL, -0.5, 0.5); cam.position.y = Math.max(R.camY + hoch - g * dist * 0.55, R.tr.hoehe(cam.position.x, cam.position.z, P.i) + 1.1);
       R.camG = (R.camG || 0) + (g - (R.camG || 0)) * Math.min(1, dt * 5); cam.lookAt(P.x + sx * 5, R.camY + 1.05 + hoch0 * 0.6 + R.camG * 5 * 0.6, P.z + cz * 5);
     } else cam.lookAt(P.x + sx * 5, 1.05 + hoch0 * 0.6, P.z + cz * 5);
-    fov = 60 + vf * 17; nah = 0.3;
+    fov = 60 + vf * 17 + clamp((v - 130) / 200, 0, 1) * 13; nah = 0.3;
   } else {
     const m = R.camMode === 1 ? car.camInnen : car.camHaube;
     m.rotation.y = Math.PI - (R.camMode === 1 ? P.steer * 0.13 : 0);
@@ -10545,7 +10557,7 @@ function baueJagd(R) {
   const koerper = (car, spec) => ({ spieler: false, physik: true, fern: true, car, spec, p: carPerf(spec), wb: car.dims.wb, x: 0, z: 0, y: 0, th: 0, vx: 0, vz: 0, steer: 0, delta: 0, gang: 1, drehzahl: 0.2, schalt: 0, rad: 0, i: 0, s: 0, d: 0, dist: 0, v: 0, zug: 0, aLat: 0, aLong: 0, rutsch: 0, stoss: 0, schaden: 0, luft: 0, steigL: 0, wandT: 0, weg: true });
   /* Streifenwagen: Leistung passend zum Auto des Spielers, damit die Jagd mit jedem Auto spannend bleibt */
   for (let k = 0; k < max; k++) {
-    const suv = k % 4 === 3, masse = suv ? 2100 : 1750, spec = { id: 'streife', name: 'Streife ' + (k + 1), body: suv ? 'suv' : 'limo', color: 0xf3f4f5, finish: 'glanz', rim: 0, spoiler: 0, ps: Math.max(150, ps0 * masse * (0.6 + (k % 3) * 0.05)), vmax: clamp(P.spec.vmax * (0.8 + (k % 3) * 0.03), 150, 300), mass: masse, drive: 'AWD', tires: clamp((P.spec.tires || 0) + (k % 2), 1, 2), brakes: Math.max(1, P.spec.brakes || 0), plate: wort.slice(0, 3) + ' ' + (110 + k * 7), polizei: wort };
+    const suv = k % 4 === 3, masse = suv ? 2100 : 1750, spec = { id: 'streife', name: 'Streife ' + (k + 1), body: suv ? 'suv' : 'limo', color: 0xf3f4f5, finish: 'glanz', rim: 0, spoiler: 0, ps: clamp(ps0 * masse * (0.6 + (k % 3) * 0.05), 150, 1800), vmax: clamp(P.spec.vmax * (0.8 + (k % 3) * 0.03), 150, 300), mass: masse, drive: 'AWD', tires: clamp((P.spec.tires || 0) + (k % 2), 1, 2), brakes: Math.max(1, P.spec.brakes || 0), plate: wort.slice(0, 3) + ' ' + (110 + k * 7), polizei: wort };
     const car = buildCar(spec, { detail: false, phys: false, nacht }), c = koerper(car, spec); if (!car.blinke) car.blinke = () => false; c.polizei = true; c.nr = k; c.rolle = k % 3; c.prof = kiProfil(tr, c.p, 0.9); c.e = { lenk: 0, gas: 0, bremse: 0, hand: false }; c.fest = 0; c.weitT = 0; c.rueck = 0; c.t = Rz() * 3; car.root.visible = false; scene.add(car.root); polizei.push(c);
   }
   /* Verkehr: ganz normale Autos auf beiden Spuren */
@@ -11561,6 +11573,13 @@ const WOERTER = {
   'Vor': ['Walk', 'Andar'],
   'Sprung': ['Jump', 'Saltar'],
   'In der freien Stadt kannst du aussteigen: F oder die gelbe Taste „Aussteigen“. Dann läufst du mit denselben Tasten, Umschalt zum Rennen, Leertaste zum Springen, E zum Grüßen und Einsteigen.': ['In the free city you can get out of the car: F or the yellow “Get out” button. Then you walk with the same keys, shift to run, space to jump, E to say hello and to get back in.', 'En la ciudad libre puedes bajar del coche: F o el botón amarillo «Bajar». Después andas con las mismas teclas, mayúsculas para correr, espacio para saltar, E para saludar y volver a subir.'],
+  /* Mehr Leistung und Halt */
+  '60 bis 120.000 PS': ['60 to 120,000 hp', 'de 60 a 120.000 CV'],
+  'höchstens 1.200 km/h': ['up to 1,200 km/h', 'como máximo 1.200 km/h'],
+  'Supergrip': ['Super grip', 'Superagarre'],
+  'Magnetreifen': ['Magnetic tyres', 'Neumáticos magnéticos'],
+  'Über 800 km/h brauchst du mehr als 3.000 PS, für 1.200 km/h mindestens 15.000. Supergrip oder Magnetreifen halten das Auto dann besser auf der Straße.': ['Above 800 km/h you need more than 3,000 hp, for 1,200 km/h at least 15,000. Super grip or magnetic tyres then keep the car on the road.', 'Por encima de 800 km/h necesitas más de 3.000 CV y para 1.200 km/h al menos 15.000. El superagarre o los neumáticos magnéticos sujetan entonces mejor el coche.'],
+  'Doppel W16': ['Twin W16', 'Doble W16'], 'Gasturbine': ['Gas turbine', 'Turbina de gas'], 'Raketentriebwerk': ['Rocket engine', 'Motor cohete'],
 };
 /* Texte mit Zahlen und Namen: #1 wird selbst übersetzt, $1 bleibt, wie es ist */
 const MUSTER = [
@@ -11877,7 +11896,7 @@ function autoSpec(id) {
 function wertVon(spec) {
   const eigen = spec.id === 'eigenbau', c = eigen ? null : carById(spec.id); let w = eigen ? wertEigenbau(spec) : c.preis;
   for (const k in TEILE) { if (eigen && (k === 'tires' || k === 'brakes' || k === 'spoiler')) continue; const st = k === 'finish' ? 'glanz' : 0, v = spec[k] === undefined ? st : spec[k]; w += teilPreis(k, v) - (eigen ? 0 : teilPreis(k, c[k] === undefined ? st : c[k])); }
-  if (!eigen) w += 6 * (Math.pow(spec.ps, 1.5) - Math.pow(c.ps, 1.5)) + 250 * (Math.pow(spec.vmax / 100, 4) - Math.pow(c.vmax / 100, 4)) + (c.mass - spec.mass) * 25 + ((spec.drive === 'AWD') - (c.drive === 'AWD')) * 9000;
+  if (!eigen) w += psWert(spec.ps) - psWert(c.ps) + tempoWert(spec.vmax) - tempoWert(c.vmax) + (c.mass - spec.mass) * 25 + ((spec.drive === 'AWD') - (c.drive === 'AWD')) * 9000;
   return Math.max(0, Math.round(w));
 }
 /* ein gepflegtes Auto bringt beim Verkauf bis zu einem Fünftel mehr */
@@ -12305,7 +12324,7 @@ function werkZeige() {
   else if (g === 'karosserie') { if (Werk.id === 'eigenbau') h += '<div class="feld"><label for="w_name">Name des Autos</label><input type="text" id="w_name" data-t="name" maxlength="20" autocomplete="off" value="' + esc(s.name) + '"></div>' + '<div class="feld"><label for="w_body">Karosserie</label><select id="w_body" data-s="body">' + Object.keys(BODIES).map(k => '<option value="' + k + '"' + (s.body === k ? ' selected' : '') + '>' + BODIES[k].label + '</option>').join('') + '</select></div>'; h += alle(g) + '<div class="feld voll"><label for="w_plate">Kennzeichen</label><input type="text" id="w_plate" data-t="plate" maxlength="9" autocomplete="off" value="' + esc(s.plate || '') + '"></div>'; }
   else if (g === 'lack') h += farbe('color', 'Lackfarbe', FARBTAFEL, 0xd8322a) + teil('finish') + (s.rallye === 'buggy' || s.rallye === 'lkw' ? '' : farbe('farbe2', 'Zweite Farbe', FARBTAFEL, 0xf2f2f0) + teil('muster'));
   else if (g === 'raeder') h += teil('rim') + farbe('rimColor', 'Felgenfarbe', FELGENTAFEL, 0xc9ccd2) + teil('tires') + teil('bremsfarbe') + teil('hoehe');
-  else if (g === 'motor') h += zahl('ps', 'Leistung in PS', 60, 3000, 10, '60 bis 3000 PS') + zahl('vmax', 'Höchsttempo in km/h', 100, 500, 5, 'höchstens 500 km/h') + zahl('mass', 'Gewicht in kg', 600, s.rallye === 'lkw' ? 9000 : 3000, 10, 'leichter ist schneller') + '<div class="feld"><label for="w_drive">Antrieb</label><select id="w_drive" data-s="drive">' + Object.keys(ANTRIEB).map(k => '<option value="' + k + '"' + (s.drive === k ? ' selected' : '') + '>' + ANTRIEB[k] + '</option>').join('') + '</select></div>' + (Werk.id === 'eigenbau' ? '<div class="feld"><label for="w_elektro">Motor</label><select id="w_elektro" data-s="elektro"><option value="0">Benzinmotor</option><option value="1"' + (s.elektro ? ' selected' : '') + '>Elektromotoren</option></select></div>' : '') + alle(g) + '<p class="klein" style="grid-column:1/-1">Mit Raketenstart, Slicks, Allrad und viel Leistung schafft dein Auto 0 auf 100 in etwa einer Sekunde.</p>';
+  else if (g === 'motor') h += zahl('ps', 'Leistung in PS', 60, PS_MAX, 10, '60 bis 120.000 PS') + zahl('vmax', 'Höchsttempo in km/h', 100, VMAX_MAX, 5, 'höchstens 1.200 km/h') + zahl('mass', 'Gewicht in kg', 600, s.rallye === 'lkw' ? 9000 : 3000, 10, 'leichter ist schneller') + '<div class="feld"><label for="w_drive">Antrieb</label><select id="w_drive" data-s="drive">' + Object.keys(ANTRIEB).map(k => '<option value="' + k + '"' + (s.drive === k ? ' selected' : '') + '>' + ANTRIEB[k] + '</option>').join('') + '</select></div>' + (Werk.id === 'eigenbau' ? '<div class="feld"><label for="w_elektro">Motor</label><select id="w_elektro" data-s="elektro"><option value="0">Benzinmotor</option><option value="1"' + (s.elektro ? ' selected' : '') + '>Elektromotoren</option></select></div>' : '') + alle(g) + '<p class="klein" style="grid-column:1/-1">Mit Raketenstart, Slicks, Allrad und viel Leistung schafft dein Auto 0 auf 100 in etwa einer Sekunde.</p><p class="klein" style="grid-column:1/-1">Über 800 km/h brauchst du mehr als 3.000 PS, für 1.200 km/h mindestens 15.000. Supergrip oder Magnetreifen halten das Auto dann besser auf der Straße.</p>';
   else if (g === 'licht') h += (s.rallye ? ['licht', 'scheiben', 'neon'].map(teil).join('') : alle(g));
   else h += farbe('sitzfarbe', 'Farbe der Sitze', INNENFARBEN, 0x4a4c52) + farbe('innen', 'Farbe von Armaturenbrett und Türen', INNENFARBEN, 0x5a5d64) + alle(g);
   el('wInhalt').innerHTML = h + '</div>'; el('wUmsehen').hidden = g !== 'innen'; el('wBauen').hidden = g === 'service'; werkRechne();
@@ -12586,11 +12605,11 @@ function specSauber(s) {
   s = s && typeof s === 'object' ? s : {}; const e = eigenbauStandard(), hat = (o, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k);
   /* Rallye-Fahrzeuge kommen immer aus dem eigenen Katalog, nur Farbe und Kennzeichen sind frei */
   const teile = {}; for (const k in TEILE) { const w = TEILE[k].wahl; if (k === 'finish') teile[k] = hat(w, s[k]) ? s[k] : 'glanz'; else teile[k] = _zahl(s[k], 0, w.length - 1, 0) | 0; } for (const k of ['farbe2', 'innen', 'sitzfarbe']) if (typeof s[k] === 'number') teile[k] = _zahl(s[k], 0, 0xffffff, 0) | 0;
-  const rc = typeof s.rallye === 'string' ? CARS.find(c => c.rallye === s.rallye) : null; if (rc) return Object.assign({}, rc, teile, { ps: _zahl(s.ps, 60, 3000, rc.ps), vmax: _zahl(s.vmax, 100, 500, rc.vmax), mass: _zahl(s.mass, 600, 9000, rc.mass), id: 'gast', klasse: '', color: _zahl(s.color, 0, 0xffffff, rc.color) | 0, plate: _wort(s.plate, 9, 'KJ 1') });
+  const rc = typeof s.rallye === 'string' ? CARS.find(c => c.rallye === s.rallye) : null; if (rc) return Object.assign({}, rc, teile, { ps: _zahl(s.ps, 60, PS_MAX, rc.ps), vmax: _zahl(s.vmax, 100, VMAX_MAX, rc.vmax), mass: _zahl(s.mass, 600, 9000, rc.mass), id: 'gast', klasse: '', color: _zahl(s.color, 0, 0xffffff, rc.color) | 0, plate: _wort(s.plate, 9, 'KJ 1') });
   return Object.assign(teile, {
     id: 'gast', name: _wort(s.name, 20, 'Auto'), klasse: '', body: hat(BODIES, s.body) ? s.body : e.body, wide: _zahl(s.wide, 0, 0.12, 0),
     color: _zahl(s.color, 0, 0xffffff, e.color) | 0, rimColor: _zahl(s.rimColor, 0, 0xffffff, e.rimColor) | 0,
-    ps: _zahl(s.ps, 60, 3000, 90), vmax: _zahl(s.vmax, 100, 500, 178), mass: _zahl(s.mass, 600, 3000, 1200),
+    ps: _zahl(s.ps, 60, PS_MAX, 90), vmax: _zahl(s.vmax, 100, VMAX_MAX, 178), mass: _zahl(s.mass, 600, 3000, 1200),
     drive: hat(ANTRIEB, s.drive) ? s.drive : 'RWD', plate: _wort(s.plate, 9, 'KJ 1'), elektro: !!s.elektro,
   });
 }
@@ -12721,7 +12740,7 @@ const Online = {
     a.netz = n;
     /* Sprung zwischen gezeigter und neuer Lage merken und weich abbauen */
     const p = this.voraus(n); a.fx = a.x - p.x; a.fz = a.z - p.z; a.fth = wrapPi(a.th - p.th);
-    if (!alt || Math.hypot(a.fx, a.fz) > 14) a.fx = a.fz = a.fth = 0;
+    if (!alt || Math.hypot(a.fx, a.fz) > Math.max(14, Math.hypot(n.vx, n.vz) * 0.2)) a.fx = a.fz = a.fth = 0;
   },
   /* wo das Auto jetzt sein müsste: letzte bekannte Lage plus Tempo mal vergangene Zeit, in Kurven gebogen */
   voraus(n) {
