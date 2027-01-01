@@ -5403,7 +5403,7 @@ const Baeume = {
     const tiefe = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: 0.3, side: p.side }); tiefe.onBeforeCompile = wind; tiefe.customProgramCacheKey = () => 'windT' + art;
     /* ohne nahes Gitter reichen weit weg zwei statt vier gekreuzte Bilder. Mit Gitter sind beide Seiten ein und dieselbe Fläche */
     if (!f.kroneFern) { const g = f.krone.clone(), ix = Array.from(f.krone.index.array); g.setIndex(ix.filter((v, q) => (f.nah ? ((q / 6) | 0) % 2 === 0 : ((q / 12) | 0) % 2 === 0))); f.kroneFern = g; }
-    Buendel.setze(scene, f.nah || f.krone, mat, alle, { weit: 3200, gross: f.nah ? 72 : 120, hoch: 16, tiefe, baum: true, schattenWeit: 120, spiegel: 90, fern: f.kroneFern, fernAb: f.nah ? 4 : 420 });
+    Buendel.setze(scene, f.nah || f.krone, mat, alle, { weit: 3200, gross: f.nah ? 60 : 120, hoch: 16, tiefe, baum: true, schattenWeit: 120, spiegel: 90, fern: f.kroneFern, fernAb: f.nah ? -4 : 420 });
     return true;
   },
 };
