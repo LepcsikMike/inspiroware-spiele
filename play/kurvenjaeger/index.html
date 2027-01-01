@@ -310,6 +310,7 @@ body{-webkit-touch-callout:none}
       <div class="frage" id="eLoeschFrage" hidden><p>Wirklich alles löschen? Geld, Autos und Pokale sind dann weg.</p><div class="knopfReihe"><button type="button" class="knopf" id="eLoeschJa">Ja, löschen</button><button type="button" class="knopf leise" id="eLoeschNein">Nein</button></div></div>
       <h3 class="zw">Steuerung</h3>
       <p class="klein">Tastatur: Pfeiltasten oder W A S D zum Fahren, Leertaste für die Handbremse, C wechselt die Kamera, R setzt das Auto zurück auf die Strecke, P macht Pause. Am Handy erscheinen Tasten für Lenken, Gas, Bremse und Drift. Ein Gamepad funktioniert auch: linker Stick lenkt, rechte Schultertaste gibt Gas, linke bremst.</p>
+      <p class="klein">In der freien Stadt kannst du aussteigen: F oder die gelbe Taste „Aussteigen“. Dann läufst du mit denselben Tasten, Umschalt zum Rennen, Leertaste zum Springen, E zum Grüßen und Einsteigen.</p>
     </div>
   </section>
 </div>
@@ -390,6 +391,10 @@ body{-webkit-touch-callout:none}
 #hud.mobil #hAktion{bottom:calc(310px + env(safe-area-inset-bottom));white-space:nowrap}
 #hud.mobil #hFest,#hud.mobil #hVersteck{top:calc(190px + env(safe-area-inset-top))}
 }
+#hud.fuss .hTacho,#hud.fuss #hTank,#hud.fuss #hSchaden,#hud.fuss #bTuer{display:none}
+.hKnopf #bTuer{background:var(--signal);color:#111}.hKnopf #bTuer[hidden]{display:none}
+#hud.fuss:not(.mobil) #hAktion{bottom:calc(7% + env(safe-area-inset-bottom))}
+#hud.mobil.fuss #hAktion{bottom:calc(206px + env(safe-area-inset-bottom))}
 #hVersteck b{font:800 22px/1 var(--tafel);font-variant-numeric:tabular-nums}
 .sterne{display:flex;gap:4px;padding:4px 0}
 .sterne i{width:26px;height:26px;background:rgba(242,239,230,.28);clip-path:polygon(50% 0,62% 36%,100% 38%,70% 61%,81% 98%,50% 76%,19% 98%,30% 61%,0 38%,38% 36%)}
@@ -400,7 +405,7 @@ body{-webkit-touch-callout:none}
   <div class="hMitte"><div id="hZeit">0:00,00</div><div id="hBeste"></div></div>
   <div class="hRechts">
     <canvas id="hKarte" width="280" height="280" aria-label="Streckenkarte"></canvas>
-    <div class="hKnopf"><button type="button" id="bPause">Pause</button><button type="button" id="bKamera">Kamera</button><button type="button" id="bReset">Zurücksetzen</button></div>
+    <div class="hKnopf"><button type="button" id="bPause">Pause</button><button type="button" id="bKamera">Kamera</button><button type="button" id="bReset">Zurücksetzen</button><button type="button" id="bTuer" hidden>Aussteigen</button></div>
   </div>
   <div id="hSchaden" hidden><small>Schaden</small><b>0 %</b></div>
   <div class="hTacho"><div id="hDreh" aria-hidden="true"></div><div class="tempo"><span id="hTempo">0</span><small>km/h</small></div><div class="gang"><small>Gang</small><span id="hGang">1</span></div></div>
@@ -9355,7 +9360,7 @@ const Leute = {
   TON: [[1, 1, 1], [1, 1, 1], [0.62, 0.7, 0.95], [0.95, 0.66, 0.6], [0.66, 0.85, 0.68], [0.95, 0.85, 0.6], [0.55, 0.55, 0.58], [0.8, 0.68, 0.9]],
   /* stellt Menschen auf: liste aus [x, y, z, Drehung, Größe, Art]. Art: zuschauer, steht, oder { geht: [x0, z0, x1, z1] }, { mit: 0 oder 1 } für Gespräche */
   stelle(scene, liste) {
-    const auswahl = this.figuren.filter(f => !f.dienst); if (!auswahl.length) return; if (this.szene !== scene) { this.leer(); this.szene = scene; }
+    const ich = Fahrer.figur(Fahrer.eigener()), alle = this.figuren.filter(f => !f.dienst), auswahl = alle.length > 4 ? alle.filter(f => f !== ich) : alle; /* kein Doppelgänger der eigenen Figur */ if (!auswahl.length) return; if (this.szene !== scene) { this.leer(); this.szene = scene; }
     const R = rng(liste.length * 7 + 3), n = auswahl.length;
     liste.forEach((p, i) => { const F = auswahl[(R() * n) | 0], a = p[5], P = { F, x: p[0], y: p[1], z: p[2], th: p[3] || 0, s: (p[4] || 1), hx: p[0], hz: p[2], hth: p[3] || 0, ax: 0, az: 0, ton: this.TON[(R() * this.TON.length) | 0], r: R, bis: 0, c: null, t: 0, alt: 0, um: 0, laut: R() };
       if (a && a.geht) { P.art = 'geht'; P.w = a.geht; P.u = R(); P.dir = R() < 0.5 ? 1 : -1; P.eilt = R() < 0.25; } else if (a && a.mit !== undefined) { P.art = 'rede'; P.rolle = a.mit; } else P.art = a || 'zuschauer';
@@ -9380,7 +9385,7 @@ const Leute = {
   setze(P, c) { const C1 = P.F.clip[c]; if (P.c === C1) return; if (P.c) { P.alt = P.c.ab + Math.min(P.c.n - 1, Math.floor(P.t / P.c.dauer * P.c.n)); P.um = 1; } P.c = C1; P.cn = c; P.t = 0; },
   update(cam) {
     if (!this.alle.length || !this.szene) return; const jetzt = G.time, dt = clamp(jetzt - (this._t || jetzt), 0, 0.1); this._t = jetzt;
-    const R = G.race && G.race.scene === this.szene ? G.race : null, au = R ? R.P : null, vau = au ? Math.hypot(au.vx, au.vz) : 0, cx = cam.position.x, cz = cam.position.z, cy = cam.position.y, F = this._f || (this._f = new THREE.Frustum()), M = this._m || (this._m = new THREE.Matrix4()), S = this._s || (this._s = new THREE.Sphere(new THREE.Vector3(), 1.3));
+    const R = G.race && G.race.scene === this.szene ? G.race : null, fuss = R && R.welt ? R.welt.fuss : null, au = fuss || (R ? R.P : null), vau = au && !fuss ? Math.hypot(au.vx, au.vz) : 0, cx = cam.position.x, cz = cam.position.z, cy = cam.position.y, F = this._f || (this._f = new THREE.Frustum()), M = this._m || (this._m = new THREE.Matrix4()), S = this._s || (this._s = new THREE.Sphere(new THREE.Vector3(), 1.3));
     cam.updateMatrixWorld(); F.setFromProjectionMatrix(M.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
     const fein = G.mobile || !G.q.glatt ? 0.55 : 1, n0 = 13 * fein, n1 = 42 * fein, weit = G.mobile ? 110 : 190; for (const q of this.netze) q.n = 0;
     /* offene Stadt: wer weit weg ist, taucht auf einem Gehweg in der Nähe wieder auf, außerhalb des Blicks */
@@ -9390,7 +9395,9 @@ const Leute = {
       const v = P.F.clip; let na = 99; if (au) { const ex = P.x + P.ax - au.x, ez = P.z + P.az - au.z; na = Math.hypot(ex, ez); }
       /* wer ein Auto auf sich zukommen sieht, springt zur Seite */
       if (au && P.art !== 'zuschauer' && na < 9 && Math.abs(au.y - P.y) < 2) { const ex = P.x + P.ax - au.x, ez = P.z + P.az - au.z, vor = vau > 3 ? (ex * au.vx + ez * au.vz) / vau : 0, qx = vau > 3 ? -au.vz / vau : ex / (na || 1), qz = vau > 3 ? au.vx / vau : ez / (na || 1), seite = ex * qx + ez * qz, sg = seite >= 0 ? 1 : -1; if (vau > 3 && vor > -3 && Math.abs(seite) < 2.7) { const w = Math.min(7.5, 3 + vau * 0.3) * dt; P.ax += qx * sg * w; P.az += qz * sg * w; P.flucht = 0.7; P.fth = Math.atan2(qx * sg, qz * sg); } if (na < 1.7) { P.ax += ex / (na || 1) * (1.7 - na); P.az += ez / (na || 1) * (1.7 - na); } }
-      if (P.flucht > 0) { P.flucht -= dt; this.setze(P, 'laufen'); P.th += wrapPi(P.fth - P.th) * Math.min(1, dt * 10); }
+      /* wird jemand gegrüßt, bleibt er stehen und grüßt zurück */
+      if (P.gruss > 0) { P.gruss -= dt; this.setze(P, P.gruss > 0 ? P.grussArt : P.art === 'geht' ? 'gehen' : 'stehen'); P.th += wrapPi(P.grussTh - P.th) * Math.min(1, dt * 7); P.bis = 0; }
+      else if (P.flucht > 0) { P.flucht -= dt; this.setze(P, 'laufen'); P.th += wrapPi(P.fth - P.th) * Math.min(1, dt * 10); }
       else if (P.art === 'geht') {
         const w = P.w, lx = w[2] - w[0], lz = w[3] - w[1], L = Math.hypot(lx, lz) || 1, ruhe = Math.hypot(P.ax, P.az); this.setze(P, P.eilt ? 'eilen' : 'gehen'); P.u += P.dir * P.c.tempo * P.s * dt / L; if (P.u > 1 || P.u < 0) { P.u = clamp(P.u, 0, 1); P.dir = -P.dir; }
         P.x = w[0] + lx * P.u; P.z = w[1] + lz * P.u; P.hth = Math.atan2(lx * P.dir, lz * P.dir); P.th += clamp(wrapPi(P.hth - P.th), -3.2 * dt, 3.2 * dt); if (ruhe > 0.01) { const f = Math.max(0, 1 - 0.7 * dt / ruhe); P.ax *= f; P.az *= f; }
@@ -10023,7 +10030,9 @@ function rangliste(R) {
 }
 
 function rennenFrame(R, dtRoh) {
-  const tr = R.tr, P = R.P, inp = leseEingabe(dtRoh);
+  const tr = R.tr, P = R.P, roh = leseEingabe(dtRoh), fuss = R.welt && R.welt.fuss; let inp = roh;
+  /* zu Fuß steuert die Eingabe die Figur, das Auto steht */
+  if (fuss) { if (!G.pausiert) R.welt.fussSchritt(roh, Math.min(dtRoh, 0.05)); inp = { lenk: 0, gas: 0, bremse: 0, hand: true, nitro: false }; P.vx = P.vz = P.vy = 0; P.v = 0; }
   R.inp = inp;
   if (inp.kameraNeu) { R.camMode = (R.camMode + 1) % 3; G.save.einst.kamera = R.camMode; zeigeHinweis('Kamera: ' + KAMERAS[R.camMode], 1100); }
   if (inp.resetNeu && R.zustand === 'rennen' && tr.reset) { tr.reset(P); P.yBoden = undefined; P.vy = P.luft = 0; R.camTh = P.th; } else if (inp.resetNeu && R.zustand === 'rennen') { const i = P.i; P.x = tr.px[i]; P.z = tr.pz[i]; P.th = tr.hd[i]; P.vx = P.vz = 0; P.steer = 0; if (tr.hoehe) { P.y = P.yBoden = tr.hoehe(P.x, P.z, i); P.vy = 0; P.luft = 0; } }
@@ -10049,7 +10058,7 @@ function rennenFrame(R, dtRoh) {
         e = { lenk: clamp(-wrapPi(zielTh - P.th) * 2.5, -1, 1), gas: P.v < 16 ? 0.3 : 0, bremse: P.v > 22 ? 0.5 : 0, hand: false };
       }
       if (R.jagd && R.jagd.ende) e = { lenk: 0, gas: 0, bremse: P.v > 1 ? 1 : 0, hand: true };
-      fahrSchritt(R, P, e, h);
+      if (!fuss) fahrSchritt(R, P, e, h);
       if (R.jagd) { R.jagd.schritt(h); continue; }
       if (R.welt && !R.welt.rennen) { R.welt.schritt(h); continue; }
       if (faehrt) for (const a of R.autos) if (!a.spieler && !a.fern) kiSchritt(R, a, h);
@@ -10092,16 +10101,16 @@ function rennenFrame(R, dtRoh) {
       R.spot.position.set(P.x + sn * 1.6, P.y + 0.85, P.z + cs * 1.6); R.spot.target.position.set(P.x + sn * 32, P.y + P.steigL * 32, P.z + cs * 32);
     }
     /* Flammen aus dem Auspuff bei Lachgas und Fehlzündung */
-    if (P.car.auspuff && P.car.auspuff.length) flammen(R, P, dt); Ton.lachgas(P.brennt && !G.pausiert && R.zustand === 'rennen' ? 1 : 0); Ton.stadt(R.welt && !G.pausiert ? clamp(1 - Math.hypot(P.vx, P.vz) / 40, 0.25, 1) * (Math.abs(P.x) < STADT.aussen + 40 && Math.abs(P.z) < STADT.aussen + 40 ? 1 : 0.2) : 0);
+    if (P.car.auspuff && P.car.auspuff.length) flammen(R, P, dt); Ton.lachgas(P.brennt && !G.pausiert && R.zustand === 'rennen' ? 1 : 0); { const Q = fuss || P; Ton.stadt(R.welt && !G.pausiert ? clamp(1 - Math.hypot(Q.vx, Q.vz) / 40, 0.25, 1) * (Math.abs(Q.x) < STADT.aussen + 40 && Math.abs(Q.z) < STADT.aussen + 40 ? 1 : 0.2) * (fuss ? 1.5 : 1) : 0); }
     Ton.motor(P.drehzahl, R.zustand === 'rennen' ? inp.gas : 0.1, Math.hypot(P.vx, P.vz), P.p);
     /* die Motoren der anderen Autos und das Publikum an Start und Ziel */
     let nah = 1e9, nahV = 0;
     for (const a of R.autos) if (!a.spieler && !a.weg && !a.verkehr) { const dd = Math.hypot(a.x - P.x, a.z - P.z); if (dd < nah) { nah = dd; nahV = a.v; } }
     Ton.umfeld(G.pausiert ? 0 : clamp(1 - nah / 30, 0, 1), nahV, G.pausiert || R.jagd ? 0 : clamp(1 - Math.min(P.s, R.tr.len - P.s) / 110, 0, 1));
   } else Ton.motor(0.1, 0, 0, P.p);
-  kameraSchritt(R, dtRoh); if (R.camMode === 1 && P.car.innen && P.car.innen.bild) P.car.innen.bild(R, dtRoh);
-  R.stadt.update(dt, R.cam, P);
-  if (R.spiegel && (R.spiegel.voll || R.bildNr % 2 === 0)) R.spiegel.update(R.scene, P.x, P.y + 1.15, P.z, R.wurzeln || (R.wurzeln = R.autos.map(a => a.car.root)));
+  if (R.welt && R.welt.fuss) R.welt.fussKamera(R.cam, dtRoh); else kameraSchritt(R, dtRoh); if (R.camMode === 1 && !fuss && P.car.innen && P.car.innen.bild) P.car.innen.bild(R, dtRoh);
+  R.stadt.update(dt, R.cam, (R.welt && R.welt.fuss) || P);
+  if (R.spiegel && !(fuss && Math.hypot(fuss.x - P.x, fuss.z - P.z) > 60) && (R.spiegel.voll || R.bildNr % 2 === 0)) R.spiegel.update(R.scene, P.x, P.y + 1.15, P.z, R.wurzeln || (R.wurzeln = R.autos.map(a => a.car.root)));
   R.bildNr++;
   const vBild = Math.hypot(P.vx, P.vz);
   Post.render(R.scene, R.cam, {
@@ -10839,7 +10848,7 @@ const bahnPlan = () => ({ v: [[507, -225, 45], [507, 250, 60], [690, 292, 62], [
 
 function baueWelt(R) {
   const A0 = STADT.aussen, V0 = STADT.v, NL = STADT.n, { scene, tr, P, city } = R, nacht = R.stadt.at.nacht > 0.3, L = STADT.linien, W = tr.weltTeile, bahn = tr.bahn, Rz = rng((Date.now() & 0xffff) + 3), tmp = { x: 0, z: 0, h: 0 }, id = city.id;
-  const welt = { rennen: false, auftrag: null, zeit: 0, ort: null, verdient: 0 }; R.welt = welt; tr.welt = welt; bahn.wand = bahn.halfW + 5.2;
+  const welt = { fuss: null, rennen: false, auftrag: null, zeit: 0, ort: null, verdient: 0 }; R.welt = welt; tr.welt = welt; bahn.wand = bahn.halfW + 5.2;
 
   /* ---- Hindernisse in einem Raster ---- */
   const Z = 24, raster = {}, rein = (x, z, r, o) => { for (let i = Math.floor((x - r) / Z); i <= Math.floor((x + r) / Z); i++) for (let j = Math.floor((z - r) / Z); j <= Math.floor((z + r) / Z); j++) { const k = i * 4096 + j; (raster[k] = raster[k] || []).push(o); } };
@@ -10893,8 +10902,9 @@ function baueWelt(R) {
   const rechts = d => [-d[1], d[0]]; /* rechts von der Fahrtrichtung (x, z) */
   const da = (i, j) => i >= 0 && i < NL && j >= 0 && j < NL, nahIdx = v => clamp(Math.round((v + A0) / 120) + ((Rz() * 7) | 0) - 3, 0, NL - 1);
   /* Stadtauto auf einen Abschnitt setzen */
-  const setzeStadt = (c, nah) => { for (let v = 0; v < 24; v++) { const i = nahIdx(P.x), j = nahIdx(P.z), r = (Rz() * 4) | 0, d = R4[r]; if (!da(i + d[0], j + d[1])) continue; const t = 18 + Rz() * 80, x = L[i] + d[0] * t, z = L[j] + d[1] * t, w = Math.hypot(x - P.x, z - P.z); if (nah ? w < 40 || w > 420 : w < 130 || w > 330) continue; c.i = i; c.j = j; c.r = r; c.t = t; c.spur = c.t2 = Rz() < 0.6 ? 1 : 0; if (autos.some(o => o !== c && o.art === 'stadt' && o.i === i && o.j === j && o.r === r && o.spur === c.spur && Math.abs(o.t - t) < 12)) continue; c.kurve = null; c.tempo = 11 + Rz() * 4; c.v = c.tempo * 0.7; c.frei = 0; c.plan = -1; return true; } return false; };
-  const ring = W.ring, setzeBahn = (c, nah) => { const P2 = ringLage(P.x, P.z), si = ring.naechster(P.x, P.z) * ring.ds; for (let v = 0; v < 20; v++) { const s = nah ? Rz() * ring.len : si + (Rz() < 0.6 ? 1 : -1) * (260 + Rz() * 420), dir = Rz() < 0.5 ? 1 : -1, spur = (Rz() * 3) | 0, S = ((s % ring.len) + ring.len) % ring.len; if (autos.some(o => o !== c && o.art === 'bahn' && o.dir === dir && o.spur === spur && Math.abs(wrapR(o.s - S)) < 18)) continue; c.s = S; c.dir = dir; c.spur = spur; c.d = [10.4, 6.8, 3.2][spur]; c.tempo = [23, 30, 37][spur] + Rz() * 5; if (c.ty === 5 || c.ty === 3) { c.tempo = 23 + Rz() * 3; } c.v = c.tempo; c.frei = 0; void P2; return true; } return false; };
+  const O = () => welt.fuss || P; /* hier ist man gerade: im Auto oder zu Fuß */
+  const setzeStadt = (c, nah) => { for (let v = 0; v < 24; v++) { const i = nahIdx(O().x), j = nahIdx(O().z), r = (Rz() * 4) | 0, d = R4[r]; if (!da(i + d[0], j + d[1])) continue; const t = 18 + Rz() * 80, x = L[i] + d[0] * t, z = L[j] + d[1] * t, w = Math.hypot(x - O().x, z - O().z); if (nah ? w < 40 || w > 420 : w < 130 || w > 330) continue; c.i = i; c.j = j; c.r = r; c.t = t; c.spur = c.t2 = Rz() < 0.6 ? 1 : 0; if (autos.some(o => o !== c && o.art === 'stadt' && o.i === i && o.j === j && o.r === r && o.spur === c.spur && Math.abs(o.t - t) < 12)) continue; c.kurve = null; c.tempo = 11 + Rz() * 4; c.v = c.tempo * 0.7; c.frei = 0; c.plan = -1; return true; } return false; };
+  const ring = W.ring, setzeBahn = (c, nah) => { const P2 = ringLage(O().x, O().z), si = ring.naechster(O().x, O().z) * ring.ds; for (let v = 0; v < 20; v++) { const s = nah ? Rz() * ring.len : si + (Rz() < 0.6 ? 1 : -1) * (260 + Rz() * 420), dir = Rz() < 0.5 ? 1 : -1, spur = (Rz() * 3) | 0, S = ((s % ring.len) + ring.len) % ring.len; if (autos.some(o => o !== c && o.art === 'bahn' && o.dir === dir && o.spur === spur && Math.abs(wrapR(o.s - S)) < 18)) continue; c.s = S; c.dir = dir; c.spur = spur; c.d = [10.4, 6.8, 3.2][spur]; c.tempo = [23, 30, 37][spur] + Rz() * 5; if (c.ty === 5 || c.ty === 3) { c.tempo = 23 + Rz() * 3; } c.v = c.tempo; c.frei = 0; void P2; return true; } return false; };
   const berg = tr.berg, setzeBerg = (c, t) => { c.dir = Rz() < 0.5 ? 1 : -1; c.s = t * berg.len; c.tempo = 15 + Rz() * 5; c.v = 8; c.d = -2.75 * c.dir; c.frei = 0; };
   const wrapR = d => (d > ring.len / 2 ? d - ring.len : d < -ring.len / 2 ? d + ring.len : d);
   for (let k = 0; k < nStadt; k++) { const c = neu('stadt', k); if (setzeStadt(c, true)) autos.push(c); } for (let k = 0; k < nBahn; k++) { const c = neu('bahn', k); if (setzeBahn(c, true)) autos.push(c); } if (tr.berg) for (let k = 0; k < nBerg; k++) { const c = neu('berg', k); if (c.ty === 5) c.ty = 0; setzeBerg(c, k / nBerg); autos.push(c); } welt.autos = autos;
@@ -10906,7 +10916,7 @@ function baueWelt(R) {
   const ampelnMalen = () => { lampen.forEach((l, i) => { const p = ampel(l[3], l[4], l[5]), an = (l[6] === 0 && p === 0) || (l[6] === 1 && p === 1) || (l[6] === 2 && p === 2); if (an) _c.setRGB(...AF[l[6]]); else _c.setRGB(...AF[l[6]].map(q => q * 0.025)); am.setColorAt(i, _c); }); am.instanceColor.needsUpdate = true; };
 
   /* Abstand nach vorn: das nächste Auto oder der Spieler auf der eigenen Spur */
-  const luecke = (c, sn, cs) => { let best = 1e9, vv = 0; const nehme = (x, z, v, lang, y) => { const dx = x - c.x, dz = z - c.z; if (Math.abs(dx) > 70 || Math.abs(dz) > 70 || Math.abs((y || 0) - c.y) > 2.5) return; const a = dx * sn + dz * cs, q = Math.abs(dx * cs - dz * sn); if (a > 0.5 && q < 1.75 + a * 0.012) { const l = a - lang / 2 - c.car.dims.L / 2; if (l < best) { best = l; vv = v; } } }; for (const o of autos) if (o !== c) nehme(o.x, o.z, o.vx * sn + o.vz * cs, o.car.dims.L, o.y); nehme(P.x, P.z, P.vx * sn + P.vz * cs, P.car.dims.L + 1, P.y); return [best, vv]; };
+  const luecke = (c, sn, cs) => { let best = 1e9, vv = 0; const nehme = (x, z, v, lang, y) => { const dx = x - c.x, dz = z - c.z; if (Math.abs(dx) > 70 || Math.abs(dz) > 70 || Math.abs((y || 0) - c.y) > 2.5) return; const a = dx * sn + dz * cs, q = Math.abs(dx * cs - dz * sn); if (a > 0.5 && q < 1.75 + a * 0.012) { const l = a - lang / 2 - c.car.dims.L / 2; if (l < best) { best = l; vv = v; } } }; for (const o of autos) if (o !== c) nehme(o.x, o.z, o.vx * sn + o.vz * cs, o.car.dims.L, o.y); nehme(P.x, P.z, P.vx * sn + P.vz * cs, P.car.dims.L + 1, P.y); const F = welt.fuss; if (F) nehme(F.x, F.z, Math.max(0, F.vx * sn + F.vz * cs), 1.6, F.y); /* für Fußgänger wird gebremst */ return [best, vv]; };
   const gasGeben = (c, ziel, h) => { const [l, vv] = luecke(c, Math.sin(c.th), Math.cos(c.th)); if (l < 60) ziel = Math.min(ziel, Math.max(0, vv + (l - 3.2) * 0.55)); const dv = clamp(ziel - c.v, -8.5 * h, 2.6 * h); c.bremst = ziel < c.v - 0.8 || (c.v < 0.4 && ziel < 0.5); c.v = Math.max(0, c.v + dv); };
   const bez = (a, b, c, d, t, o) => { const u = 1 - t; for (let k = 0; k < 2; k++) o[k] = u * u * u * a[k] + 3 * u * u * t * b[k] + 3 * u * t * t * c[k] + t * t * t * d[k]; }, _o = [0, 0], _o2 = [0, 0];
   const stadtSchritt = (c, h) => {
@@ -10937,7 +10947,7 @@ function baueWelt(R) {
       if (!welt.rennen && Math.abs(c.x - P.x) < 9 && Math.abs(c.z - P.z) < 9 && Math.abs(c.y - P.y) < 2) { const vr = stossAutos(R, P, c); if (vr > 0.5) { c.frei = 5 + Rz() * 2; c.nick = 0; P.stoss = Math.max(P.stoss, Math.min(1, vr / 11)); if (R.zeit - (P.knallT || -9) > 0.2) { P.knallT = R.zeit; Ton.knall(Math.min(1, 0.2 + vr / 12)); } schadenAn(R, P, (c.x - P.x) / 4, (c.z - P.z) / 4, Math.min(14, vr * vr * 0.05), 0); } else if (vr) c.v = Math.max(0, c.v * 0.9); }
     }
     /* Nachschub: Autos, die weit weg sind, kommen in der Nähe wieder */
-    const c = autos[(welt.nr = ((welt.nr || 0) + 1) % autos.length)]; if (c && c.frei <= 0 && c.art !== 'berg') { const w = Math.hypot(c.x - P.x, c.z - P.z); if (w > (c.art === 'stadt' ? 360 : 760)) (c.art === 'stadt' ? setzeStadt : setzeBahn)(c, false); }
+    const c = autos[(welt.nr = ((welt.nr || 0) + 1) % autos.length)]; if (c && c.frei <= 0 && c.art !== 'berg') { const w = Math.hypot(c.x - O().x, c.z - O().z); if (w > (c.art === 'stadt' ? 360 : 760)) (c.art === 'stadt' ? setzeStadt : setzeBahn)(c, false); }
   };
   const dm = new THREE.Object3D(); dm.rotation.order = 'YXZ'; const vRot = new THREE.Color(1, 0.06, 0.03), vWeiss = new THREE.Color(1, 0.93, 0.78), vTon = new THREE.Color();
   const malen = cam => {
@@ -10962,6 +10972,7 @@ function baueWelt(R) {
   /* ---- Rennen auf dem Ring: für diese Zeit gilt die Rennstrecke als Strecke ---- */
   const frei = { ev: R.ev, karte: null }; let gegner = [];
   welt.starteRennen = () => {
+    if (welt.fuss) return;
     const pw = P.spec.ps / P.spec.mass; let stufe = 1, b = 1e9; STUFEN.forEach((s, k) => { if (!s) return; const d = Math.abs(Math.log(s.ps / s.mass / pw)); if (d < b) { b = d; stufe = k; } }); stufe = clamp(stufe, 1, 10); const st = STUFEN[stufe];
     welt.raeume(); welt.rennen = true; R.tr = bahn; R.ev = { id: id + '-ring', name: 'Rennen auf dem Ring', runden: 3, preis: Math.round(9000 * Math.pow(1.42, stufe) / 500) * 500, stufe, atm: R.ev.atm, ring: true };
     const platz = k => ({ s: -(9 + 8 * k), d: (k % 2 ? -1 : 1) * 2.7 }), namen = KI_NAMEN.slice().sort(() => Rz() - 0.5);
@@ -10981,22 +10992,127 @@ function baueWelt(R) {
     const weg = (q, br, f) => { g.lineWidth = br; g.strokeStyle = f; g.beginPath(); for (let i = 0; i <= q.N; i += 2) g[i ? 'lineTo' : 'moveTo'](R.kx(q.px[i % q.N]), R.kz(q.pz[i % q.N])); g.closePath(); g.stroke(); }; weg(ring, 12, '#1b4f9c'); weg(ring, 8, '#4c8fe8'); weg(bahn, 10, '#111'); weg(bahn, 5.5, '#ff6a3a'); if (tr.berg) { weg(tr.berg, 10, '#1d2a18'); weg(tr.berg, 6, '#e8e2c8'); } }
   const setzeKarte = () => { R.karte = plan; }; setzeKarte(false);
   welt.karte = g => {
-    const w = 280, m = welt.rennen ? 0.9 : 1.3, mx = welt.rennen ? R.kx(765 + V0) : R.kx(P.x), mz = welt.rennen ? R.kz(0) : R.kz(P.z); g.clearRect(0, 0, w, w); g.save(); g.fillStyle = '#2b3a26'; g.fillRect(0, 0, w, w); g.translate(w / 2, w / 2); g.scale(m, m); g.translate(-mx, -mz); g.drawImage(plan, 0, 0); g.restore();
+    const w = 280, m = welt.rennen ? 0.9 : 1.3, mx = welt.rennen ? R.kx(765 + V0) : R.kx(O().x), mz = welt.rennen ? R.kz(0) : R.kz(O().z); g.clearRect(0, 0, w, w); g.save(); g.fillStyle = '#2b3a26'; g.fillRect(0, 0, w, w); g.translate(w / 2, w / 2); g.scale(m, m); g.translate(-mx, -mz); g.drawImage(plan, 0, 0); g.restore();
     const pk = (x, z, r, f, rand) => { let a = (R.kx(x) - mx) * m, b = (R.kz(z) - mz) * m; if (rand) { a = clamp(a, -w / 2 + 14, w / 2 - 14); b = clamp(b, -w / 2 + 14, w / 2 - 14); } if (Math.abs(a) > w / 2 || Math.abs(b) > w / 2) return; g.beginPath(); g.arc(w / 2 + a, w / 2 + b, r, 0, TAU); g.fillStyle = f; g.fill(); g.lineWidth = 2.5; g.strokeStyle = '#111'; g.stroke(); };
-    if (!welt.rennen) { for (const c of autos) pk(c.x, c.z, 3, 'rgba(255,255,255,0.75)'); for (const o of orte) pk(o.x, o.z, 9, o.karte, true); if (welt.auftrag) pk(welt.auftrag.x, welt.auftrag.z, 9, '#2aff7a', true); } else for (const a of gegner) pk(a.x, a.z, 6.5, hexCss(a.spec.color));
-    g.save(); g.translate(w / 2 + (R.kx(P.x) - mx) * m, w / 2 + (R.kz(P.z) - mz) * m); g.rotate(P.th); g.beginPath(); g.moveTo(0, -12); g.lineTo(8, 9); g.lineTo(0, 4); g.lineTo(-8, 9); g.closePath(); g.fillStyle = '#ffc400'; g.fill(); g.lineWidth = 2.5; g.strokeStyle = '#111'; g.stroke(); g.restore();
+    if (!welt.rennen) { for (const c of autos) pk(c.x, c.z, 3, 'rgba(255,255,255,0.75)'); for (const o of orte) pk(o.x, o.z, 9, o.karte, true); if (welt.fuss) pk(P.x, P.z, 9, '#ffc400', true); if (welt.auftrag) pk(welt.auftrag.x, welt.auftrag.z, 9, '#2aff7a', true); } else for (const a of gegner) pk(a.x, a.z, 6.5, hexCss(a.spec.color));
+    g.save(); g.translate(w / 2 + (R.kx(O().x) - mx) * m, w / 2 + (R.kz(O().z) - mz) * m); g.rotate(O().th); g.beginPath(); g.moveTo(0, -12); g.lineTo(8, 9); g.lineTo(0, 4); g.lineTo(-8, 9); g.closePath(); g.fillStyle = '#ffc400'; g.fill(); g.lineWidth = 2.5; g.strokeStyle = '#111'; g.stroke(); g.restore();
   };
 
   welt.schritt = h => { welt.sammel = (welt.sammel || 0) + h; if ((welt.takt = !welt.takt)) return; welt.verkehr(welt.sammel); welt.sammel = 0; };
-  welt.aktion = () => { const o = welt.ort; if (!o || welt.rennen || G.pausiert) return; Ton.klick(); if (o.art === 'rennen') { welt.starteRennen(); return; } if (o.art === 'gipfel') { welt.sperre = 12; const neu = !welt.gipfel; welt.gipfel = true; if (neu) { G.save.geld += 15000; welt.verdient += 15000; speichere(); zeigeHinweis('Gipfel erreicht! + ' + fmtGeld(15000), 3000); } else zeigeHinweis('Die ganze Stadt liegt dir zu Füßen', 2600); return; } G.stadtPause = { id, atm: R.ev.atm, x: P.x, z: P.z + (o.art === 'werkstatt' ? -12 : 12), th: o.art === 'werkstatt' ? Math.PI : 0 }; beendeRennen(o.art); };
+  welt.aktion = () => { const o = welt.ort; if (!o || welt.rennen || G.pausiert) return; if (welt.fuss && welt.fussTat(o)) return; Ton.klick(); if (o.art === 'rennen') { welt.starteRennen(); return; } if (o.art === 'gipfel') { welt.sperre = 12; const neu = !welt.gipfel; welt.gipfel = true; if (neu) { G.save.geld += 15000; welt.verdient += 15000; speichere(); zeigeHinweis('Gipfel erreicht! + ' + fmtGeld(15000), 3000); } else zeigeHinweis('Die ganze Stadt liegt dir zu Füßen', 2600); return; } G.stadtPause = welt.fuss ? { id, atm: R.ev.atm, x: P.x, z: P.z, th: P.th } : { id, atm: R.ev.atm, x: P.x, z: P.z + (o.art === 'werkstatt' ? -12 : 12), th: o.art === 'werkstatt' ? Math.PI : 0 }; beendeRennen(o.art); };
   welt.bild = dt => {
     welt.zeit += dt; if (dt > 0 && welt.rennen) welt.verkehr(Math.min(dt, 0.05)); if ((ampelT -= dt) <= 0) { ampelT = 0.35; ampelnMalen(); } malen(R.cam); const t = G.time;
-    if (welt.rennen) return; const v = Math.hypot(P.vx, P.vz); welt.sperre = Math.max(0, (welt.sperre || 0) - dt); let nah = null;
-    for (const o of orte) { o.g.ring.scale.setScalar(1 + Math.sin(t * 4 + o.x) * 0.03); if (Math.hypot(P.x - o.x, P.z - o.z) < o.r + 1 && v < 14 && !welt.sperre) nah = o; } if (nah !== welt.ort) { welt.ort = nah; const k = el('hAktion'); k.hidden = !nah; if (nah) k.firstElementChild.textContent = nah.text; }
-    const A = welt.auftrag; if (A) { paket.ring.scale.setScalar(1 + Math.sin(t * 5) * 0.04); const w = Math.hypot(P.x - A.x, P.z - A.z); if (!A.holen) { A.rest -= dt; if (A.rest <= 0) { zeigeHinweis('Zu spät! Hol dir ein neues Paket', 2600); Ton.piep(300, 0.3); setzeAuftrag(true); } } if (w < 6 && v < 24 && P.y < 1) { if (A.holen) { setzeAuftrag(false); zeigeHinweis('Paket geladen. Bring es zum grünen Licht!', 2800); Ton.piep(780, 0.15); } else { G.save.geld += A.lohn; welt.verdient += A.lohn; speichere(); zeigeHinweis('Geliefert! + ' + fmtGeld(A.lohn), 2600); Ton.piep(880, 0.14); setTimeout(() => Ton.piep(1320, 0.25), 140); setzeAuftrag(true); } } }
+    if (welt.rennen) return; const Q = O(), v = Math.hypot(Q.vx, Q.vz); welt.sperre = Math.max(0, (welt.sperre || 0) - dt); let nah = null;
+    for (const o of orte) { o.g.ring.scale.setScalar(1 + Math.sin(t * 4 + o.x) * 0.03); if (Math.hypot(Q.x - o.x, Q.z - o.z) < o.r + 1 && v < 14 && !welt.sperre) nah = o; } if (welt.fuss) nah = welt.fussOrt(nah); if (nah !== welt.ort) { welt.ort = nah; const k = el('hAktion'); k.hidden = !nah; if (nah) k.firstElementChild.textContent = nah.text; }
+    const A = welt.auftrag; if (A) { paket.ring.scale.setScalar(1 + Math.sin(t * 5) * 0.04); const w = Math.hypot(Q.x - A.x, Q.z - A.z); if (!A.holen) { A.rest -= dt; if (A.rest <= 0) { zeigeHinweis('Zu spät! Hol dir ein neues Paket', 2600); Ton.piep(300, 0.3); setzeAuftrag(true); } } if (w < 6 && v < 24 && Q.y < 1) { if (A.holen) { setzeAuftrag(false); zeigeHinweis('Paket geladen. Bring es zum grünen Licht!', 2800); Ton.piep(780, 0.15); } else { G.save.geld += A.lohn; welt.verdient += A.lohn; speichere(); zeigeHinweis('Geliefert! + ' + fmtGeld(A.lohn), 2600); Ton.piep(880, 0.14); setTimeout(() => Ton.piep(1320, 0.25), 140); setzeAuftrag(true); } } }
   };
-  welt.hud = () => { const A = welt.auftrag, w = A ? Math.hypot(P.x - A.x, P.z - A.z) : 0; el('hPlatz').textContent = city.kurz; el('hRunde').textContent = !A ? '' : A.holen ? 'Paket abholen: ' + Math.round(w / 10) * 10 + ' m' : 'Paket liefern: ' + Math.round(w / 10) * 10 + ' m'; el('hZeit').textContent = A && !A.holen ? fmtZeit(A.rest) : fmtGeld(G.save.geld); el('hBeste').textContent = A && !A.holen ? '+ ' + fmtGeld(A.lohn) : welt.verdient ? 'Heute verdient: ' + fmtGeld(welt.verdient) : 'Hol das Paket am grünen Licht'; };
+  welt.hud = () => { const A = welt.auftrag, w = A ? Math.hypot(O().x - A.x, O().z - A.z) : 0; el('hPlatz').textContent = city.kurz; el('hRunde').textContent = !A ? '' : A.holen ? 'Paket abholen: ' + Math.round(w / 10) * 10 + ' m' : 'Paket liefern: ' + Math.round(w / 10) * 10 + ' m'; el('hZeit').textContent = A && !A.holen ? fmtZeit(A.rest) : fmtGeld(G.save.geld); el('hBeste').textContent = A && !A.holen ? '+ ' + fmtGeld(A.lohn) : welt.verdient ? 'Heute verdient: ' + fmtGeld(welt.verdient) : 'Hol das Paket am grünen Licht'; };
+  baueZuFuss(R, welt, { raster, Z, boden });
   ampelnMalen();
+}
+
+/* Teil 5g: Zu Fuß in der offenen Stadt. Aussteigen, gehen, rennen, springen, Leute grüßen und wieder einsteigen.
+   Die Figur ist dieselbe, die auch am Steuer sitzt, und bewegt sich mit den Aufnahmen der Fußgänger */
+const GRUSS = { laspalmas: '¡Hola!', paris: 'Bonjour !', newyork: 'Hello!', muenchen: 'Servus!', budapest: 'Szia!', tokio: 'こんにちは' };
+
+function baueZuFuss(R, welt, h) {
+  const { scene, tr, P, city } = R, A0 = STADT.aussen, K = el('hud').classList; welt.fuss = null; K.remove('fuss');
+  let netz = null, fig = null; const _v = new THREE.Vector3(), _z = new THREE.Vector3();
+
+  /* ein eigenes Netz für die eine Figur, immer in feinster Stufe */
+  const baueNetz = () => {
+    fig = Fahrer.figur(Fahrer.eigener()); if (!fig) return false; const g = fig.geo[0].clone(); for (const a in fig.geo[0].attributes) g.setAttribute(a, fig.geo[0].attributes[a]);
+    const mk = n => { const b = new THREE.InstancedBufferAttribute(new Float32Array(n), n); b.setUsage(THREE.DynamicDrawUsage); return b; }, ib = mk(4), ia = mk(4), it = mk(3); it.array.fill(1); g.setAttribute('iBild', ib); g.setAttribute('iAlt', ia); g.setAttribute('iTon', it);
+    const im = new THREE.InstancedMesh(g, Leute.stoff(fig, 0), 1); im.frustumCulled = false; im.castShadow = !!G.q.shadow; im.receiveShadow = true; if (im.castShadow) im.customDepthMaterial = Leute.tiefe(fig); im.visible = false; scene.add(im); netz = { im, ib, ia }; return true;
+  };
+  const setze = (F, c, neu) => { const C1 = fig.clip[c]; if (!C1 || (F.c === C1 && !neu)) return; if (F.c) { F.alt = F.c.ab + Math.min(F.c.n - 1, Math.floor(F.t / F.c.dauer * F.c.n)); F.um = 1; } F.c = C1; F.cn = c; F.t = 0; };
+
+  /* ---- Zusammenstöße: ein Kreis von 35 Zentimetern gegen Häuser, Masten, Bäume, Autos und Leute ---- */
+  const kreis = (F, x, z, r) => { const dx = F.x - x, dz = F.z - z, m = r + 0.34, q = dx * dx + dz * dz; if (q < m * m && q > 1e-8) { const d = Math.sqrt(q); F.x = x + dx / d * m; F.z = z + dz / d * m; return true; } return false; };
+  const wagen = (F, c) => { if (Math.abs(c.x - F.x) > 9 || Math.abs(c.z - F.z) > 9 || Math.abs((c.y || 0) - F.y) > 1.6) return false; const sn = Math.sin(c.th), cs = Math.cos(c.th), dx = F.x - c.x, dz = F.z - c.z, l = dx * sn + dz * cs, q = dx * cs - dz * sn, hl = c.car.dims.L / 2 + 0.3, hb = c.car.dims.W / 2 + 0.3; if (Math.abs(l) >= hl || Math.abs(q) >= hb) return false; let nl = l, nq = q; if (hl - Math.abs(l) < hb - Math.abs(q)) nl = hl * (l < 0 ? -1 : 1); else nq = hb * (q < 0 ? -1 : 1); F.x = c.x + sn * nl + cs * nq; F.z = c.z + cs * nl - sn * nq; return true; };
+  const hindernis = (F, leute) => {
+    let hit = false; const l = h.raster[Math.floor(F.x / h.Z) * 4096 + Math.floor(F.z / h.Z)];
+    if (l) for (const o of l) { if (o.kiste) { const k = o.kiste, dx = F.x - k[0], dz = F.z - k[1], ax = k[2] + 0.34 - Math.abs(dx), az = k[3] + 0.34 - Math.abs(dz); if (ax <= 0 || az <= 0) continue; hit = true; if (ax < az) F.x += ax * (dx < 0 ? -1 : 1); else F.z += az * (dz < 0 ? -1 : 1); } else if (F.y < 3 && kreis(F, o.x, o.z, o.r)) hit = true; }
+    if (F.y < 1.6 + (P.y || 0)) hit = wagen(F, P) || hit; for (const c of welt.autos) hit = wagen(F, c) || hit;
+    if (leute) for (const p of Leute.alle) if (Math.abs(p.x + p.ax - F.x) < 1 && Math.abs(p.y - F.y) < 1.5) kreis(F, p.x + p.ax, p.z + p.az, 0.2);
+    return hit;
+  };
+  /* Grenzen der Welt. Am Berg darf man die Straße verlassen */
+  const T = tr.berg && tr.berg.gelaende, grenze = F => {
+    if (T && F.z > A0 + 165) { F.x = clamp(F.x, T.x0 + 24, T.x0 + (T.nx - 1) * T.gz - 24); F.z = Math.min(F.z, T.z0 + (T.nz - 1) * T.gz - 24); return; }
+    F.x = clamp(F.x, -A0 - 178, Math.abs(F.z) < 340 ? A0 + 760 : F.x > A0 + 300 ? A0 + 760 : A0 + 178); if (F.x > A0 + 178) F.z = clamp(F.z, -338, 338); else F.z = Math.max(F.z, -A0 - 178); if (!T) F.z = Math.min(F.z, A0 + 178);
+  };
+
+  /* ---- Aussteigen und einsteigen ---- */
+  welt.tuer = () => {
+    if (welt.rennen || G.pausiert || R.zustand !== 'rennen') return;
+    const F = welt.fuss;
+    if (F) { if (F.auto < 3.4) einsteigen(); else zeigeHinweis('Dein Auto steht ' + Math.round(F.auto) + ' m entfernt', 1800); return; }
+    if (Math.hypot(P.vx, P.vz) > 2.2 || P.luft > 0.1) { zeigeHinweis('Halte zuerst an', 1400); return; }
+    if (!netz && !baueNetz()) { zeigeHinweis('Die Figuren laden noch, gleich geht es', 1800); return; }
+    const sn = Math.sin(P.th), cs = Math.cos(P.th), N = { x: 0, z: 0, y: P.y, th: P.th, v: 0, vx: 0, vz: 0, vy: 0, t: 0, um: 0, alt: 0, c: null, cn: '', boden: true, gier: P.th, neig: 0.16, frei: 0, cam: 0, dist: 3.9, auto: 0, schritt: 0, ruht: 0 };
+    /* zuerst die Fahrertür, dann die andere Seite, sonst hinter dem Auto */
+    const b = P.car.dims.W / 2 + 0.62, l = P.car.dims.L / 2 + 0.9;
+    for (const [q, e] of [[b, 0.2], [-b, 0.2], [0, -l], [0, l], [b + 1, 0], [-b - 1, 0]]) { N.x = P.x + cs * q + sn * e; N.z = P.z - sn * q + cs * e; const x = N.x, z = N.z; if (!hindernis(N, false) || Math.hypot(N.x - x, N.z - z) < 0.12) break; }
+    N.y = h.boden(N.x, N.z, P.y); P.vx = P.vz = P.vy = 0; P.v = 0; P.steer = 0; setze(N, 'stehen'); N.um = 0; welt.fuss = N; K.add('fuss'); netz.im.visible = true; if (P.car.fahrer) P.car.fahrer.visible = false; if (P.car.sicht) P.car.sicht(false);
+    Ton.probe('autotuer', 0.6); welt.ort = null; el('hAktion').hidden = true; beschrifte(true);
+    if (!G.mobile) { el('hHilfe').hidden = false; clearTimeout(G.hilfeT); G.hilfeT = setTimeout(() => { el('hHilfe').hidden = true; }, 12000); } zeigeHinweis('Du bist ausgestiegen', 1500);
+  };
+  const einsteigen = () => { welt.fuss = null; K.remove('fuss'); netz.im.visible = false; if (P.car.fahrer) P.car.fahrer.visible = true; R.camTh = P.th; P.yBoden = undefined; P.vx = P.vz = P.vy = 0; Ton.probe('autotuer', 0.6); setTimeout(() => { if (G.race === R && !welt.fuss) Ton.anlassen(P.p); }, 900); welt.ort = null; el('hAktion').hidden = true; el('hHilfe').hidden = true; beschrifte(false); };
+  /* Texte der Hilfe und der Tasten auf dem Handy */
+  const beschrifte = an => { el('hHilfe').textContent = an ? 'Pfeiltasten laufen, Umschalt rennen, Leertaste springen, Maus ziehen zum Umsehen, E Aktion, C Kamera, R zurück zum Auto' : 'Pfeiltasten fahren, Leertaste Handbremse, F aussteigen, N Lachgas, C Kamera, R zurücksetzen, P Pause'; el('tG').textContent = an ? 'Vor' : 'Gas'; el('tB').textContent = an ? 'Zurück' : 'Bremse'; el('tH').textContent = an ? 'Sprung' : 'Drift'; el('tN').textContent = an ? 'Sprint' : 'Nitro'; el('tN').hidden = an ? false : !P.p.nitro; };
+  beschrifte(false);
+
+  /* Was E gerade tut */
+  const EIN = { art: 'einsteigen', text: 'Einsteigen' }, GR = { art: 'gruss', text: 'Hallo sagen' };
+  welt.fussOrt = nah => { const F = welt.fuss; return F.auto < 3.4 ? EIN : nah && nah.art !== 'rennen' ? nah : F.mensch ? GR : null; };
+  welt.fussTat = o => {
+    if (o.art === 'einsteigen') { einsteigen(); return true; }
+    if (o.art === 'gruss') { const F = welt.fuss, M = F.mensch; if (!M) return true; const th = Math.atan2(F.x - M.x - M.ax, F.z - M.z - M.az); M.gruss = 3.4; M.grussTh = th; M.grussArt = Math.random() < 0.6 ? 'winken' : Math.random() < 0.5 ? 'lachen' : 'reden'; F.th = th + Math.PI; F.winkt = 2.2; setze(F, 'winken'); zeigeHinweis(GRUSS[city.id] || 'Hallo!', 1500); return true; }
+    return false;
+  };
+  welt.fussBlick = (dx, dy) => { const F = welt.fuss; if (!F) return; F.gier -= dx * 0.0055; F.neig = clamp(F.neig + dy * 0.004, -0.5, 1.1); F.frei = 2.2; };
+
+  /* ---- ein Bild laufen ---- */
+  welt.fussSchritt = (inp, dt) => {
+    const F = welt.fuss; if (!F) return;
+    if (inp.kameraNeu) { F.cam = (F.cam + 1) % 3; zeigeHinweis(['Kamera: Hinter der Figur', 'Kamera: Aus den Augen', 'Kamera: Weiter weg'][F.cam], 1100); }
+    if (inp.resetNeu) { const sn = Math.sin(P.th), cs = Math.cos(P.th), b = P.car.dims.W / 2 + 0.7; F.x = P.x + cs * b; F.z = P.z - sn * b; F.y = h.boden(F.x, F.z, P.y); F.vy = 0; F.gier = F.th = P.th; hindernis(F, false); }
+    let vor = inp.vor === undefined ? inp.gas - inp.bremse : inp.vor, seit = inp.lenk; if (F.cam === 1) { F.gier -= seit * 2.3 * dt; seit = 0; } /* aus den Augen gesehen dreht man sich */ let st = Math.hypot(vor, seit); if (st > 1) { vor /= st; seit /= st; st = 1; }
+    if (inp.blickX || inp.blickY) welt.fussBlick(inp.blickX * dt * 420, inp.blickY * dt * 300);
+    /* Richtung bezieht sich auf den Blick der Kamera: rechts ist (-cos, sin) */
+    const sg = Math.sin(F.gier), cg = Math.cos(F.gier), rennt = inp.nitro, soll = st < 0.12 ? 0 : st * (rennt ? 5.6 : 2.05);
+    if (F.winkt > 0) { F.winkt -= dt; if (soll) F.winkt = 0; }
+    if (soll) { const wx = sg * vor - cg * seit, wz = cg * vor + sg * seit, zt = Math.atan2(wx, wz), d = wrapPi(zt - F.th); F.th += clamp(d, -11 * dt, 11 * dt); F.ruht = 0;
+      /* die Kamera folgt der Laufrichtung langsam, solange niemand selbst umschaut */
+      if (F.frei <= 0 && F.cam !== 1) { const q = wrapPi(F.th - F.gier); if (Math.abs(q) < 2.5) F.gier += q * Math.min(1, dt * 0.85); } } else F.ruht += dt;
+    F.frei -= dt; F.v += clamp(soll - F.v, -16 * dt, (rennt ? 9 : 7) * dt); if (F.v < 0.02) F.v = 0;
+    const x0 = F.x, z0 = F.z, n = Math.max(1, Math.ceil(F.v * dt / 0.15)); for (let k = 0; k < n; k++) { F.x += Math.sin(F.th) * F.v * dt / n; F.z += Math.cos(F.th) * F.v * dt / n; hindernis(F, true); } if (!F.v) hindernis(F, false); grenze(F);
+    const weg = Math.hypot(F.x - x0, F.z - z0), echt = dt > 0 ? Math.min(weg / dt, 7) : 0; F.vx = Math.sin(F.th) * echt; F.vz = Math.cos(F.th) * echt; if (dt > 0) F.v = Math.min(F.v, echt + 1.3); /* an einer Wand läuft niemand auf der Stelle */
+    /* Höhe: Bordsteine weich, Kanten fallen, Leertaste springt */
+    const y = h.boden(F.x, F.z, F.y);
+    if (F.boden) { if (y < F.y - 0.55) F.boden = false; else { F.y += (y - F.y) * Math.min(1, dt * 14); if (inp.hand && !F.sprungAlt) { F.vy = 4.3; F.boden = false; F.winkt = 0; } } }
+    if (!F.boden) { F.vy -= 11.5 * dt; F.y += F.vy * dt; if (F.y <= y && F.vy < 0) { F.y = y; if (F.vy < -2.5) Ton.schritt(Math.min(1, -F.vy / 7)); F.vy = 0; F.boden = true; } }
+    F.sprungAlt = inp.hand;
+    /* Bewegung passend zum Tempo, damit die Füße nicht rutschen */
+    let rate = 1; if (!F.boden) { setze(F, 'laufen'); rate = 0.25; } else if (F.winkt > 0) setze(F, 'winken'); else if (F.v > 2.9) { setze(F, 'laufen'); rate = clamp(F.v / F.c.tempo, 0.8, 1.9); } else if (F.v > 0.15) { setze(F, F.v > 1.35 ? 'eilen' : 'gehen'); rate = clamp(F.v / F.c.tempo, 0.5, 1.6); } else if (F.ruht > 7 && F.cn !== 'umsehen') setze(F, 'umsehen'); else if (F.cn !== 'umsehen' || F.ruht < 7) setze(F, 'stehen');
+    F.t += dt * rate; if (F.t >= F.c.dauer) { F.t %= F.c.dauer; if (F.cn === 'umsehen') { F.ruht = 0; setze(F, 'stehen'); } } if (F.um > 0) F.um = Math.max(0, F.um - dt / 0.22);
+    /* zwei Schritte je Durchlauf */
+    if (F.boden && F.v > 0.3) { const s = Math.floor(F.t / F.c.dauer * 2); if (s !== F.schritt) { F.schritt = s; Ton.schritt(F.v > 2.9 ? 0.55 : 0.3); } }
+    F.auto = Math.max(0, Math.hypot(F.x - P.x, F.z - P.z) - (F.y > P.y + 2 || F.y < P.y - 2 ? -9 : 0)); { let b = 2.3; F.mensch = null; for (const p of Leute.alle) { if (p.gruss > 0 || Math.abs(p.y - F.y) > 1.2) continue; const d = Math.hypot(p.x + p.ax - F.x, p.z + p.az - F.z); if (d < b) { b = d; F.mensch = p; } } }
+    /* ins Netz schreiben */
+    const e = netz.im.instanceMatrix, a = e.array, s = Math.sin(F.th), c = Math.cos(F.th); a.fill(0); a[0] = c; a[2] = -s; a[5] = 1; a[8] = s; a[10] = c; a[12] = F.x; a[13] = F.y; a[14] = F.z; a[15] = 1; e.needsUpdate = true;
+    const f = F.t / F.c.dauer * F.c.n, i = Math.min(F.c.n - 1, Math.floor(f)), b = netz.ib.array; b[0] = F.c.ab + i; b[1] = F.c.ab + (i + 1) % F.c.n; b[2] = f - i; b[3] = 0; netz.ib.needsUpdate = true; netz.ia.array[0] = F.alt; netz.ia.array[1] = F.um * F.um * (3 - 2 * F.um); netz.ia.needsUpdate = true;
+  };
+  /* ---- Kamera: über die Schulter, aus den Augen oder weiter weg. Sie fährt nie durch Hauswände ---- */
+  const frei = (x, z) => { const l = h.raster[Math.floor(x / h.Z) * 4096 + Math.floor(z / h.Z)]; if (l) for (const o of l) if (o.kiste && Math.abs(x - o.kiste[0]) < o.kiste[2] + 0.3 && Math.abs(z - o.kiste[1]) < o.kiste[3] + 0.3) return false; return true; };
+  welt.fussKamera = (cam, dt) => {
+    const F = welt.fuss, k = fig.hoehe || 1.75, sg = Math.sin(F.gier), cg = Math.cos(F.gier), cn = Math.cos(F.neig), sn = Math.sin(F.neig); netz.im.visible = F.cam !== 1; if (P.car.fahrer) P.car.fahrer.visible = false;
+    if (F.cam === 1) { const wipp = F.boden && F.v > 0.3 ? Math.sin(F.t / F.c.dauer * TAU * 2) * (F.v > 2.9 ? 0.035 : 0.015) : 0; cam.position.set(F.x + sg * 0.1, F.y + k * 0.93 + wipp, F.z + cg * 0.1); cam.lookAt(cam.position.x + sg * cn, cam.position.y - sn + 0.16, cam.position.z + cg * cn); }
+    else { const ziel = F.cam === 2 ? 6.6 : 3.7, hy = F.y + k * 0.86; let d = 0.5; for (; d < ziel; d += 0.25) if (!frei(F.x - sg * cn * (d + 0.25), F.z - cg * cn * (d + 0.25))) break; d = Math.min(d, ziel); F.dist += (d - F.dist) * Math.min(1, dt * (d < F.dist ? 20 : 4)); F.hy = F.hy === undefined || Math.abs(hy - F.hy) > 3 ? hy : F.hy + (hy - F.hy) * Math.min(1, dt * 12);
+      _v.set(F.x - sg * cn * F.dist, F.hy + 0.25 + sn * F.dist + (ziel - F.dist) * 0.3 /* vor einer Wand steigt sie und schaut über die Schulter */, F.z - cg * cn * F.dist); _v.y = Math.max(_v.y, h.boden(_v.x, _v.z, F.y) + 0.3); cam.position.copy(_v); if (F.dist < 0.8) netz.im.visible = false; cam.lookAt(_z.set(F.x + sg * 0.6, F.hy + 0.08, F.z + cg * 0.6)); }
+    const fov = (F.cam === 1 ? 66 : 58) + (F.v > 3 ? 4 : 0) + (innerHeight > innerWidth ? 16 : 0), neu = cam.fov + (fov - cam.fov) * Math.min(1, dt * 6); if (Math.abs(cam.fov - neu) > 0.02 || cam.near !== 0.1) { cam.fov = neu; cam.near = 0.1; cam.updateProjectionMatrix(); }
+  };
 }
 
 /* Teil 6: Garage mit Drehteller und Montage in der Werkstatt */
@@ -11429,9 +11545,25 @@ const WOERTER = {
   'Aussichtspunkt': ['Viewpoint', 'Mirador'],
   'Aussicht genießen': ['Enjoy the view', 'Disfrutar de la vista'],
   'Die ganze Stadt liegt dir zu Füßen': ['The whole city lies at your feet', 'Toda la ciudad a tus pies'],
+  /* Zu Fuß in der Stadt */
+  'Pfeiltasten fahren, Leertaste Handbremse, F aussteigen, N Lachgas, C Kamera, R zurücksetzen, P Pause': ['Arrow keys to drive, space for handbrake, F get out, N nitrous, C camera, R reset, P pause', 'Flechas para conducir, espacio freno de mano, F bajar del coche, N nitro, C cámara, R recolocar, P pausa'],
+  'Pfeiltasten laufen, Umschalt rennen, Leertaste springen, Maus ziehen zum Umsehen, E Aktion, C Kamera, R zurück zum Auto': ['Arrow keys to walk, shift to run, space to jump, drag the mouse to look around, E action, C camera, R back to the car', 'Flechas para andar, mayúsculas para correr, espacio para saltar, arrastra el ratón para mirar, E acción, C cámara, R volver al coche'],
+  'Aussteigen': ['Get out', 'Bajar'],
+  'Einsteigen': ['Get in', 'Subir'],
+  'Hallo sagen': ['Say hello', 'Saludar'],
+  'Du bist ausgestiegen': ['You got out', 'Has bajado del coche'],
+  'Halte zuerst an': ['Stop first', 'Para primero'],
+  'Die Figuren laden noch, gleich geht es': ['The people are still loading, just a moment', 'Los personajes aún se cargan, un momento'],
+  'Kamera: Hinter der Figur': ['Camera: Behind you', 'Cámara: Detrás'],
+  'Kamera: Aus den Augen': ['Camera: Through your eyes', 'Cámara: En primera persona'],
+  'Kamera: Weiter weg': ['Camera: Further away', 'Cámara: Más lejos'],
+  'Vor': ['Walk', 'Andar'],
+  'Sprung': ['Jump', 'Saltar'],
+  'In der freien Stadt kannst du aussteigen: F oder die gelbe Taste „Aussteigen“. Dann läufst du mit denselben Tasten, Umschalt zum Rennen, Leertaste zum Springen, E zum Grüßen und Einsteigen.': ['In the free city you can get out of the car: F or the yellow “Get out” button. Then you walk with the same keys, shift to run, space to jump, E to say hello and to get back in.', 'En la ciudad libre puedes bajar del coche: F o el botón amarillo «Bajar». Después andas con las mismas teclas, mayúsculas para correr, espacio para saltar, E para saludar y volver a subir.'],
 };
 /* Texte mit Zahlen und Namen: #1 wird selbst übersetzt, $1 bleibt, wie es ist */
 const MUSTER = [
+  [/^Dein Auto steht (\d+) m entfernt$/, 'Your car is $1 m away', 'Tu coche está a $1 m'],
   [/^Große Inspektion, alles neu: (.+)$/, 'Full service, everything as new: #1', 'Gran revisión, todo como nuevo: #1'], [/^(.+) ist erledigt$/, '#1: done', '#1: hecho'], [/^Gipfel erreicht! \+ (.+)$/, 'Summit reached! + $1', '¡Cima alcanzada! + $1'],
   [/^Verkaufen für (.+)$/, 'Sell for $1', 'Vender por $1'], [/^Ja, für (.+)$/, 'Yes, for $1', 'Sí, por $1'], [/^Verkauft für (.+)$/, 'Sold for $1', 'Vendido por $1'], [/^Paket abholen: (.+)$/, 'Pick up parcel: $1', 'Recoger paquete: $1'], [/^Paket liefern: (.+)$/, 'Deliver parcel: $1', 'Entregar paquete: $1'], [/^Heute verdient: (.+)$/, 'Earned today: $1', 'Ganado hoy: $1'], [/^Geliefert! \+ (.+)$/, 'Delivered! + $1', '¡Entregado! + $1'],
   [/^(\d+) von (\d+) gewonnen$/, '$1 of $2 won', '$1 de $2 ganadas'], [/^(\d+) von (\d+) Pokalen gewonnen\. Gold.*$/, '$1 of $2 trophies won. Gold for first place, silver for second, bronze for third.', '$1 de $2 copas ganadas. Oro para el primero, plata para el segundo, bronce para el tercero.'],
@@ -11760,7 +11892,7 @@ const MOTORKREIS = {
   m_vier_0: 2.65263, m_vier_1: 2.60868, m_vier_2: 2.61, m_vier_3: 2.60689, m_vier_4: 2.60526, m_r6_0: 2.54118, m_r6_1: 2.61819, m_r6_2: 2.61, m_r6_3: 2.6, m_r6_4: 2.59501, m_v8_0: 2.55, m_v8_1: 2.58948, m_v8_2: 2.61177, m_v8_3: 2.60769, m_v8_4: 2.6, m_block_0: 2.64705, m_block_1: 2.62499, m_block_2: 2.61429, m_block_3: 2.59535, m_block_4: 2.6, m_v10_0: 2.65263, m_v10_1: 2.592, m_v10_2: 2.60868, m_v10_3: 2.59413, m_v10_4: 2.6, m_v12_0: 2.66667, m_v12_1: 2.6, m_v12_2: 2.61333, m_v12_3: 2.59413, m_v12_4: 2.59565, schub: 5.65002, lader: 5.65002, rollen: 5.65002, quietschen2: 2.40005 };
 /* Die neuen Motoren: fünf Kreise je Bauart bei festen Drehzahlen. leer und rot sind Leerlauf und Drehzahlgrenze */
 const MOTORBAU = { vier: { rpm: [950, 2300, 4000, 5800, 7600], leer: 900, rot: 7200, turbo: true }, r6: { rpm: [850, 2200, 4000, 6000, 8000], leer: 820, rot: 7800 }, v8: { rpm: [800, 1900, 3400, 5200, 7200], leer: 780, rot: 7000 }, block: { rpm: [680, 1600, 2800, 4300, 6000], leer: 680, rot: 5900 }, v10: { rpm: [950, 2500, 4600, 6800, 9000], leer: 950, rot: 8900 }, v12: { rpm: [900, 2400, 4500, 6800, 9200], leer: 900, rot: 9100 } };
-const TON_DATEIEN = ['crash', 'klick', 'schub', 'lader', 'rollen', 'anlassen', 'schalten2', 'knallen', 'quietschen2', 'wasser', 'schrauber', 'm_v8_3', 'fehlzuendung', 'abblasen', 'lachgas', 'stadtklang', 'motor_elektro', 'quietschen', 'wind', 'schleifen', 'schalten', 'jubel', 'panne', 'motor_lkw_tief', 'motor_lkw_hoch', 'schotter', 'landung', 'sirene', 'hubschrauber'];
+const TON_DATEIEN = ['autotuer', 'schritt0', 'schritt1', 'schritt2', 'schritt3', 'crash', 'klick', 'schub', 'lader', 'rollen', 'anlassen', 'schalten2', 'knallen', 'quietschen2', 'wasser', 'schrauber', 'm_v8_3', 'fehlzuendung', 'abblasen', 'lachgas', 'stadtklang', 'motor_elektro', 'quietschen', 'wind', 'schleifen', 'schalten', 'jubel', 'panne', 'motor_lkw_tief', 'motor_lkw_hoch', 'schotter', 'landung', 'sirene', 'hubschrauber'];
 const Ton = {
   ctx: null, an: false,
   init() {
@@ -11870,7 +12002,7 @@ const Ton = {
   stadt(a) { const s = this.an && this.schleife('stadtklang'); if (s) s.g.gain.setTargetAtTime(a * 0.3, this.ctx.currentTime, 0.5); },
   motor(dreh, gas, v, p) {
     if (!this.an) return;
-    const t = this.ctx.currentTime, laeuft = G.mode === 'race' && !G.pausiert && !(G.race && G.race.P.kaputt), ws = this.schleife('wind');
+    const t = this.ctx.currentTime, laeuft = G.mode === 'race' && !G.pausiert && !(G.race && (G.race.P.kaputt || (G.race.welt && G.race.welt.fuss))), ws = this.schleife('wind');
     if (ws) ws.g.gain.setTargetAtTime(G.pausiert ? 0 : Math.min(1, (v / 75) * (v / 75)) * 0.5, t, 0.1);
     /* Abrollen der Reifen, innen deutlicher zu hören */
     const ro = this.schleife('rollen'), imAuto = G.race && G.race.camMode === 1; if (ro) { ro.g.gain.setTargetAtTime(laeuft && !(G.race && G.race.P.luft > 0.1) ? Math.min(1, v / 38) * (imAuto ? 0.55 : 0.3) : 0, t, 0.08); ro.q.playbackRate.setTargetAtTime(0.6 + Math.min(1.1, v / 55), t, 0.1); }
@@ -11904,6 +12036,8 @@ const Ton = {
   arbeit(art) { if (!this.probe(art, art === 'wasser' ? 0.5 : 0.55)) this.klick(); if (art === 'schrauber') setTimeout(() => this.probe('schrauber', 0.4, 1.12), 1300); },
   /* Anlassen beim Start einer Fahrt */
   anlassen(p) { if (!p.elektro && !p.lkw) this.probe('anlassen', 0.5, p.zyl >= 10 ? 1.08 : p.zyl >= 8 ? 0.92 : 1); },
+  /* ein Schritt zu Fuß, jedes Mal ein anderer */
+  schritt(a) { this.schrittNr = ((this.schrittNr || 0) + 1 + ((Math.random() * 2) | 0)) % 4; this.probe('schritt' + this.schrittNr, a, 0.92 + Math.random() * 0.16); },
   klick() { if (!this.probe('klick', 0.6)) this.piep(520, 0.07); },
 };
 
@@ -11912,18 +12046,20 @@ const Eing = { taste: {}, touch: { L: 0, R: 0, G: 0, B: 0, H: 0, N: 0 }, kameraN
 function leseEingabe() {
   const t = Eing.taste, tt = Eing.touch;
   let lenk = (t.ArrowRight || t.KeyD ? 1 : 0) - (t.ArrowLeft || t.KeyA ? 1 : 0) + tt.R - tt.L;
-  let gas = t.ArrowUp || t.KeyW || tt.G ? 1 : 0, bremse = t.ArrowDown || t.KeyS || tt.B ? 1 : 0, hand = !!(t.Space || tt.H), nitro = !!(t.KeyN || t.ShiftLeft || t.ShiftRight || tt.N);
+  let achse = 0, bx = 0, by = 0, gas = t.ArrowUp || t.KeyW || tt.G ? 1 : 0, bremse = t.ArrowDown || t.KeyS || tt.B ? 1 : 0, hand = !!(t.Space || tt.H), nitro = !!(t.KeyN || t.ShiftLeft || t.ShiftRight || tt.N);
   try {
     const pads = navigator.getGamepads ? navigator.getGamepads() : [];
     for (const gp of pads) {
       if (!gp) continue;
       if (Math.abs(gp.axes[0]) > 0.09) lenk += gp.axes[0];
+      if (Math.abs(gp.axes[1]) > 0.12) achse = -gp.axes[1]; if (Math.abs(gp.axes[2] || 0) > 0.12) bx = gp.axes[2]; if (Math.abs(gp.axes[3] || 0) > 0.12) by = gp.axes[3];
+      for (const [n, was] of [[3, 'tuer'], [2, 'aktion']]) { const an = !!(gp.buttons[n] && gp.buttons[n].pressed), k = 'pad' + n; if (an && !Eing[k] && G.mode === 'race' && G.race && G.race.welt) G.race.welt[was](); Eing[k] = an; }
       if (gp.buttons[7]) gas = Math.max(gas, gp.buttons[7].value); if (gp.buttons[6]) bremse = Math.max(bremse, gp.buttons[6].value);
       if (gp.buttons[0] && gp.buttons[0].pressed) hand = true; if (gp.buttons[1] && gp.buttons[1].pressed) nitro = true;
       break;
     }
   } catch (e) { /* Gamepad nicht erlaubt */ }
-  const r = { lenk: clamp(lenk, -1, 1), gas, bremse, hand, nitro, kameraNeu: Eing.kameraNeu, resetNeu: Eing.resetNeu };
+  const r = { lenk: clamp(lenk, -1, 1), gas, bremse, hand, nitro, vor: clamp(gas - bremse + achse, -1, 1), blickX: bx, blickY: by, kameraNeu: Eing.kameraNeu, resetNeu: Eing.resetNeu };
   Eing.kameraNeu = Eing.resetNeu = false;
   return r;
 }
@@ -11938,6 +12074,7 @@ function bindeEingabe() {
         if (e.code === 'KeyC') Eing.kameraNeu = true;
         if (e.code === 'KeyR') Eing.resetNeu = true;
         if ((e.code === 'KeyE' || e.code === 'Enter') && G.race && G.race.welt) G.race.welt.aktion();
+        if (e.code === 'KeyF' && G.race && G.race.welt) G.race.welt.tuer();
         if (e.code === 'Escape' || e.code === 'KeyP') pauseUm();
       }
     }
@@ -11954,10 +12091,15 @@ function bindeEingabe() {
   halte('tL', 'L'); halte('tR', 'R'); halte('tG', 'G'); halte('tB', 'B'); halte('tH', 'H'); halte('tN', 'N');
   el('bPause').addEventListener('click', pauseUm);
   el('bKamera').addEventListener('click', () => { Eing.kameraNeu = true; });
+  el('bTuer').addEventListener('click', e => { e.currentTarget.blur(); if (G.race && G.race.welt) G.race.welt.tuer(); });
   el('bReset').addEventListener('click', () => { Eing.resetNeu = true; });
   addEventListener('touchstart', () => { if (!G.mobile) { G.mobile = true; el('touch').hidden = false; el('hud').classList.add('mobil'); el('hHilfe').hidden = true; } }, { passive: true });
   /* Auto in der Garage mit dem Finger oder der Maus drehen */
   const cv = el('gl'); let zieh = null;
+  /* zu Fuß schaut man sich mit gedrückter Maus oder dem Finger um */
+  let blick = null; cv.addEventListener('pointerdown', e => { if (G.mode === 'race' && G.race && G.race.welt && G.race.welt.fuss) { blick = { id: e.pointerId, x: e.clientX, y: e.clientY }; try { cv.setPointerCapture(e.pointerId); } catch (x) { /* egal */ } } });
+  cv.addEventListener('pointermove', e => { if (!blick || e.pointerId !== blick.id) return; if (G.mode === 'race' && G.race && G.race.welt && G.race.welt.fuss && !G.pausiert) G.race.welt.fussBlick(e.clientX - blick.x, e.clientY - blick.y); blick.x = e.clientX; blick.y = e.clientY; });
+  for (const a of ['pointerup', 'pointercancel']) cv.addEventListener(a, e => { if (blick && e.pointerId === blick.id) blick = null; });
   cv.addEventListener('pointerdown', e => { if (G.mode === 'menu') { zieh = { x: e.clientX, y: e.clientY }; try { cv.setPointerCapture(e.pointerId); } catch (x) { /* egal */ } } });
   cv.addEventListener('pointermove', e => {
     if (!zieh || G.mode !== 'menu') return;
@@ -12263,6 +12405,7 @@ function starteRennen(cityId, evK, online) {
     el('laden').hidden = true; el('hud').hidden = false; el('touch').hidden = !G.mobile;
     el('hud').classList.toggle('mobil', G.mobile);
     el('hHilfe').hidden = G.mobile; clearTimeout(G.hilfeT); G.hilfeT = setTimeout(() => { el('hHilfe').hidden = true; }, 12000);
+    el('bTuer').hidden = !G.race.welt; if (!G.race.welt) { el('hud').classList.remove('fuss'); el('hHilfe').textContent = 'Pfeiltasten fahren, Leertaste Handbremse, N Lachgas, C Kamera, R zurücksetzen, P Pause'; el('tG').textContent = 'Gas'; el('tB').textContent = 'Bremse'; el('tH').textContent = 'Drift'; el('tN').textContent = 'Nitro'; }
     el('hFalsch').hidden = true; el('hFest').hidden = true; el('hVersteck').hidden = true; el('hAktion').hidden = true; el('hTank').hidden = !G.race.P.p.nitro; el('tN').hidden = !G.race.P.p.nitro; setzeAmpel(-1);
     if (online) Online.geladen(online);
     if (online) return;
