@@ -4125,7 +4125,7 @@ const QUAL = {
 /* Bildrate: Ziel sind 80 Bilder pro Sekunde, auf langsameren Bildschirmen deren eigene Rate.
    Reicht die Zeit nicht, rechnet die Szene mit weniger Bildpunkten, danach werden einzelne Effekte sparsamer */
 const Takt = {
-  ZIEL: 80, skala: 1, min: 0.62, stufe: 0, hz: 0, n: 0, sum: 0, liste: [], deckel: 1, deckelBis: 0, gut: 0, fps: 0, schlecht: 0, hoch: -99,
+  ZIEL: 80, skala: 1, stufe: 0, hz: 0, liste: [], werte: [], ruhe: 0, rennen: null, deckel: 0, deckelBis: 0, gut: 0, fps: 0, schlecht: 0, hoch: -99,
   /* Schreibt jedes Bild mit. Der schnellste Abstand zweier Bilder verrät die Rate des Bildschirms */
   messe(ms) { const l = this.liste; if (ms > 2 && ms < 60) l.push(ms); if (l.length >= 60) { const a = l.slice().sort((x, y) => x - y), hz = 1000 / a[12]; this.hz = this.hz ? Math.max(hz, this.hz * 0.98) : hz; l.length = 0; } },
   ziel() { return this.hz && this.hz < 76 ? Math.max(30, this.hz * 0.95) : this.ZIEL; },
@@ -5119,16 +5119,18 @@ const GEHWEG = { 1: ['m_gehweg1', 1.83, 1.5], 2: ['m_gehweg2', 1.8, 1.3], 3: ['m
 /* Kopien eines Gitters werden in Felder von 60 Metern sortiert. Gezeichnet wird nur, was im Blickfeld liegt. Schatten werfen
    nur nahe Felder, ferne Felder dürfen ein einfacheres Gitter benutzen (o.fern): das spart Millionen Dreiecke je Bild */
 const Buendel = {
-  liste: [], _v: null, gruppe: null,
-  leer() { this.liste.length = 0; this.gruppe = null; Leute.leer(); },
+  liste: [], sammler: [], _v: null, gruppe: null,
+  leer() { this.liste.length = 0; this.sammler.length = 0; this.gruppe = null; Leute.leer(); },
   /* Alle Felder hängen an einer Gruppe, die in jedem Bild nur die sichtbaren Kinder enthält: unsichtbare kosten dann gar nichts */
-  _dazu(scene, e) {
+  _dazu(scene, e) { this._wurzel(scene); e.im.matrixAutoUpdate = false; e.im.parent = this.gruppe; this.liste.push(e); },
+  _wurzel(scene) {
     if (!this.gruppe || this.gruppe.parent !== scene) { this.gruppe = new THREE.Group(); this.gruppe.matrixAutoUpdate = false; this.gruppe.userData.felder = this.liste; scene.add(this.gruppe); }
-    e.im.matrixAutoUpdate = false; e.im.parent = this.gruppe; this.liste.push(e);
   },
+  /* ein fertiges Netz, das nur gezeichnet wird, solange wahl(Kameraort) zutrifft */
+  wahl(scene, im, wahl, spiegel) { this._dazu(scene, { im, wahl, d: spiegel ? 0 : 1e9, sp: 1, fern: null }); },
   /* ein großes, festes Gitter in Felder zerlegen. Alle Felder teilen sich die Punkte, jedes hat nur seine eigenen Dreiecke */
   teile(scene, g, mat, o) {
-    o = o || {}; const gr = o.zelle || 150, p = g.attributes.position.array, ix = g.index.array, z = new Map();
+    o = o || {}; const p = g.attributes.position.array, ix = g.index.array, z = new Map(), gr = o.zelle || (ix.length < 75000 ? 480 : ix.length < 240000 ? 260 : 150); /* leichte Netze in große Felder, das spart Zeichenbefehle */
     for (let t = 0; t < ix.length; t += 3) { const a = ix[t] * 3, b = ix[t + 1] * 3, c = ix[t + 2] * 3, k = Math.floor((p[a] + p[b] + p[c]) / 3 / gr) * 4096 + Math.floor((p[a + 2] + p[b + 2] + p[c + 2]) / 3 / gr); let l = z.get(k); if (!l) z.set(k, l = []); l.push(ix[t], ix[t + 1], ix[t + 2]); }
     for (const l of z.values()) {
       const h = new THREE.BufferGeometry(); for (const n in g.attributes) h.setAttribute(n, g.attributes[n]); h.setIndex(l);
@@ -5138,20 +5140,36 @@ const Buendel = {
       this._dazu(scene, { im, x: (x0 + x1) / 2, z: (z0 + z1) / 2, y: (y0 + y1) / 2 - 4, r, weit: o.weit || 1e9, schatten: im.castShadow, sw: o.schattenWeit || 62, sp: o.spiegel || 45, nah: h, fern: null, ab: 0 });
     }
   },
-  /* eintraege: { m: Matrix, x, z, farbe }. o: weit Sichtweite, schatten, empfang, tiefe Material für den Schatten */
+  /* eintraege: { m: Matrix, x, z, farbe }. o: weit Sichtweite, schatten, empfang, tiefe Material für den Schatten.
+     Die Kopien liegen in Zellen. Alle sichtbaren Zellen derselben Art landen in einem gemeinsamen Puffer (Eimer) und werden mit
+     einem einzigen Zeichenbefehl gemalt: 0 nah mit Schatten, 1 nah, 2 fern mit Schatten, 3 fern, 4 Spiegelbild */
   setze(scene, geo, mat, eintraege, o) {
-    o = o || {};
-    const zellen = {}, gr = o.gross || 60;
-    for (const e of eintraege) { const k = Math.floor(e.x / gr) + ',' + Math.floor(e.z / gr); (zellen[k] = zellen[k] || []).push(e); }
+    o = o || {}; this._wurzel(scene);
+    const zellen = {}, gr = o.gross || 60, S = { geo, fern: o.fern || null, mat, o, farbig: false, weit: o.weit || 260, schatten: o.schatten !== false, sw: 62, sp: o.spiegel === undefined ? 45 : o.spiegel, ab: o.fernAb || 38, zellen: [], eimer: [null, null, null, null, null], neu: 0 };
+    for (const e of eintraege) { const k = Math.floor(e.x / gr) + ',' + Math.floor(e.z / gr); (zellen[k] = zellen[k] || []).push(e); if (e.farbe) S.farbig = true; }
     for (const k in zellen) {
-      const l = zellen[k], im = new THREE.InstancedMesh(geo, mat, l.length); let cx = 0, cz = 0, cy = 0;
-      l.forEach((e, i) => { im.setMatrixAt(i, e.m); if (e.farbe) im.setColorAt(i, e.farbe); cx += e.x; cz += e.z; cy += e.m.elements[13]; });
-      im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true;
-      im.frustumCulled = false; im.castShadow = o.schatten !== false; im.receiveShadow = o.empfang !== false;
-      if (o.tiefe) im.customDepthMaterial = o.tiefe;
+      const l = zellen[k], M = new Float32Array(l.length * 16), F = S.farbig ? new Float32Array(l.length * 3).fill(1) : null; let cx = 0, cz = 0, cy = 0;
+      l.forEach((e, i) => { M.set(e.m.elements, i * 16); if (e.farbe) { F[i * 3] = e.farbe.r; F[i * 3 + 1] = e.farbe.g; F[i * 3 + 2] = e.farbe.b; } cx += e.x; cz += e.z; cy += e.m.elements[13]; });
       cx /= l.length; cz /= l.length; cy /= l.length; let r = 0; for (const e of l) r = Math.max(r, Math.hypot(e.x - cx, e.z - cz, e.m.elements[13] - cy));
-      this._dazu(scene, { im, sw: 62, sp: 45, x: cx, z: cz, y: cy, r: r + (o.hoch || 8), weit: o.weit || 260, schatten: im.castShadow, nah: geo, fern: o.fern || null, ab: o.fernAb || 38 });
+      S.zellen.push({ x: cx, z: cz, y: cy, r: r + (o.hoch || 8), n: l.length, M, F, k: -1, s: false, d: 1e9 });
     }
+    this.sammler.push(S);
+  },
+  /* einen Eimer neu füllen, nachdem Zellen dazugekommen oder weggefallen sind */
+  _fuelle(S, k) {
+    let n = 0; for (const c of S.zellen) if (k === 4 ? c.s : c.k === k) n += c.n;
+    let e = S.eimer[k]; if (!e) { if (!n) return; e = S.eimer[k] = { im: null, platz: 0 }; }
+    if (!n) { e.im.count = 0; return; }
+    if (n > e.platz) {
+      e.platz = Math.ceil(Math.max(16, n * 1.5)); const a = new THREE.InstancedBufferAttribute(new Float32Array(e.platz * 16), 16), f = S.farbig ? new THREE.InstancedBufferAttribute(new Float32Array(e.platz * 3), 3) : null; a.setUsage(THREE.DynamicDrawUsage); if (f) f.setUsage(THREE.DynamicDrawUsage);
+      /* ein größerer Puffer braucht ein neues Netz, das alte gibt seinen Platz frei */
+      const im = new THREE.InstancedMesh(S.fern && k > 1 ? S.fern : S.geo, S.mat, 0); im.instanceMatrix = a; im.instanceColor = f; im.frustumCulled = false; im.castShadow = k === 0 || k === 2; im.receiveShadow = S.o.empfang !== false; im.matrixAutoUpdate = false; im.parent = this.gruppe; if (S.o.tiefe) im.customDepthMaterial = S.o.tiefe;
+      if (e.im) { e.im.dispose(); e.eintrag.im = im; } else this.liste.push(e.eintrag = { im, eimer: true, d: 1e9 });
+      e.im = im;
+    }
+    const M = e.im.instanceMatrix, F = e.im.instanceColor; let p = 0;
+    for (const c of S.zellen) if (k === 4 ? c.s : c.k === k) { M.array.set(c.M, p * 16); if (F) F.array.set(c.F, p * 3); p += c.n; }
+    e.im.count = n; M.updateRange.offset = 0; M.updateRange.count = n * 16; M.needsUpdate = true; if (F) { F.updateRange.offset = 0; F.updateRange.count = n * 3; F.needsUpdate = true; }
   },
   /* aus [x, y, z, Drehung, Maßstab] die Einträge für setze bauen */
   ausListe(liste) {
@@ -5163,7 +5181,21 @@ const Buendel = {
     const p = cam.position, F = this._f || (this._f = new THREE.Frustum()), M = this._m || (this._m = new THREE.Matrix4()), K = this._k || (this._k = new THREE.Sphere());
     cam.updateMatrixWorld(); F.setFromProjectionMatrix(M.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
     if (!this.gruppe) return; const kinder = this.gruppe.children; kinder.length = 0;
+    for (const S of this.sammler) {
+      let neu = 0; const w0 = S.weit, sch = S.schatten, sw = S.sw, ab = S.fern ? S.ab : 1e9;
+      for (const c of S.zellen) {
+        const dx = c.x - p.x, dz = c.z - p.z, w = w0 + c.r; let k = -1;
+        if (dx > w || dx < -w || dz > w || dz < -w) c.d = 1e9;
+        else {
+          const d = c.d = Math.sqrt(dx * dx + dz * dz) - c.r;
+          if (d < w0) { const wirft = sch && d < sw; let da = d < 32 || wirft; if (!da) { K.center.set(c.x, c.y + 4, c.z); K.radius = c.r + 4; da = F.intersectsSphere(K); } if (da) k = (d > ab ? 2 : 0) + (wirft ? 0 : 1); }
+        }
+        if (k !== c.k) { if (c.k >= 0) neu |= 1 << c.k; if (k >= 0) neu |= 1 << k; c.k = k; }
+      }
+      for (let k = 0; k < 4; k++) { if (neu >> k & 1) this._fuelle(S, k); const e = S.eimer[k]; if (e && e.im && e.im.count) kinder.push(e.im); }
+    }
     for (const e of this.liste) {
+      if (e.eimer) continue; if (e.wahl) { if (e.wahl(p)) kinder.push(e.im); continue; }
       const dx = e.x - p.x, dz = e.z - p.z, w = e.weit + e.r; if (dx > w || dx < -w || dz > w || dz < -w) { e.d = 1e9; continue; }
       const d = Math.sqrt(dx * dx + dz * dz) - e.r; e.d = d; if (d >= e.weit) continue;
       if (d >= 32) { K.center.set(e.x, e.y + 4, e.z); K.radius = e.r + 4; if (!F.intersectsSphere(K)) { if (!(e.schatten && d < e.sw)) continue; } }
@@ -5174,8 +5206,9 @@ const Buendel = {
   spiegelbild(an) {
     Leute.spiegelbild(an);
 if (!this.gruppe) return;
-    if (an) { this._vor = this.gruppe.children; const k = this.gruppe.children = []; for (const e of this.liste) if (e.d < e.sp) { if (e.fern) e.im.geometry = e.fern; k.push(e.im); } }
-    else { this.gruppe.children = this._vor; for (const e of this.liste) if (e.fern && e.d < e.sp) e.im.geometry = e.d > e.ab ? e.fern : e.nah; }
+    if (an) { this._vor = this.gruppe.children; const k = this.gruppe.children = []; for (const e of this.liste) if (e.d < e.sp) k.push(e.im);
+      for (const S of this.sammler) { if (!S.sp) continue; let neu = false; for (const c of S.zellen) { const s = c.d < S.sp; if (s !== c.s) { c.s = s; neu = true; } } if (neu) this._fuelle(S, 4); const e = S.eimer[4]; if (e && e.im && e.im.count) k.push(e.im); } }
+    else this.gruppe.children = this._vor;
   },
 };
 
@@ -8355,7 +8388,7 @@ const Bauteile = {
     const mat = mitWeltMuster(matRau({ vertexColors: true, roughness: 0.8, envMapIntensity: 0.42 }), { d: 'm_beton_d.webp', skala: 0.4, staerke: 0.35 }), eisen = matRau({ vertexColors: true, roughness: 0.5, metalness: 0.45, envMapIntensity: 0.7, side: THREE.DoubleSide });
     for (const n in this.liste) {
       const g = this.hole(n); if (!g) continue; const e = this.liste[n].map(p => { d.position.set(p[0], p[1], p[2]); d.rotation.set(0, p[3], 0); d.scale.set(p[5], p[6], p[7]); d.updateMatrix(); return { m: d.matrix.clone(), x: p[0], z: p[2], farbe: p[4] }; });
-      Buendel.setze(scene, g.nah, g.eisen ? eisen : mat, e, { weit: (this.WEIT[n] || 150) * D, fern: g.fern, fernAb: 40, hoch: 12, gross: 84, schatten: !g.eisen || n === 'treppe' });
+      Buendel.setze(scene, g.nah, g.eisen ? eisen : mat, e, { weit: (this.WEIT[n] || 150) * D, fern: g.fern, fernAb: 40, hoch: 12, gross: 84, spiegel: 0, schatten: !g.eisen || n === 'treppe' });
     }
     this.liste = null;
   },
@@ -8851,13 +8884,20 @@ function zeichneGelaende(scene, tr, L) {
     return g;
   };
   const punkt = (x, z) => H[clamp(Math.round((z - z0) / gz), 0, nz - 1) * nx + clamp(Math.round((x - x0) / gz), 0, nx - 1)];
+  const grobe = [], amBerg = c => c.z > STADT.bergZ - 190, inStadt = c => !amBerg(c);
   for (let cj = 0; cj < (nz - 1) / K; cj++) for (let ci = 0; ci < (nx - 1) / K; ci++) {
     let dm = 1e9; if (L.maske) { let hm = -9; for (let j = 0; j <= K; j += 2) for (let i = 0; i <= K; i += 2) hm = Math.max(hm, H[(cj * K + j) * nx + ci * K + i]); if (hm < -0.3) continue; }
     for (let j = 0; j <= K; j += 4) for (let i = 0; i <= K; i += 4) dm = Math.min(dm, dist[(cj * K + j) * nx + ci * K + i]);
     const st = (dm < nah[0] ? 1 : dm < nah[1] ? 2 : dm < nah[2] ? 4 : 8) * (dm < nah[0] ? 1 : 1 + lamb), g = gitter(x0 + ci * 128, z0 + cj * 128, K / st, st * gz, punkt, null, 1 + st * 1.6), m = new THREE.Mesh(g, mat);
-    m.receiveShadow = true; m.castShadow = st <= 2 && !!L.schatten; m.userData.nah = st === 1; scene.add(m);
+    m.receiveShadow = true; m.castShadow = st <= 2 && !!L.schatten; m.userData.nah = st === 1;
+    if (L.maske) { m.matrixAutoUpdate = false; Buendel.wahl(scene, m, amBerg); const sg = Math.max(st, dm < nah[0] ? 2 : 4); grobe.push(sg === st ? g : gitter(x0 + ci * 128, z0 + cj * 128, K / sg, sg * gz, punkt, null, 1 + sg * 1.6)); } else scene.add(m);
   }
-  if (L.maske) return;
+  if (L.maske) { /* aus der Stadt gesehen reicht der Berg als ein einziges, gröberes Netz */
+    let v = 0, t = 0; for (const g of grobe) { v += g.attributes.position.count; t += g.index.count; }
+    const aus = new THREE.BufferGeometry(), ix = new Uint32Array(t); for (const [n, k] of [['position', 3], ['normal', 3], ['uv', 2], ['color', 3]]) { const a = new Float32Array(v * k); let p = 0; for (const g of grobe) { a.set(g.attributes[n].array, p); p += g.attributes[n].array.length; } aus.setAttribute(n, new THREE.BufferAttribute(a, k)); }
+    let p = 0, b0 = 0; for (const g of grobe) { const a = g.index.array; for (let i = 0; i < a.length; i++) ix[p++] = a[i] + b0; b0 += g.attributes.position.count; }
+    aus.setIndex(new THREE.BufferAttribute(ix, 1)); aus.computeBoundingSphere(); const m = new THREE.Mesh(aus, mat); m.receiveShadow = false; Buendel.wahl(scene, m, inStadt, true); return;
+  }
   /* Ferne: grobes Gitter bis zum Horizont, unter der nahen Umgebung ausgespart */
   const FZ = L.fernZelle || 160, FR = 5120, mx = Math.round((x0 + nx * gz / 2) / FZ) * FZ, mz = Math.round((z0 + nz * gz / 2) / FZ) * FZ, X1 = x0 + (nx - 1) * gz, Z1 = z0 + (nz - 1) * gz;
   const fernH = (x, z) => { const r = Math.hypot(x - mx, z - mz), rund = smooth((r - 3300) / 1700); return (T.asphalt ? T.grobAt(x, z) : 0) + f(x, z, T.dGrob(x, z), o) - (x > x0 && x < X1 && z > z0 && z < Z1 ? 14 : 0) - rund * (L.fernSenken || 0); };
@@ -12283,6 +12323,7 @@ function setzeGrafik(name) {
   G.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, G.q.px));
   G.renderer.shadowMap.enabled = G.q.shadow > 0;
   const vorher = Post.an;
+  Takt.stufe = Takt.deckel = 0; Takt.skala = 1;
   Post.schalte(G.q.post);
   /* die Garage rechnet ihre Farben passend zu den Bildeffekten: bei einem Wechsel neu aufbauen */
   if (G.garage && vorher !== Post.an) { raeumeSzene(G.garage.scene); if (G.garage.rt) G.garage.rt.dispose(); baueGarage(); garageZeige(aktuellesAuto()); }
@@ -12295,21 +12336,25 @@ function groesse() {
   garageLayout();
   if (G.race) { G.race.cam.aspect = W / H; G.race.cam.updateProjectionMatrix(); }
 }
-/* Hält die Bildrate: alle 24 Bilder nachsehen und die Rechenlast anpassen */
+/* Hält die Bildrate: alle 24 Bilder nachsehen und die Rechenlast in kleinen Stufen anpassen.
+   Stufen: [Schärfe, höchste Kantenglättung, höchste Zahl der Proben für die Raumschatten] */
+const BILDSTUFEN = [[1, 4, 16], [0.92, 4, 16], [0.92, 2, 16], [0.84, 2, 16], [0.76, 2, 16], [0.76, 0, 16], [0.68, 0, 16], [0.62, 0, 16], [0.62, 0, 8], [0.62, 0, 0]];
+function setzeStufe(n) {
+  const q = QUAL[G.qName], a = BILDSTUFEN[Takt.stufe = clamp(n, 0, BILDSTUFEN.length - 1)]; Takt.skala = a[0];
+  G.q = Object.assign({}, G.q, { glatt: Math.min(q.glatt || 0, a[1]), raum: G.mobile ? 0 : Math.min(q.raum || 0, a[2]) }); Post.groesse();
+}
 function waechter(dt, ms) {
-  const R = G.race; if (!R || (R.zustand !== 'rennen' && R.zustand !== 'start') || G.pausiert) { Takt.n = Takt.sum = 0; return; }
-  if (ms > 250) { Takt.n = Takt.sum = 0; return; } /* Fenster war verdeckt */
-  Takt.n++; Takt.sum += Math.min(ms, 70);
-  if (Takt.n < 24) return;
-  const mittel = Takt.sum / Takt.n, soll = 1000 / Takt.ziel(), t = performance.now() / 1000; Takt.fps = 1000 / mittel; Takt.n = Takt.sum = 0;
-  const neu = f => { Takt.skala = clamp(Math.round(f * 25) / 25, Takt.min, 1); Post.groesse(); }, auto = G.save.einst.grafik === 'auto';
+  const R = G.race, l = Takt.werte || (Takt.werte = []); if (!R || (R.zustand !== 'rennen' && R.zustand !== 'start') || G.pausiert) { l.length = 0; return; }
+  const t = performance.now() / 1000; if (Takt.rennen !== R) { Takt.rennen = R; Takt.ruhe = t + 1.5; }
+  if (ms > 250 || t < Takt.ruhe) { l.length = 0; return; } /* Fenster war verdeckt oder der Ort wird noch hochgeladen */
+  l.push(Math.min(ms, 70)); if (l.length < 24) return;
+  /* einzelne Ruckler (Nachladen, Speicher aufräumen) sagen nichts über die Last: die zwei längsten Bilder zählen nicht */
+  l.sort((a, b) => a - b); let mittel = 0; for (let i = 0; i < 22; i++) mittel += l[i] / 22; l.length = 0;
+  const soll = 1000 / Takt.ziel(); Takt.fps = 1000 / mittel;
   if (mittel > soll * 0.985) {
-    Takt.gut = 0; if (t - Takt.hoch < 4) { Takt.deckel = Math.max(Takt.min, Takt.skala - 0.04); Takt.deckelBis = t + 25; }
-    if (Post.an && Takt.skala > Takt.min) { neu(Takt.skala * clamp(Math.pow(soll / mittel, 0.7), 0.8, 0.96)); return; }
-    if (!auto || ++Takt.schlecht < 3) return; Takt.schlecht = 0;
-    /* Auflösung ist am Ende: Effekte in kleinen Schritten zurücknehmen */
-    if (Post.an && G.q.raum > 8) { G.q = Object.assign({}, G.q, { raum: 8, glatt: Math.min(G.q.glatt, 2) }); G.angepasst = true; Post.groesse(); return; }
-    if (Post.an && (G.q.raum || G.q.glatt)) { G.q = Object.assign({}, G.q, { raum: 0, glatt: 0 }); G.angepasst = true; Post.groesse(); return; }
+    Takt.gut = 0; if (t - Takt.hoch < 4) { Takt.deckel = Takt.stufe + 1; Takt.deckelBis = t + 25; }
+    if (Post.an && Takt.stufe < BILDSTUFEN.length - 1) { let n = Takt.stufe + (mittel > soll * 1.3 ? 2 : 1); const q = QUAL[G.qName]; while (n < BILDSTUFEN.length - 1 && BILDSTUFEN[n][0] === Takt.skala && Math.min(q.glatt || 0, BILDSTUFEN[n][1]) === (G.q.glatt || 0) && Math.min(q.raum || 0, BILDSTUFEN[n][2]) === (G.q.raum || 0)) n++; setzeStufe(n); Takt.ruhe = t + 0.25; return; }
+    if (G.save.einst.grafik !== 'auto' || ++Takt.schlecht < 3) return; Takt.schlecht = 0;
     if (mittel > 1000 / 42 && G.qName !== 'niedrig') {
       G.qName = G.qName === 'hoch' ? 'mittel' : 'niedrig';
       const q = QUAL[G.qName]; G.q = Object.assign({}, G.q, { px: q.px, shadow: q.shadow, glatt: 0, raum: 0 }); G.angepasst = true;
@@ -12321,8 +12366,8 @@ function waechter(dt, ms) {
     return;
   }
   Takt.schlecht = 0;
-  /* genug Luft: nach und nach wieder schärfer */
-  if (Post.an && Takt.skala < 1 && mittel < soll * 0.8) { if (t > Takt.deckelBis) Takt.deckel = 1; if (++Takt.gut >= 5 && Takt.skala + 0.04 <= Takt.deckel) { Takt.gut = 0; Takt.hoch = t; neu(Takt.skala + 0.04); } } else Takt.gut = 0;
+  /* genug Luft: nach und nach wieder schöner */
+  if (Post.an && Takt.stufe > 0 && mittel < soll * 0.9) { if (t > Takt.deckelBis) Takt.deckel = 0; if (++Takt.gut >= 4 && Takt.stufe - 1 >= Takt.deckel) { Takt.gut = 0; Takt.hoch = t; setzeStufe(Takt.stufe - 1); Takt.ruhe = t + 0.25; } } else Takt.gut = 0;
 }
 
 /* ---------- Start ---------- */
