@@ -306,7 +306,7 @@ body{-webkit-touch-callout:none}
       <label class="schalter" for="eSchaden"><input type="checkbox" id="eSchaden"> Schaden an: Beulen, Leistungsverlust und Totalschaden</label>
       <label class="schalter" for="eKreativ"><input type="checkbox" id="eKreativ"> Kreativmodus: alle Teile und Autos kosten nichts</label>
       <div class="knopfReihe"><button type="button" class="knopf leise" id="eVoll">Vollbild</button><button type="button" class="knopf leise" id="eLoesch">Spielstand löschen</button></div>
-      <p class="dank">Sportwagenmodell: <a href="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept" target="_blank" rel="noopener">Car Concept</a> von Eric Chadwick, © 2024 Darmstadt Graphics Group GmbH, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, vereinfacht, Logos entfernt. Zuschauerfiguren: Microsoft Rocketbox Avatar Library, MIT-Lizenz, © 2020 Microsoft. Himmel, Straßenbeläge, Sand, Felsen, Mauerwerk, Bäume und Straßenmöbel: Poly Haven, gemeinfrei (CC0). Hausfassaden in New York und Tokio: ambientCG, gemeinfrei (CC0). Geräusche und Musik: erzeugt mit ElevenLabs.</p>
+      <p class="dank">Sportwagenmodell: <a href="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept" target="_blank" rel="noopener">Car Concept</a> von Eric Chadwick, © 2024 Darmstadt Graphics Group GmbH, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, vereinfacht, Logos entfernt. Zuschauerfiguren: Microsoft Rocketbox Avatar Library, MIT-Lizenz, © 2020 Microsoft. Himmel, Straßenbeläge, Sand, Felsen, Mauerwerk und Straßenmöbel: Poly Haven, gemeinfrei (CC0). Bäume: erzeugt mit EZ-Tree, MIT-Lizenz, © 2024 Daniel Greenheck. Hausfassaden in New York und Tokio: ambientCG, gemeinfrei (CC0). Geräusche und Musik: erzeugt mit ElevenLabs.</p>
       <div class="frage" id="eLoeschFrage" hidden><p>Wirklich alles löschen? Geld, Autos und Pokale sind dann weg.</p><div class="knopfReihe"><button type="button" class="knopf" id="eLoeschJa">Ja, löschen</button><button type="button" class="knopf leise" id="eLoeschNein">Nein</button></div></div>
       <h3 class="zw">Steuerung</h3>
       <p class="klein">Tastatur: Pfeiltasten oder W A S D zum Fahren, Leertaste für die Handbremse, C wechselt die Kamera, R setzt das Auto zurück auf die Strecke, P macht Pause. Am Handy erscheinen Tasten für Lenken, Gas, Bremse und Drift. Ein Gamepad funktioniert auch: linker Stick lenkt, rechte Schultertaste gibt Gas, linke bremst.</p>
@@ -5334,18 +5334,15 @@ const Dinge = {
 
 /* ---------- Gescannte Bäume ---------- */
 
-/* Die Krone eines echten, gescannten Baums wurde aus vier Richtungen gerendert. Im Spiel stehen diese vier Bilder
-   als gekreuzte Flächen um den Stamm, der Stamm selbst ist ein vereinfachtes Gitter des Scans.
-   rx: halbe Breite, y0 y1: Unter- und Oberkante der Krone, my: Höhe der Kronenmitte, skal: Maßstab im Spiel */
+/* Jeder Baum ist Ast für Ast gewachsen (Generator EZ-Tree von Daniel Greenheck, MIT-Lizenz) und trägt Zweige mit fotografierten Blättern.
+   Aus der Nähe steht das ganze Gitter da, weiter weg vier Ansichten desselben Baums als gekreuzte Flächen. Beide teilen sich ein Bild:
+   oben ein Streifen mit Blattzweig und Rinde, darunter die Ansichten. rx: halbe Breite, y1: Höhe, my: Kronenmitte, skal: Maßstab im Spiel */
 const BAUM_ART = {
-  klein: { rx: 2.94, y0: 1.43, y1: 4.56, my: 3.42, skal: 1.7, dick: 0.11, rinde: 0x5d4a3a },
-  jaka: { rx: 13.07, y0: 2.01, y1: 19.43, my: 11.72, skal: 0.46, dick: 0.5, rinde: 0x5a4632 },
-  /* hohe Fichte, aus einem gescannten Tannenbäumchen geschichtet */
-  tanne: { rx: 2.89, y0: 0, y1: 13.44, my: 6.4, skal: 1.15, nurBild: true, dick: 0.12, rinde: 0x2c221b, farbe: 0x9aa89a },
-  kirsche: { rx: 13.07, y0: 2.01, y1: 19.43, my: 11.72, skal: 0.37, dick: 0.5, rinde: 0x4a3a30, stamm: 'jaka' },
+  klein: { rx: 4.455, y0: 0, y1: 7.7, my: 4.12, skal: 1.05 }, jaka: { rx: 5.023, y0: 0, y1: 8.9, my: 4.93, skal: 1.12 }, espe: { rx: 3.33, y0: 0, y1: 9.6, my: 6.0, skal: 1.05 },
+  tanne: { rx: 5.365, y0: 0, y1: 15.5, my: 6.5, skal: 1 }, kirsche: { rx: 4.23, y0: 0, y1: 7, my: 3.56, skal: 1.05 },
 };
 /* welche gescannten Arten eine Stadt für Laubbaum und Kirsche nimmt */
-const BAUM_WAHL = { laub: ['klein', 'jaka'], kirsche: ['kirsche'] };
+const BAUM_WAHL = { laub: ['klein', 'jaka', 'espe'], kirsche: ['kirsche'] };
 
 const Baeume = {
   fertig: {}, zeit: { value: 0 },
@@ -5353,9 +5350,9 @@ const Baeume = {
   lade(art) {
     if (this.fertig[art]) return Promise.resolve();
     const a = BAUM_ART[art];
-    return Promise.all([Lager.bild('baum/' + art + '.webp'), a.nurBild ? null : Lager.modell('baum/' + (a.stamm || art) + '.gltf')]).then(([bild, sz]) => {
-      if (!bild) return;
-      this.fertig[art] = { bild, krone: this._krone(a), stamm: sz ? Dinge._zerlege(sz, a.skal) : null, fern: this._fernStamm(a) };
+    return Promise.all([Lager.bild('baum/' + art + '.webp'), G.mobile ? null : fetch('baum/' + art + '.bin').then(r => (r.ok ? r.arrayBuffer() : null)).catch(() => null)]).then(([bild, daten]) => {
+      if (!bild) return; let nah = null; if (daten) { const k = JSON.parse(new TextDecoder().decode(new Uint8Array(daten, 0, 256))), n = k.nv; let o = 256; const g = new THREE.BufferGeometry(), nimm = (T, z, l, norm) => { const q = new T(daten.slice(o, o + z * T.BYTES_PER_ELEMENT)); o += z * T.BYTES_PER_ELEMENT; return l ? new THREE.BufferAttribute(q, l, norm) : q; }; g.setAttribute('position', nimm(Float32Array, n * 3, 3)); g.setAttribute('uv', nimm(Uint16Array, n * 2, 2, true)); g.setIndex(nimm(Uint16Array, k.ni, 1)); g.setAttribute('normal', nimm(Int8Array, n * 3, 3, true)); g.setAttribute('color', nimm(Uint8Array, n * 3, 3, true)); { const q = g.attributes.position.array; for (let i = 0; i < q.length; i++) q[i] *= a.skal; } nah = g; }
+      this.fertig[art] = { bild, krone: this._krone(a), nah };
     });
   },
   /* vier gekreuzte Flächen, jede von beiden Seiten sichtbar. Die Normalen zeigen von der Kronenmitte weg,
@@ -5363,7 +5360,7 @@ const Baeume = {
   _krone(a) {
     const pos = [], nor = [], uv = [], idx = [], s = a.skal, v = new THREE.Vector3(), e = 1 / 1024;
     for (let k = 0; k < 4; k++) {
-      const az = k * Math.PI / 4, tx = Math.cos(az), tz = -Math.sin(az), u0 = (k % 2) / 2 + e, u1 = (k % 2) / 2 + 0.5 - e, v1 = 1 - Math.floor(k / 2) / 2 - e, v0 = v1 - 0.5 + 2 * e;
+      const az = k * Math.PI / 4, tx = Math.cos(az), tz = -Math.sin(az), u0 = (k % 2) / 2 + e, u1 = (k % 2) / 2 + 0.5 - e, v1 = 0.8 - Math.floor(k / 2) * 0.4 - e, v0 = v1 - 0.4 + 2 * e;
       for (const seite of [0, 1]) {
         const b = pos.length / 3;
         for (const [fx, fy, uu, vv] of [[-1, 0, u0, v0], [1, 0, u1, v0], [1, 1, u1, v1], [-1, 1, u0, v1]]) {
@@ -5376,24 +5373,19 @@ const Baeume = {
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
-    g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(pos.length).fill(255), 3, true)); g.setIndex(idx);
     return g;
-  },
-  /* einfacher Stamm für Bäume weit weg von der Strecke */
-  _fernStamm(a) {
-    const h = (a.y0 + (a.my - a.y0) * 0.6) * a.skal, g = new THREE.CylinderGeometry(a.dick * a.skal * 0.55, a.dick * a.skal, h, 6, 1, true);
-    g.translate(0, h / 2, 0); return g;
   },
   /* liste: flach x, z, Größe, Drehung. hoehe(x, z) liefert die Bodenhöhe, nah(x, z) sagt, ob der genaue Stamm lohnt */
   stelle(scene, art, liste, hoehe, nah) {
     const f = this.fertig[art], a = BAUM_ART[art], n = liste.length / 4; if (!f || !n) return false;
     let quelle = f.bild;
-    if (G.q.lambert) { const c = makeCanvas(1024, 1024); c.getContext('2d').drawImage(f.bild, 0, 0, 1024, 1024); quelle = c; }
+    if (G.q.lambert) { const c = makeCanvas(1024, 1280); c.getContext('2d').drawImage(f.bild, 0, 0, 1024, 1280); quelle = c; }
     const tex = new THREE.Texture(quelle); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = G.aniso; tex.needsUpdate = true;
-    const p = { map: tex, alphaTest: 0.3 };
-    const mat = G.q.lambert ? new THREE.MeshLambertMaterial(p) : new THREE.MeshStandardMaterial(Object.assign(p, { color: C(a.farbe || 0xd6d8c4), roughness: 0.92, metalness: 0, envMapIntensity: 0.55 }));
+    const p = { map: tex, alphaTest: 0.3, vertexColors: true, side: f.nah ? THREE.DoubleSide : THREE.FrontSide };
+    const mat = G.q.lambert ? new THREE.MeshLambertMaterial(p) : new THREE.MeshStandardMaterial(Object.assign(p, { color: C(a.farbe || 0xf4f4ea), roughness: 0.9, metalness: 0, envMapIntensity: 0.55 }));
     /* leichter Wind: die Krone wiegt oben stärker als unten, jeder Baum in seinem eigenen Takt */
-    const zeit = this.zeit, fuss = a.y0 * a.skal, hoch = (a.y1 - a.y0) * a.skal;
+    const zeit = this.zeit, fuss = a.y1 * a.skal * 0.18, hoch = a.y1 * a.skal * 0.82;
     const wind = sh => {
       sh.uniforms.uZeit = zeit;
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uZeit;')
@@ -5404,20 +5396,14 @@ const Baeume = {
       wind(sh); if (G.q.lambert) return;
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec4 vMitte;').replace('#include <project_vertex>', '#include <project_vertex>\nvMitte = vec4( ( modelViewMatrix * instanceMatrix * vec4( 0.0, ' + (a.my * a.skal).toFixed(3) + ', 0.0, 1.0 ) ).xyz, length( instanceMatrix[1].xyz ) * ' + (Math.max(a.rx, (a.y1 - a.y0) / 2) * a.skal).toFixed(3) + ' );');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vMitte;')
-        .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n{ vec3 kv = normalize( vViewPosition ), kr = ( - vViewPosition - vMitte.xyz ) / vMitte.w; kr -= kv * dot( kr, kv ); float kd = min( dot( kr, kr ), 1.0 ); vec3 kh = normalize( ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz ); normal = normalize( kr + kv * sqrt( 1.0 - kd ) * 0.8 + kh * 0.35 + ( diffuseColor.rgb - 0.2 ) * 0.5 ); }');
+        .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nif (vUv.y > 0.8005) { normal = normalize( vNormal + ( vUv.x < 0.25 ? ( diffuseColor.rgb - 0.25 ) * 0.9 : ( diffuseColor.rgb - 0.3 ) * 0.7 ) ); if ( vUv.x < 0.25 ) diffuseColor.rgb *= 1.06; } else { vec3 kv = normalize( vViewPosition ), kr = ( - vViewPosition - vMitte.xyz ) / vMitte.w; kr -= kv * dot( kr, kv ); float kd = min( dot( kr, kr ), 1.0 ); vec3 kh = normalize( ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz ); normal = normalize( kr + kv * sqrt( 1.0 - kd ) * 0.8 + kh * 0.35 + ( diffuseColor.rgb - 0.2 ) * 0.5 ); }');
     }; mat.customProgramCacheKey = () => 'krone' + art + (G.q.lambert ? 'l' : '');
-    const d = new THREE.Object3D(), nahe = [], ferne = [], alle = [];
-    for (let k = 0; k < n; k++) {
-      const x = liste[k * 4], z = liste[k * 4 + 1];
-      d.position.set(x, hoehe(x, z), z); d.scale.setScalar(liste[k * 4 + 2]); d.rotation.set(0, liste[k * 4 + 3], 0); d.updateMatrix(); const e = { m: d.matrix.clone(), x, z };
-      (f.stamm && nah(x, z) ? nahe : ferne).push(e); alle.push(e);
-    }
-    const tiefe = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: 0.3 }); tiefe.onBeforeCompile = wind; tiefe.customProgramCacheKey = () => 'windT' + art;
-    /* weit weg reichen zwei statt vier gekreuzte Bilder */
-    if (!f.kroneFern) { const g = f.krone.clone(), ix = Array.from(f.krone.index.array); g.setIndex(ix.filter((v, q) => ((q / 12) | 0) % 2 === 0)); f.kroneFern = g; }
-    Buendel.setze(scene, f.krone, mat, alle, { weit: 3200, gross: 120, hoch: 16, tiefe, baum: true, schattenWeit: 120, spiegel: 90, fern: f.kroneFern, fernAb: 420 });
-    if (f.stamm) for (const t of f.stamm) Buendel.setze(scene, t.geo, t.mat, nahe, { weit: 220, baum: true });
-    Buendel.setze(scene, f.fern, matRau({ color: C(a.rinde), roughness: 0.95, envMapIntensity: 0.2 }), ferne, { weit: 420, gross: 120, baum: true });
+    const d = new THREE.Object3D(), alle = [];
+    for (let k = 0; k < n; k++) { const x = liste[k * 4], z = liste[k * 4 + 1]; d.position.set(x, hoehe(x, z), z); d.scale.setScalar(liste[k * 4 + 2]); d.rotation.set(0, liste[k * 4 + 3], 0); d.updateMatrix(); alle.push({ m: d.matrix.clone(), x, z }); }
+    const tiefe = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: 0.3, side: p.side }); tiefe.onBeforeCompile = wind; tiefe.customProgramCacheKey = () => 'windT' + art;
+    /* ohne nahes Gitter reichen weit weg zwei statt vier gekreuzte Bilder. Mit Gitter sind beide Seiten ein und dieselbe Fläche */
+    if (!f.kroneFern) { const g = f.krone.clone(), ix = Array.from(f.krone.index.array); g.setIndex(ix.filter((v, q) => (f.nah ? ((q / 6) | 0) % 2 === 0 : ((q / 12) | 0) % 2 === 0))); f.kroneFern = g; }
+    Buendel.setze(scene, f.nah || f.krone, mat, alle, { weit: 3200, gross: f.nah ? 72 : 120, hoch: 16, tiefe, baum: true, schattenWeit: 120, spiegel: 90, fern: f.kroneFern, fernAb: f.nah ? 4 : 420 });
     return true;
   },
 };
@@ -6190,7 +6176,7 @@ const Flotte = {
     root.add(bodyG); bodyG.add(traeger); traeger.position.y = hebe; for (const g of [aussen, spoilerG, teileG]) { traeger.add(g); g.scale.set(sx, sy, sz); }
     const vm = V.masse || (V.masse = (() => { const b = new THREE.Box3(); for (const m of ['paint', 'trim', 'glass', 'lampV', 'lampH']) if (Gk[m]) { const q = new THREE.Box3().setFromBufferAttribute(Gk[m].attributes.position); b.union(q); } return { z0: b.min.z, z1: b.max.z, y1: b.max.y, x1: b.max.x }; })());
     const unten = { super: 0.31, hyper: 0.36, coupe: 0.2, keil: 0.34, lemans: 0.38 }[name] || 0;
-    const paintMat = lackFuer(Object.assign({ _unten: unten }, spec), !!o.phys, [vm.z0, vm.z1, 0.18, vm.y1], vm.x1); paintMat.vertexColors = true;
+    const paintMat = lackFuer(Object.assign({ _unten: unten, _fugen: fein && !einfach && !G.mobile ? fugenLinien(k, S, vm) : null }, spec), !!o.phys, [vm.z0, vm.z1, 0.18, vm.y1], vm.x1); paintMat.vertexColors = true;
     const sch = spec.scheiben || 0, glasMat = this._klar(new THREE.MeshStandardMaterial({ color: C([0x05080a, 0x030506, 0x010102, 0x04142e, 0x5a3a08][sch]), roughness: 0.02, metalness: sch === 4 ? 0.7 : 0, envMapIntensity: 1.5, transparent: true, opacity: [0.6, 0.8, 0.96, 0.82, 0.88][sch] }));
     const linseMat = this._klar(new THREE.MeshStandardMaterial({ color: C(0xffffff), roughness: 0.02, metalness: 0, envMapIntensity: 1.3, transparent: true, opacity: 0.05, depthWrite: false }));
     const trimMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0, envMapIntensity: 0.75 }), metallMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.2, metalness: 0.95, envMapIntensity: 1.1 }), felgeMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.4, metalness: 0.92, envMapIntensity: 1.25 });
@@ -6204,7 +6190,7 @@ const Flotte = {
     const mats = [paintMat, glasMat, linseMat, trimMat, metallMat, felgeMat, headMat, tailMat], q3 = [0, 0, 0], ort = (x, y, z) => { V.fn(x, y, z, q3); return [q3[0], q3[1], q3[2]]; };
     /* Kennzeichen */
     const kz = new THREE.MeshStandardMaterial({ map: texKennzeichen(spec.plate || 'KJ 2026'), roughness: 0.5, envMapIntensity: 0.5 });
-    S.plates.forEach((q, i) => { if (Math.abs(q[1]) > 50) return; const a = ort(0, q[0], q[1]), p = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.105), kz); p.position.set(0, a[1] * sy, a[2] * sz + (i ? -0.006 : 0.006)); if (i) p.rotation.y = Math.PI; traeger.add(p); });
+    S.plates.forEach((q, i) => { if (Math.abs(q[1]) > 50) return; const a = ort(0, q[0], q[1]), p = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.105), kz); if (fein) { /* nie im Blech versunken */ const F = Ausbau.fuehler(V), f = i ? F.hinten : F.vorn; let z = a[2]; for (const x of [-0.2, 0, 0.2]) for (const y of i ? [-0.05, 0, 0.05, 0.1] : [-0.05, 0, 0.05]) z = i ? Math.min(z, f(x, a[1] + y)) : Math.max(z, f(x, a[1] + y)); a[2] = i ? Math.max(z, a[2] - 0.34) : Math.min(z, a[2] + 0.1); } p.position.set(0, a[1] * sy, a[2] * sz + (i ? -0.014 : 0.012)); if (i) p.rotation.y = Math.PI; traeger.add(p); });
 
     /* ---- Anbauteile ---- */
     const kf = spec.fluegelfarbe || 0, teilMat = kf === 1 ? lackFuer(Object.assign({}, spec, { muster: 0 }), !!o.phys) : kf === 2 ? lackFuer({ color: spec.farbe2 === undefined ? 0xf2f2f0 : spec.farbe2, finish: 'glanz' }, !!o.phys) : kf === 3 ? new THREE.MeshStandardMaterial({ color: 0xe8ebee, metalness: 1, roughness: 0.05, envMapIntensity: 1.3 }) : karbonMaterial();
@@ -6264,6 +6250,7 @@ const Flotte = {
       if (spec.kotfluegel >= 3) for (const zw of [S.zf, S.zr]) for (const s of [1, -1]) { const Ri = S.r + 0.055, inn = [], aus = [], n = 22; for (let i = 0; i <= n; i++) { const a = -0.12 + (Math.PI + 0.24) * i / n, y = S.r + Math.sin(a) * Ri, z = zw + Math.cos(a) * Ri, y2 = S.r + Math.sin(a) * (Ri + 0.075), z2 = zw + Math.cos(a) * (Ri + 0.075), x2 = Fu.seite(Math.max(0.12, y2), z2), x1 = Fu.seite(Math.max(0.12, y), z); inn.push([s * (Math.max(x1, x2) + 0.045), y, z]); aus.push([s * (x2 - 0.004), y2, z2]); } setz(teileG, kantenGeo(inn, aus, 0.004), teilMat); for (let i = 2; i < n; i += 3) { const p = [lerp(inn[i][0], aus[i][0], 0.6), lerp(inn[i][1], aus[i][1], 0.6), lerp(inn[i][2], aus[i][2], 0.6)]; setz(teileG, new THREE.SphereGeometry(0.011, 8, 6), metallMat, p[0] + s * 0.006, p[1] + 0.004, p[2]); } }
       if (spec.kotfluegel === 1 || spec.kotfluegel >= 3) for (const s of [1, -1]) for (let i = 0; i < 5; i++) { const z = S.zf + 0.17 - i * 0.075, x = Fu.seite(0.6, S.zf) * 0.82, y = Fu.oben(s * x, z); setz(teileG, new THREE.BoxGeometry(0.2, 0.01, 0.05), schwarzMat, s * x, y + 0.004, z, 0.35, 0, -s * 0.12); }
       Ausbau.feinheiten(V, { setz, gruppe: teileG, schwarzMat, metallMat, teilMat, modell: k, S, paintMat: lackFuer(Object.assign({}, spec, { muster: 0 }), !!o.phys), blinkMat: new THREE.MeshStandardMaterial({ color: C(0xff8a1a), roughness: 0.25, envMapIntensity: 0.8 }) });
+      if (!einfach && !G.mobile) mats.push(...Ausbau.mehr(V, { setz, gruppe: teileG, schwarzMat, headMat, k, S, vm, name, spec }));
       /* Haube und Dach */
       const hz = k === 'sport' ? S.zf + 0.1 : lerp(S.zf, 0.72, 0.42), hy = Fu.oben(0, hz);
       if (spec.haube === 1 || spec.hutze) { const g = new THREE.SphereGeometry(1, 24, 12, 0, TAU, 0, Math.PI / 2); setz(teileG, g, lackFuer(Object.assign({}, spec, { muster: 0 }), !!o.phys), 0, hy - 0.02, hz, 0.06).scale.set(0.27, 0.115, 0.42); setz(teileG, new THREE.BoxGeometry(0.36, 0.045, 0.03), schwarzMat, 0, hy + 0.035, hz + 0.33, -0.5); }
@@ -6294,7 +6281,7 @@ const Flotte = {
     for (const [s, z, vo] of [[1, zFA, 1], [-1, zFA, 1], [1, zRA, 0], [-1, zRA, 0]]) {
       const pivot = new THREE.Group(), spin = new THREE.Group(), x = s * (S.hw - 0.125 + (vo ? V.spurV : V.spurH)) * sx;
       pivot.position.set(x, R, z); pivot.rotation.y = s < 0 ? Math.PI : 0; pivot.add(spin); spin.scale.set(breit, R / 0.345, R / 0.345);
-      const t = new THREE.Mesh(Gw.trim, trimMat), f = new THREE.Mesh(neu ? neu.geo : Gw.metal, felgeMat); t.castShadow = true; f.castShadow = true; spin.add(t); spin.add(f); if (steinM) steineSetzen(spin, neu.steine, steinM);
+      const t = new THREE.Mesh(Gw.trim, trimMat), f = new THREE.Mesh(neu ? neu.geo : Gw.metal, felgeMat); t.castShadow = true; f.castShadow = true; spin.add(t); spin.add(f); if (fein && !einfach && !G.mobile) { const b = this._rb || (this._rb = {}), q = b[wahl] || (b[wahl] = new THREE.Box3().setFromBufferAttribute(Gw.trim.attributes.position)), rs = q.max.y, m = new THREE.Mesh(new THREE.RingGeometry(rs * 0.79, rs * 0.985, 48, 1), this._rsm || (this._rsm = new THREE.MeshStandardMaterial({ map: reifenSchrift(), transparent: true, roughness: 0.9, envMapIntensity: 0.2, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }))); m.rotation.y = Math.PI / 2; m.position.x = q.max.x + 0.002; spin.add(m); } if (steinM) steineSetzen(spin, neu.steine, steinM);
       if (br2) { const h = new THREE.Group(); h.scale.copy(spin.scale); h.add(new THREE.Mesh(br2.scheibe, trimMat)); if (spec.bremsfarbe || neu) h.add(new THREE.Mesh(br2.sattel, sattelMat)); pivot.add(h); }
       root.add(pivot); wheels.push({ pivot, spin, s, vorn: !!vo, x, z, basisY: s < 0 ? Math.PI : 0 });
     }
@@ -6750,7 +6737,7 @@ function musterBild(art, f2, plate) {
 }
 /* Schimmernder Autolack: Flocken, Farbwechsel, Sichtkarbon, Diamanten und Muster in einem Shader */
 function lackShader(mat, o) {
-  const u = { uM1: { value: new THREE.Vector4(o.flocken || 0, o.flip || 0, o.karbon || 0, o.diamant || 0) }, uF2: { value: C(o.farbe2 === undefined ? 0xffffff : o.farbe2).clone() }, uUnten: { value: o.unten || 0 }, uMasse: { value: new THREE.Vector4(...(o.masse || [0, 1, 0, 1])) }, uBreit: { value: o.breit || 1 }, uText: { value: o.text ? 1 : o.rundum ? -1 : 0 }, uZu: { value: new THREE.Vector4(...(o.zustand || [0, 0, 0, 0])) } }; mat.userData.zustand = u.uZu;
+  const u = { uM1: { value: new THREE.Vector4(o.flocken || 0, o.flip || 0, o.karbon || 0, o.diamant || 0) }, uF2: { value: C(o.farbe2 === undefined ? 0xffffff : o.farbe2).clone() }, uUnten: { value: o.unten || 0 }, uMasse: { value: new THREE.Vector4(...(o.masse || [0, 1, 0, 1])) }, uBreit: { value: o.breit || 1 }, uText: { value: o.text ? 1 : o.rundum ? -1 : 0 }, uZu: { value: new THREE.Vector4(...(o.zustand || [0, 0, 0, 0])) } }; mat.userData.zustand = u.uZu; const fug = o.fugen || null; if (fug) { u.uFu = { value: fug.map(q => new THREE.Vector4(q[1], q[2], q[3], q[4])) }; u.uFa2 = { value: fug.map(q => q[0]) }; }
   let t = null; if (o.bild) { t = new THREE.CanvasTexture(o.bild); t.encoding = THREE.LinearEncoding; t.anisotropy = G.aniso; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; u.uMuster = { value: t }; }
   mat.onBeforeCompile = s => {
     Object.assign(s.uniforms, u);
@@ -6758,6 +6745,7 @@ function lackShader(mat, o) {
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
 varying vec3 vLP; varying vec3 vLN; uniform vec4 uM1; uniform vec3 uF2; uniform float uUnten; uniform vec4 uMasse; uniform float uBreit; uniform float uText; uniform vec4 uZu; float dreckT = 0.0;
 ${t ? 'uniform sampler2D uMuster;' : ''}
+${fug ? `uniform vec4 uFu[ ${fug.length} ]; uniform float uFa2[ ${fug.length} ]; float fugeT = 0.0; vec2 fugeR = vec2( 0.0 );` : ''}
 vec3 lh33( vec3 p ) { p = fract( p * vec3( .1031, .1030, .0973 ) ); p += dot( p, p.yxz + 33.33 ); return fract( ( p.xxy + p.yxx ) * p.zyx ); }
 float funkel = 0.0; vec3 funkelF = vec3( 1.0 );
 float wolkig( vec3 p ) { vec3 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); vec4 a = vec4( lh33( i ).x, lh33( i + vec3( 1.0, 0.0, 0.0 ) ).x, lh33( i + vec3( 0.0, 1.0, 0.0 ) ).x, lh33( i + vec3( 1.0, 1.0, 0.0 ) ).x ), b = vec4( lh33( i + vec3( 0.0, 0.0, 1.0 ) ).x, lh33( i + vec3( 1.0, 0.0, 1.0 ) ).x, lh33( i + vec3( 0.0, 1.0, 1.0 ) ).x, lh33( i + vec3( 1.0 ) ).x ); vec4 m = mix( a, b, f.z ); vec2 n = mix( m.xz, m.yw, f.x ); return mix( n.x, n.y, f.y ); }`)
@@ -6765,14 +6753,16 @@ float wolkig( vec3 p ) { vec3 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 
 { vec3 fn = normalize( vLN );
 ${t ? `float lz = ( vLP.z - uMasse.x ) / ( uMasse.y - uMasse.x ), ly = clamp( ( vLP.y - uMasse.z ) / ( uMasse.w - uMasse.z ), 0.0, 1.0 ); vec2 muv = ( uText < -0.5 ? fn.y < 0.74 : abs( fn.x ) > 0.5 ) ? vec2( uText > 0.5 && fn.x > 0.0 && abs( lz - 0.52 ) < 0.075 ? 1.04 - lz : lz, 0.375 + ly * 0.625 ) : vec2( lz, 0.1875 + clamp( vLP.x / uBreit, -1.0, 1.0 ) * 0.183 );
   vec4 mq = texture2D( uMuster, muv ); diffuseColor.rgb = mix( diffuseColor.rgb, pow( mq.rgb, vec3( 2.2 ) ), mq.a );` : ''}
+${fug ? `  /* Fugen zwischen den Blechen: Abstand zu Linien in Seiten-, Drauf- und Vorderansicht */
+  { float seitlich = abs( fn.x ), d0 = 9.0; for ( int i = 0; i < ${fug.length}; i++ ) { float a = uFa2[ i ]; vec2 p = a < 0.5 ? vLP.zy : a < 1.5 ? vec2( abs( vLP.x ), vLP.z ) : vec2( abs( vLP.x ), vLP.y ); float gilt = a < 0.5 ? step( 0.45, seitlich ) : a < 1.5 ? step( 0.3, fn.y ) : step( 0.5, abs( fn.z ) ); vec2 A = uFu[ i ].xy, B = uFu[ i ].zw - A, q = p - A; float h = clamp( dot( q, B ) / dot( B, B ), 0.0, 1.0 ); float d = length( q - B * h ) + ( 1.0 - gilt ) * 9.0; d0 = min( d0, d ); } float fb = fwidth( d0 ) * 0.7; fugeT = d0 > 1.0 ? 0.0 : 1.0 - smoothstep( 0.0016, 0.0034 + fb, d0 ); fugeT *= min( 1.0, 0.0045 / max( fb, 0.0001 ) ); diffuseColor.rgb *= 1.0 - fugeT * 0.9; }` : ''}
   if ( uM1.z > 0.5 ) { vec2 kp = ( abs( fn.x ) > 0.6 ? vLP.zy : abs( fn.y ) > 0.6 ? vLP.xz : vLP.xy ) * 70.0; vec2 kz = floor( kp ); float fl = mod( kz.x + kz.y, 4.0 ) < 2.0 ? fract( kp.x ) : fract( kp.y ); diffuseColor.rgb = mix( vec3( 0.006 ), vec3( 0.045 ), fl ) + diffuseColor.rgb * 0.05; }
   if ( vLP.y < uUnten ) diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.012 ), smoothstep( 0.0, 0.02, uUnten - vLP.y ) );
   /* Kratzer: feine, helle Linien in Fahrtrichtung, dichter bei schlechtem Lack */
   if ( uZu.y > 0.02 ) { for ( int k = 0; k < 2; k++ ) { float sk = k == 0 ? 34.0 : 61.0; vec2 q = vec2( vLP.z * 1.7 + vLP.x * 0.9, ( vLP.y + vLP.x * 0.35 + vLP.z * 0.06 ) * sk ); float zl = floor( q.y ); vec3 h = lh33( vec3( zl, floor( q.x + lh33( vec3( zl, 3.0, 1.0 ) ).x ), float( k ) ) ); float lx = fract( q.x + lh33( vec3( zl, 3.0, 1.0 ) ).x ), ly = fract( q.y ) - 0.5 + ( lx - 0.5 ) * ( h.z - 0.5 ) * 0.6, br = fwidth( q.y ); float li = smoothstep( 0.05 + br, 0.02, abs( ly ) ) * step( h.y * 0.5, lx ) * step( lx, 0.5 + h.z * 0.5 ) * step( 1.0 - uZu.y * 0.34, h.x ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.52 ), li * 0.55 ); } }
   /* Staub und Spritzer: unten und hinter den Rädern zuerst */
   if ( uZu.x > 0.01 ) { float n1 = wolkig( vLP * 3.1 ), n2 = wolkig( vLP * 17.0 ), n3 = wolkig( vLP * 46.0 ); dreckT = clamp( ( uZu.x * 1.5 - vLP.y * 0.95 + 0.12 + ( n1 - 0.5 ) * 0.75 + ( n2 - 0.5 ) * 0.5 ) * 1.5, 0.0, 1.0 ) * smoothstep( 0.0, 0.25, uZu.x ); dreckT = max( dreckT, smoothstep( 0.1, 0.9, uZu.x ) * 0.42 * ( 0.5 + 0.5 * n1 ) ); dreckT *= 0.55 + 0.45 * n3; diffuseColor.rgb = mix( diffuseColor.rgb, mix( vec3( 0.155, 0.115, 0.075 ), vec3( 0.27, 0.215, 0.15 ), n2 ), dreckT * 0.86 ); } }`)
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix( roughnessFactor, 0.95, dreckT );').replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor *= 1.0 - dreckT * 0.9;')
-      .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n#ifdef CLEARCOAT\nmaterial.clearcoat *= 1.0 - dreckT * 0.95; material.clearcoatRoughness = mix( material.clearcoatRoughness, 0.4, uZu.y * 0.5 );\n#endif')
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix( roughnessFactor, 0.95, dreckT );' + (fug ? ' roughnessFactor = mix( roughnessFactor, 1.0, fugeT );' : '')).replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor *= 1.0 - dreckT * 0.9;')
+      .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n#ifdef CLEARCOAT\nmaterial.clearcoat *= ( 1.0 - dreckT * 0.95 )' + (fug ? ' * ( 1.0 - fugeT )' : '') + '; material.clearcoatRoughness = mix( material.clearcoatRoughness, 0.4, uZu.y * 0.5 );\n#endif')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 { float weit = length( vViewPosition ); vec3 Vw = normalize( vViewPosition );
   if ( uM1.x > 0.0 ) { vec3 h1 = lh33( floor( vLP * 620.0 ) ) - 0.5; float nah = smoothstep( 7.0, 1.5, weit ); normal = normalize( normal + h1 * uM1.x * nah ); float g1 = lh33( floor( vLP * 300.0 ) + 7.0 ).x; funkel += nah * uM1.x * step( 0.93, g1 ) * pow( max( dot( normalize( normal + ( lh33( floor( vLP * 300.0 ) ) - 0.5 ) * 0.9 ), Vw ), 0.0 ), 18.0 ) * 3.0; }
@@ -6783,17 +6773,18 @@ ${t ? `float lz = ( vLP.z - uMasse.x ) / ( uMasse.y - uMasse.x ), ly = clamp( ( 
     funkelF = 0.65 + 0.35 * cos( 6.283 * ( rn.x * 1.7 + dot( fn2, Vw ) * 1.3 + vec3( 0.0, 0.33, 0.67 ) ) ); funkel += gl * mix( 0.5, 1.6, nah ) * uM1.w; diffuseColor.rgb *= 0.55 + 0.6 * funkelF; } }`)
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += funkel * funkelF * mix( vec3( 1.0 ), diffuseColor.rgb * 2.0, 0.4 );');
   };
-  const key = 'lack' + (t ? 'm' : ''); mat.customProgramCacheKey = () => key; mat.addEventListener('dispose', () => { if (t) t.dispose(); }); return mat;
+  const key = 'lack' + (t ? 'm' : '') + (fug ? 'f' + fug.length : ''); mat.customProgramCacheKey = () => key; mat.addEventListener('dispose', () => { if (t) t.dispose(); }); return mat;
 }
 /* Material nach Lackart */
 const LACKART = { glanz: [0, 0.5, 1], metallic: [0.72, 0.36, 1], perl: [0.55, 0.32, 1], matt: [0.25, 0.55, 0.12], satin: [0.5, 0.42, 0.4], chrom: [1, 0.035, 0.6], gold: [1, 0.16, 1], flip: [0.75, 0.28, 1], karbon: [0.1, 0.42, 1], diamant: [0.85, 0.09, 1] };
 function lackFuer(spec, phys, masse, breit) {
   const f = LACKART[spec.finish] ? spec.finish : 'glanz', p = LACKART[f], farbe = f === 'gold' ? 0xe0a83a : f === 'chrom' ? mischFarbe(0xf4f6f8, spec.color, 0.45) : null, o = { color: farbe && farbe.isColor ? farbe : C(farbe || spec.color).clone(), metalness: p[0], roughness: p[1], envMapIntensity: phys ? 1.5 : 1.15 };
+  /* kein echter Lack wirft mehr als etwa zwei Drittel des Lichts zurück: so behalten helle Autos ihre Form */ { const c = o.color, L = c.r * 0.3 + c.g * 0.59 + c.b * 0.11; if (L > 0.5 && f !== 'chrom' && f !== 'diamant') c.multiplyScalar((0.5 + (L - 0.5) * 0.22) / L); }
   if (f === 'diamant') o.color = C(spec.color).clone().lerp(C(0xffffff), 0.45);
   const mat = phys ? new THREE.MeshPhysicalMaterial(Object.assign(o, { clearcoat: p[2], clearcoatRoughness: f === 'matt' ? 0.45 : f === 'satin' ? 0.3 : 0.02 })) : new THREE.MeshStandardMaterial(Object.assign(o, { roughness: Math.min(p[1], f === 'glanz' ? 0.2 : p[1]), metalness: f === 'glanz' ? 0.3 : p[0] }));
   if (G.q.lambert) return mat;
   const m = spec.muster || 0, f2 = spec.farbe2 === undefined ? 0xf2f2f0 : spec.farbe2;
-  return lackShader(mat, { flocken: { metallic: 0.055, perl: 0.09, flip: 0.06, gold: 0.05 }[f] || 0, flip: f === 'flip' ? 1 : f === 'perl' ? 0.3 : 0, karbon: f === 'karbon' ? 1 : 0, diamant: f === 'diamant' ? 1 : 0, farbe2: f === 'perl' ? 0xffffff : f2, unten: spec._unten || 0, masse, breit, bild: m ? musterBild(m, f2, spec.plate) : null, text: m === 9 || m === 11, rundum: m === 3, zustand: spec._z });
+  return lackShader(mat, { flocken: { metallic: 0.055, perl: 0.09, flip: 0.06, gold: 0.05 }[f] || 0, flip: f === 'flip' ? 1 : f === 'perl' ? 0.3 : 0, karbon: f === 'karbon' ? 1 : 0, diamant: f === 'diamant' ? 1 : 0, farbe2: f === 'perl' ? 0xffffff : f2, unten: spec._unten || 0, fugen: spec._fugen, masse, breit, bild: m ? musterBild(m, f2, spec.plate) : null, text: m === 9 || m === 11, rundum: m === 3, zustand: spec._z });
 }
 
 /* ---------- Anbauteile ---------- */
@@ -6879,6 +6870,39 @@ function bremseGeo(R, x) {
   const f = new THREE.Shape(), a0 = -0.62, a1 = 0.62, r0 = R * 0.52, r1 = R * 0.86; f.absarc(0, 0, r1, a0, a1, false); f.absarc(0, 0, r0, a1, a0, true); const g = new THREE.ExtrudeGeometry(f, { depth: 0.075, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.008, bevelSegments: 2 }); g.translate(0, 0, -0.0375); g.rotateY(Math.PI / 2); g.translate(x - 0.095, 0, 0); s.addGeo(g, null, C(0xffffff));
   return (_bremse[key] = { sattel: s.build(), scheibe: d.build() });
 }
+
+/* ---------- mehr Feinheiten: Fugen, Gitter, Tagfahrlicht, Griffe, Abzeichen, Reifenschrift ---------- */
+/* Linien je Modell: [Ansicht 0 Seite (z, y), 1 oben (|x|, z), 2 vorn und hinten (|x|, y); Anfang, Ende] */
+function fugenLinien(k, S, m) {
+  const vo = S.zf, hi = S.zr, l = [], zug = (a, ...p) => { for (let i = 0; i < p.length - 1; i++) l.push([a, p[i][0], p[i][1], p[i + 1][0], p[i + 1][1]]); };
+  if (k === 'sport') { zug(1, [0.66, vo - 0.35], [0.6, vo + 0.18], [0.44, vo + 0.5], [0, vo + 0.6]); zug(1, [0.7, hi + 0.25], [0.66, hi - 0.38], [0, hi - 0.46]); zug(0, [vo + 0.38, 0.2], [vo + 0.5, 0.6]); zug(0, [hi - 0.4, 0.22], [hi - 0.5, 0.66]); }
+  else { zug(1, [0.66, vo - 0.42], [0.62, vo + 0.42], [0.5, vo + 0.56], [0, vo + 0.62]); zug(0, [vo + 0.36, 0.2], [vo + 0.44, 0.58]); zug(0, [hi - 0.38, 0.22], [hi - 0.44, 0.6]); }
+  void m; return l;
+}
+function reifenSchrift() {
+  if (reifenSchrift.t) return reifenSchrift.t; const N = 1024, c = makeCanvas(N, N), g = c.getContext('2d'); g.translate(N / 2, N / 2); g.fillStyle = '#d9dade'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  const bogen = (text, a0, r, gr, f) => { g.fillStyle = f; g.font = '900 ' + gr + 'px "Big Shoulders Display", Impact, Arial, sans-serif'; let w = 0; for (const z of text) w += g.measureText(z).width + gr * 0.06; let a = a0 - w / r / 2; for (const z of text) { const b = g.measureText(z).width + gr * 0.06; a += b / r / 2; g.save(); g.rotate(a); g.fillText(z, 0, -r); g.restore(); a += b / r / 2; } };
+  for (const a of [0, Math.PI]) { bogen('KURVENJÄGER', a, 452, 62, '#e4e5e8'); bogen('SPORT GT 305/30 R20', a + Math.PI / 2, 452, 34, '#8d9097'); } g.strokeStyle = 'rgba(150,152,158,0.35)'; g.lineWidth = 3; for (const r of [497, 408]) { g.beginPath(); g.arc(0, 0, r, 0, TAU); g.stroke(); }
+  const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = G.aniso; return (reifenSchrift.t = t);
+}
+Ausbau.mehr = function (V, o) {
+  const { setz, gruppe, schwarzMat, headMat, k, S, vm, name } = o, Fu = this.fuehler(V), weiss = (g, f) => { const c = new Float32Array(g.attributes.position.count * 3), q = C(f === undefined ? 0xffffff : f); for (let i = 0; i < c.length; i += 3) { c[i] = q.r; c[i + 1] = q.g; c[i + 2] = q.b; } g.setAttribute('color', new THREE.BufferAttribute(c, 3)); return g; }, chrom = new THREE.MeshStandardMaterial({ color: C(0xd4d8dd), roughness: 0.16, metalness: 1, envMapIntensity: 1.2 }), br = vm.x1 * 0.86;
+  /* Wabengitter für alle Lufteinlässe */ const wabe = Ausbau._wabe || (Ausbau._wabe = (() => { const c = makeCanvas(128, 110), g = c.getContext('2d'); g.fillStyle = '#050506'; g.fillRect(0, 0, 128, 110); g.strokeStyle = '#4a4d54'; g.lineWidth = 7; const s = 32, h = s * 1.732 / 2; for (let y = -1; y < 5; y++) for (let x = -1; x < 3; x++) { const cx = x * s * 3 + (y % 2 ? s * 1.5 : 0), cy = y * h; g.beginPath(); for (let i = 0; i <= 6; i++) { const a = i * Math.PI / 3; g[i ? 'lineTo' : 'moveTo'](cx + Math.cos(a) * s * 0.96, cy + Math.sin(a) * s * 0.96); } g.stroke(); } const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = G.aniso; return t; })()), gitter = new THREE.MeshStandardMaterial({ map: wabe, roughness: 0.6, metalness: 0.4, envMapIntensity: 0.6 }); gitter.map = wabe.clone(); gitter.map.needsUpdate = true; gitter.map.repeat.set(22, 25);
+  const rahmen = (x0, x1, y0, y1, d, mat) => { for (const [a, b, c, e] of [[x0, x1, y0 - d, y0], [x0, x1, y1, y1 + d]]) setz(gruppe, flickenGeo(Fu.vorn, 0.013, a, b, c, e), mat); };
+  if (k === 'sport') {
+    const art = { coupe: 0, gt: 1, super: 2, hyper: 3, keil: 4, lemans: 2 }[name] || 0, yl = 0.27;
+    /* gerade Lichtklinge: ein Quader zwischen zwei Punkten auf der Hülle */ const klinge = (x, y0, y1, sch) => { const z = Math.max(Fu.vorn(x, y0), Fu.vorn(x, y1), Fu.vorn(x, (y0 + y1) / 2)) + 0.012, g = new THREE.BoxGeometry(0.014, y1 - y0, 0.02); g.rotateZ(-Math.atan2(sch, y1 - y0)); g.translate(x, (y0 + y1) / 2, z); return g; };
+    /* breiter Mund in der Mitte, seitliche Einlässe mit Lichtklingen */
+    const bm = [0.44, 0.52, 0.3, 0.26, 0.36][art], h0 = [0.3, 0.29, 0.33, 0.34, 0.31][art], h1 = [0.45, 0.47, 0.43, 0.42, 0.41][art]; setz(gruppe, flickenGeo(Fu.vorn, 0.009, -bm, bm, h0, h1), gitter); rahmen(-bm, bm, h0, h1, 0.008, art === 1 ? chrom : schwarzMat);
+    for (const s of [1, -1]) { const a = bm + 0.09, b = br * 0.94, x0 = s > 0 ? a : -b, x1 = s > 0 ? b : -a; setz(gruppe, flickenGeo(Fu.vorn, 0.009, x0, x1, yl + 0.02, h1 - 0.02, s * 0.05), gitter); for (let i = 0; i < (art === 3 ? 3 : 2); i++) { const x = s * (b - 0.035 - i * 0.075); setz(gruppe, weiss(klinge(x, yl + 0.045 + i * 0.012, h1 - 0.04 - i * 0.012, s * 0.05)), headMat); } }
+    /* zwei Luftauslässe auf der Haube */ if (!o.spec.haube && !o.spec.hutze) for (const s of [1, -1]) for (let i = 0; i < 3; i++) { const z = S.zf + 0.3 - i * 0.075, r = []; for (let j = 0; j <= 2; j++) { const q = []; for (let n = 0; n <= 8; n++) { const x = s * lerp(0.2 + i * 0.015, 0.47 + i * 0.012, n / 8), zz = z + (j / 2 - 0.5) * 0.034 - Math.pow(n / 8 - 0.5, 2) * 0.05; q.push([x, Fu.oben(x, zz) + 0.005 + (j === 0 ? 0.004 : 0), zz]); } r.push(s > 0 ? q.reverse() : q); } setz(gruppe, loftGeo(r), schwarzMat); }
+  } else {
+    /* feines Gitter über dem Kühler */ const y0 = 0.27, y1 = 0.4; setz(gruppe, flickenGeo(Fu.vorn, 0.01, -0.42, 0.42, y0, y1), gitter); rahmen(-0.42, 0.42, y0, y1, 0.007, chrom); for (const s of [1, -1]) setz(gruppe, weiss(flickenGeo(Fu.vorn, 0.013, s > 0 ? 0.52 : -0.74, s > 0 ? 0.74 : -0.52, 0.345, 0.36)), headMat);
+  }
+  /* Türgriffe aus Metall */ if (k === 'sport') for (const s of [1, -1]) { const z = (S.zf + S.zr) / 2 - 0.22, y = 0.66, x = Fu.seite(y, z); setz(gruppe, new THREE.BoxGeometry(0.014, 0.016, 0.16), chrom, s * (x + 0.008), y, z, 0, 0, 0); setz(gruppe, new THREE.BoxGeometry(0.006, 0.034, 0.19), schwarzMat, s * (x + 0.001), y - 0.004, z); }
+  /* Parksensoren und Abschleppöse hinten */ for (const x of [-0.62, -0.24, 0.24, 0.62]) { const y = 0.47, z = Fu.hinten(x, y); const g = new THREE.CylinderGeometry(0.011, 0.011, 0.008, 14); setz(gruppe, g, schwarzMat, x, y, z - 0.004, Math.PI / 2); }
+  return [chrom, gitter];
+};
 
 /* Teil 2e: weitere Karosserien und Modelle. Cabrios, Spider, Pritschenwagen, Kleinstwagen, Klassiker und Langlimousine
    entstehen aus den vorhandenen Grundformen: verformt, aufgeschnitten und mit eigenen Bauteilen ergänzt */
@@ -8232,7 +8256,7 @@ const CITIES = [
     text: 'Strandpromenade am Atlantik, Palmen und die bunten Gassen der Altstadt.',
     atm: ['tag', 'abend', 'tag'], sonneAz: 215, boden: 0xb9ad98, wasserFarbe: 0x1b78a8, verlauf: ['#1b78a8', '#e6d3a1'],
     strecke: { planke: ['#d8322a', '#f4f1ea'], gehweg: '#c8bda8', belag: 2 },
-    himmel: { tag: 'klar', abend: 'abendrot' }, alt: true, dinge: ['laterne'], gruen: [],
+    himmel: { tag: 'klar', abend: 'abendrot' }, alt: true, dinge: ['laterne'], gruen: ['klein', 'jaka'],
     start: [-173, 0],
     v: [[-170, -450, 60], [-175, -100, 300], [-170, 250, 300], [-170, 470, 50], [60, 500, 45], [90, 300, 40], [-40, 220, 35], [-30, 60, 30], [130, 20, 35], [150, -200, 40], [20, -260, 35], [40, -430, 45]],
     bau(c) {
@@ -8259,7 +8283,7 @@ const CITIES = [
     text: 'Aus der Altstadt durch das Stadttor in den Park, mit den Alpen am Horizont.',
     atm: ['tag', 'abend', 'tag'], sonneAz: 150, boden: 0x8a9a6c, wasserFarbe: 0x2f7a8c, verlauf: ['#3f7d3a', '#a5452f'],
     strecke: { planke: ['#1e5fd7', '#f4f1ea'], gehweg: '#aaa69c', belag: 1 },
-    himmel: { tag: 'haufen', abend: 'abendrot' }, alt: true, dach: 1, dinge: ['laterne'], gruen: ['klein', 'jaka'],
+    himmel: { tag: 'haufen', abend: 'abendrot' }, alt: true, dach: 1, dinge: ['laterne'], gruen: ['klein', 'jaka', 'espe'],
     start: [-300, -40],
     v: [[-300, -200, 30], [-300, 60, 30], [-180, 100, 30], [-160, 260, 35], [-40, 300, 60], [120, 480, 120], [360, 420, 110], [430, 180, 100], [300, 0, 90], [330, -200, 70], [150, -300, 60], [-80, -260, 40], [-150, -330, 30]],
     bau(c) {
@@ -8298,7 +8322,7 @@ const CITIES = [
     text: 'Zweimal über die Donau, vorbei am Parlament und unter dem Burgberg entlang.',
     atm: ['abend', 'nacht', 'tag'], sonneAz: 250, boden: 0x8f8a7c, wasserFarbe: 0x2b5f7a, verlauf: ['#2b5f7a', '#e6cf9c'],
     strecke: { planke: ['#8a8d92', '#f4f1ea'], gehweg: '#b0aa9c', belag: 4 },
-    himmel: { tag: 'schleier', abend: 'daemmer', nacht: 'mondblau' }, alt: true, wand: 'stein', dach: 1, dinge: ['laterne'], gruen: ['klein', 'jaka'],
+    himmel: { tag: 'schleier', abend: 'daemmer', nacht: 'mondblau' }, alt: true, wand: 'stein', dach: 1, dinge: ['laterne'], gruen: ['klein', 'jaka', 'espe'],
     start: [115, -220],
     v: [[115, -380, 35], [115, -60, 200], [100, 380, 35], [-125, 380, 35], [-150, 200, 60], [-250, 120, 50], [-250, -100, 50], [-140, -180, 60], [-125, -380, 35]],
     bau(c) {
@@ -8366,7 +8390,7 @@ const CITIES = [
     text: 'Um den Triumphbogen im Kreisverkehr, am eisernen Turm vorbei und zurück am Flussufer.',
     atm: ['tag', 'nacht', 'abend'], sonneAz: 120, boden: 0x9a968c, wasserFarbe: 0x3f6a5f, verlauf: ['#58616e', '#e9dfc8'],
     strecke: { planke: ['#1f3a6e', '#f4f1ea'], gehweg: '#b4ae9f', belag: 5 },
-    himmel: { tag: 'wolken', abend: 'daemmer', nacht: 'mond' }, alt: true, wand: 'stein', dach: 2, dinge: ['laterne'], gruen: ['jaka', 'klein'], baumWahl: { laub: ['jaka', 'klein'] },
+    himmel: { tag: 'wolken', abend: 'daemmer', nacht: 'mond' }, alt: true, wand: 'stein', dach: 2, dinge: ['laterne'], gruen: ['jaka', 'klein', 'espe'],
     start: [0, -100],
     v: [[0, -330, 40], [0, 225, 15], [75, 225, 60], [75, 375, 75], [-75, 375, 75], [-75, 150, 60], [-270, 60, 70], [-250, -200, 80], [-330, -420, 45], [150, -440, 45], [180, -330, 30]],
     bau(c) {
@@ -8394,7 +8418,7 @@ const CITIES = [
     text: 'Rechte Winkel zwischen Wolkenkratzern, eine schräge Abkürzung und der Park im Norden.',
     atm: ['tag', 'nacht', 'abend'], sonneAz: 200, boden: 0x7c7d80, wasserFarbe: 0x2a4f66, verlauf: ['#55708a', '#f2b705'],
     strecke: { planke: ['#f2b705', '#1a1a1a'], gehweg: '#9c9c9a', belag: 3 },
-    himmel: { tag: 'haufen', abend: 'abendrot', nacht: 'mond' }, dinge: ['hydrant'], gruen: ['klein', 'jaka'], fass: ['ziegel1', 'ziegel2', 'pfeiler', 'glas', 'buero'],
+    himmel: { tag: 'haufen', abend: 'abendrot', nacht: 'mond' }, dinge: ['hydrant'], gruen: ['klein', 'jaka', 'espe'], fass: ['ziegel1', 'ziegel2', 'pfeiler', 'glas', 'buero'],
     start: [-200, -150],
     v: [[-200, -450, 28], [-200, 150, 28], [-40, 150, 28], [-40, 420, 28], [260, 420, 28], [260, 180, 40], [120, -80, 40], [120, -250, 28], [280, -250, 28], [280, -450, 28]],
     bau(c) {
@@ -8428,7 +8452,7 @@ const CITIES = [
     atm: ['nacht', 'abend', 'nacht'], sonneAz: 300, boden: 0x5e6066, wasserFarbe: 0x1f3550, verlauf: ['#ff2d6f', '#141a36'],
     atmos: { nacht: { stadtSchein: 'rgba(255,80,160,0.35)', lampe: 0xcfe6ff, strassenlicht: 0xe2c8ff, belichtung: 1.45, horizont: '#2a2450', nebel: 0x2a2450 } },
     strecke: { planke: ['#f4f1ea', '#d8322a'], gehweg: '#8a8c90', nass: true, belag: 1 },
-    himmel: { nacht: 'mondblau', abend: 'daemmer' }, gruen: ['kirsche'], fass: ['buero', 'beton', 'glas'],
+    himmel: { nacht: 'mondblau', abend: 'daemmer' }, gruen: ['kirsche', 'klein', 'jaka'], fass: ['buero', 'beton', 'glas'],
     start: [-350, -50],
     v: [[-350, -300, 60], [-350, 250, 90], [-150, 430, 110], [150, 380, 90], [330, 200, 50], [200, 60, 30], [300, -60, 30], [180, -200, 30], [300, -340, 40], [100, -460, 60], [-150, -380, 80]],
     bau(c) {
@@ -10906,7 +10930,7 @@ function baueStadtBoden(scene, tr, city, nacht, W, KA) {
   const gTex = texDatei(belag[0] + '_f.webp', { farbe: (city.strecke && city.strecke.gehweg) || '#a09d96' }), bTex = texDatei('m_beton_d.webp', { grau: 0.74, farbe: '#bdbdbd' });
   W.asphalt = asphalt(); W.fahrbahn = roadMat.clone(); W.fahrbahn.onBeforeCompile = roadMat.onBeforeCompile; W.fahrbahn.customProgramCacheKey = roadMat.customProgramCacheKey; netz(as, asphalt()); netz(fb, roadMat); netz(zb, matRau(Object.assign({ map: texZebra(), transparent: true, depthWrite: false, roughness: 0.6, envMapIntensity: 0.5 }, versatz(-3))));
   netz(gh, matRau({ map: gTex, normalMap: relief(belag[0] + '_n.webp'), color: new THREE.Color(belag[2], belag[2], belag[2]), roughness: 0.88, envMapIntensity: 0.4 })); netz(bo, matRau({ map: bTex, color: C(0xc9c6be), roughness: 0.85, envMapIntensity: 0.4 }));
-  const grasMat = mitWeltMuster(matRau(Object.assign({ color: C(0x55703a), roughness: 0.95, envMapIntensity: 0.3 }, versatz(-1))), { d: 'm_gras_d.webp', skala: 0.3, staerke: 0.85 }); netz(gr, grasMat);
+  const grasMat = mitWeltMuster(matRau(Object.assign({ color: C(0x3f5530), roughness: 0.95, envMapIntensity: 0.3 }, versatz(-1))), { d: 'm_gras_d.webp', skala: 0.3, staerke: 0.85 }); netz(gr, grasMat);
   if (KA) return;
   if (LEBEN[city.id].park && city.id === 'newyork') { const s = new THREE.Mesh(new THREE.CircleGeometry(19, 48), new THREE.MeshStandardMaterial({ color: C(0x1d4f5f), roughness: 0.08, metalness: 0.5, normalMap: texWasser(), normalScale: new THREE.Vector2(0.4, 0.4), envMapIntensity: 1.2 })); s.rotation.x = -Math.PI / 2; s.position.y = bh + 0.05; scene.add(s); }
 
@@ -12077,7 +12101,7 @@ function bauePark(scene, tr, city, nacht, W) {
   const B2 = (k, f) => Bau.form(k, f), kegel = (art, f, x, y, z, r, h, n) => b.put(art, B2('ke' + (n || 20), () => new THREE.ConeGeometry(1, 1, n || 20)), f, x, y + h / 2, z, 0, 0, 0, r, h, r);
 
   /* ---- Boden: Rasen, Wege aus hellen Platten, Beete ---- */
-  const pf = new GeoBuilder(), ra = new GeoBuilder(), hell = C(0xffffff), gr = C(0x46702a), wegNetz = [];
+  const pf = new GeoBuilder(), ra = new GeoBuilder(), hell = C(0xffffff), gr = C(0x3c5a2a), wegNetz = [];
   { const a = PO(0, -570), e = PO(1840, 570); ra.quad([e[0], 0.03, a[1]], [a[0], 0.03, a[1]], [a[0], 0.03, e[1]], [e[0], 0.03, e[1]], gr); ra.quad([e[0], 0.03, e[1]], [a[0], 0.03, e[1]], [a[0], 0.03, a[1]], [e[0], 0.03, a[1]], gr); }
   const flaeche = (p, q, r, s, y) => { const uvv = o => [o[0] / 3, o[1] / 3]; void uvv; pf.quad([p[0], y, p[1]], [q[0], y, q[1]], [r[0], y, r[1]], [s[0], y, s[1]], hell, [p[0] / 3, p[1] / 3, r[0] / 3, r[1] / 3]); };
   const weg = (punkte, br) => { const k = new THREE.CatmullRomCurve3(punkte.map(p => new THREE.Vector3(...[PO(p[0], p[1])].map(q => [q[0], 0, q[1]])[0])), false, 'centripetal'), n = Math.max(1, Math.round(k.getLength() / 6)), l = k.getSpacedPoints(n); let alt = null; l.forEach((p, i) => { const t = k.getTangentAt(Math.min(1, i / n)), nx = t.z, nz = -t.x, a = [p.x + nx * br / 2, p.z + nz * br / 2], c = [p.x - nx * br / 2, p.z - nz * br / 2]; if (alt) { pf.quad([alt[0][0], 0.055, alt[0][1]], [alt[1][0], 0.055, alt[1][1]], [c[0], 0.055, c[1]], [a[0], 0.055, a[1]], hell, [0, i * 2, br / 3, i * 2 + 2]); } alt = [a, c]; wegNetz.push([p.x, p.z, br / 2]); }); for (let i = 0; i + 4 <= n; i += 4) { const a = l[i], c = l[Math.min(n, i + 8)]; for (let q = 0; q < 2; q++) { const o = (R() - 0.5) * (br - 4); park.wege.push([a.x + o, a.z + o, c.x + o, c.z + o]); } } };
@@ -12592,7 +12616,7 @@ const WOERTER = {
   'Wirklich alles löschen? Geld, Autos und Pokale sind dann weg.': ['Really delete everything? Money, cars and trophies will be gone.', '¿Borrar todo? Perderás dinero, coches y copas.'], 'Ja, löschen': ['Yes, delete', 'Sí, borrar'], 'Nein': ['No', 'No'], 'Steuerung': ['Controls', 'Controles'],
   'Tastatur: Pfeiltasten oder W A S D zum Fahren, Leertaste für die Handbremse, C wechselt die Kamera, R setzt das Auto zurück auf die Strecke, P macht Pause. Am Handy erscheinen Tasten für Lenken, Gas, Bremse und Drift. Ein Gamepad funktioniert auch: linker Stick lenkt, rechte Schultertaste gibt Gas, linke bremst.': ['Keyboard: arrow keys or W A S D to drive, space for the handbrake, C changes the camera, R puts the car back on the track, P pauses. On a phone there are buttons for steering, throttle, brake and drift. A gamepad works too: left stick steers, right trigger is the throttle, left trigger brakes.', 'Teclado: flechas o W A S D para conducir, espacio para el freno de mano, C cambia la cámara, R devuelve el coche a la pista, P pausa. En el móvil aparecen botones para girar, acelerar, frenar y derrapar. También funciona un mando: el stick izquierdo gira, el gatillo derecho acelera y el izquierdo frena.'],
   'Sportwagenmodell:': ['Sports car model:', 'Modelo del deportivo:'], 'von Eric Chadwick, © 2024 Darmstadt Graphics Group GmbH,': ['by Eric Chadwick, © 2024 Darmstadt Graphics Group GmbH,', 'de Eric Chadwick, © 2024 Darmstadt Graphics Group GmbH,'],
-  ', vereinfacht, Logos entfernt. Zuschauerfiguren: Microsoft Rocketbox Avatar Library, MIT-Lizenz, © 2020 Microsoft. Himmel, Straßenbeläge, Sand, Felsen, Mauerwerk, Bäume und Straßenmöbel: Poly Haven, gemeinfrei (CC0). Hausfassaden in New York und Tokio: ambientCG, gemeinfrei (CC0). Geräusche und Musik: erzeugt mit ElevenLabs.': [', simplified, logos removed. Spectators: Microsoft Rocketbox Avatar Library, MIT License, © 2020 Microsoft. Skies, road surfaces, masonry, trees and street furniture: Poly Haven, public domain (CC0). Facades in New York and Tokyo: ambientCG, public domain (CC0). Sounds and music: made with ElevenLabs.', ', simplificado, sin logotipos. Espectadores: Microsoft Rocketbox Avatar Library, licencia MIT, © 2020 Microsoft. Cielos, pavimentos, muros, árboles y mobiliario urbano: Poly Haven, dominio público (CC0). Fachadas de Nueva York y Tokio: ambientCG, dominio público (CC0). Sonidos y música: creados con ElevenLabs.'],
+  ', vereinfacht, Logos entfernt. Zuschauerfiguren: Microsoft Rocketbox Avatar Library, MIT-Lizenz, © 2020 Microsoft. Himmel, Straßenbeläge, Sand, Felsen, Mauerwerk und Straßenmöbel: Poly Haven, gemeinfrei (CC0). Bäume: erzeugt mit EZ-Tree, MIT-Lizenz, © 2024 Daniel Greenheck. Hausfassaden in New York und Tokio: ambientCG, gemeinfrei (CC0). Geräusche und Musik: erzeugt mit ElevenLabs.': [', simplified, logos removed. Spectators: Microsoft Rocketbox Avatar Library, MIT License, © 2020 Microsoft. Skies, road surfaces, masonry and street furniture: Poly Haven, public domain (CC0). Trees: generated with EZ-Tree, MIT License, © 2024 Daniel Greenheck. Facades in New York and Tokyo: ambientCG, public domain (CC0). Sounds and music: made with ElevenLabs.', ', simplificado, sin logotipos. Espectadores: Microsoft Rocketbox Avatar Library, licencia MIT, © 2020 Microsoft. Cielos, pavimentos, muros y mobiliario urbano: Poly Haven, dominio público (CC0). Árboles: generados con EZ-Tree, licencia MIT, © 2024 Daniel Greenheck. Fachadas de Nueva York y Tokio: ambientCG, dominio público (CC0). Sonidos y música: creados con ElevenLabs.'],
   /* Rennen */
   'Pause': ['Pause', 'Pausa'], 'Menü': ['Menu', 'Menú'], 'Kamera': ['Camera', 'Cámara'], 'Zurücksetzen': ['Reset', 'Recolocar'], 'Schaden': ['Damage', 'Daños'], 'Gang': ['Gear', 'Marcha'], 'Falsche Richtung': ['Wrong way', 'Dirección contraria'], 'Bremse': ['Brake', 'Freno'], 'Gas': ['Gas', 'Gas'], 'Drift': ['Drift', 'Derrape'], 'Beste Runde offen': ['No best lap yet', 'Sin mejor vuelta'], 'Letzte Runde': ['Final lap', 'Última vuelta'], 'Ziel!': ['Finish!', '¡Meta!'], 'Strecke wird aufgebaut': ['Building the track', 'Preparando el circuito'],
   'Pfeiltasten fahren, Leertaste Handbremse, C Kamera, R zurücksetzen, P Pause': ['Arrow keys drive, space handbrake, C camera, R reset, P pause', 'Flechas conducir, espacio freno de mano, C cámara, R recolocar, P pausa'],
